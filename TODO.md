@@ -1,0 +1,89 @@
+# Writecraft - TO-DO List & Roadmap
+
+## Etapa 0: Diseño, Especificaciones y Estructura Técnica
+- [ ] **Investigación Crítica:** Prototipar la conversión bidireccional (round-trip) entre Tiptap/ProseMirror y Markdown. Validar límites, formatos soportados y posibles pérdidas de datos.
+- [ ] Definir paleta de colores final, tipografía e iconografía (Estética *Warm Minimalism*).
+- [ ] Diseñar los temas iniciales (Paper, Midnight, Ivory, Sage) y el sistema de temas personalizados.
+- [ ] Definir la estrategia definitiva de copias de seguridad y recuperación ante cierres inesperados.
+- [ ] Configurar el repositorio y la estructura inicial de carpetas (`backend/`, `frontend/`, `templates/`, `tests/`).
+- [ ] Configurar el entorno de desarrollo (Python 3, FastAPI, dependencias frontend).
+- [ ] Diseñar el esquema inicial de la base de datos SQLite y configurar el sistema de migraciones SQL numeradas.
+
+## Etapa 1: Backend, Almacenamiento y Gestión de Proyectos
+- [ ] Implementar sistema de archivos: Creación de la estructura de carpetas para proyectos (`project.json`, `Documents/`, `Notes/`, `.writecraft/`, etc.).
+- [ ] Implementar lectura/escritura de archivos Markdown.
+- [ ] Implementar el sistema de JSON Sidecar para los metadatos de los documentos.
+- [ ] Implementar gestión del manifiesto `project.json` (creación, lectura, actualización).
+- [ ] Configurar SQLite: Crear tablas para el índice de proyectos, documentos, sesiones y estadísticas.
+- [ ] Crear endpoints de FastAPI para: Crear, listar, renombrar, archivar y eliminar proyectos.
+- [ ] Implementar lógica de eliminación segura (`Move to Trash` y `Detach from Writecraft`).
+- [ ] Implementar el sistema de plantillas de proyectos y estructuras personalizadas.
+- [ ] Implementar el servicio de indexación y reconstrucción de SQLite desde el sistema de archivos.
+
+## Etapa 2: Editor Enriquecido, Guardado y Recuperación
+- [ ] Integrar Tiptap/ProseMirror en el frontend (basado en el prototipo de la Etapa 0).
+- [ ] Implementar la interfaz del Editor (3 paneles: Explorer, Writing Area, Inspector).
+- [ ] Implementar funcionalidades básicas de formato (Negrita, cursiva, tachado, títulos, listas, citas, separadores, enlaces, código).
+- [ ] Implementar sistema de guardado (Manual, Automático, Híbrido) con debounce (~1500ms) y guardado de seguridad (30s).
+- [ ] Implementar escritura temporal y sustitución atómica de archivos para garantizar la integridad del documento.
+- [ ] Implementar el sistema de Historial de Versiones (guardado en `.writecraft/versions/`).
+- [ ] Implementar File Watcher y detección de cambios externos (Hash SHA-256) con menú de resolución de conflictos.
+- [ ] Implementar el Modo de Concentración (Focus Mode) y sus configuraciones.
+
+## Etapa 3: Dashboard y Sesiones de Escritura
+- [ ] Diseñar e implementar la vista del Dashboard (Saludo, stats rápidas, proyectos activos, docs recientes, reto diario).
+- [ ] Implementar el sistema de "Sesiones de Escritura" (inicio, fin, duración activa, pausa por inactividad configurable).
+- [ ] Implementar lógica de conteo de palabras (netas, añadidas, eliminadas) por sesión.
+- [ ] Guardar y procesar registros de sesiones en SQLite.
+- [ ] Implementar la barra lateral de navegación (contraíble, tooltips, estado recordado, acceso a docs recientes).
+
+## Etapa 4: Estadísticas (Progress) y Gamificación
+- [ ] Crear vista de "Progress" con gráficas de actividad (semanal, mensual, anual).
+- [ ] Implementar cálculo de rachas, récords y promedios.
+- [ ] Diseñar e implementar el subsistema de Gamificación (totalmente configurable).
+- [ ] Implementar moneda interna (Ink Points) y reglas de obtención (constancia, finalización, retos).
+- [ ] Implementar sistema de Logros (Achievements), Retos (Challenges) y Objetivos (Daily/Weekly Goals).
+- [ ] Crear vistas en Settings para configurar Appearance, Editor, Storage y Gamification.
+
+## Etapa 5: Companion
+- [ ] Definir personalidad, diseño visual y sistema de estados de ánimo del Companion.
+- [ ] Implementar motor de animaciones y expresiones.
+- [ ] Implementar sistema de mensajes contextuales y reacciones a la actividad del usuario.
+- [ ] Diseñar e implementar "Parallel Writing" (contenido ficticio pre-preparado, sin IA).
+- [ ] Implementar sistema de progresión y desbloqueos (accesorios, espacios de escritorio) usando Ink Points.
+- [ ] Integrar opciones de configuración del Companion en Settings (visibilidad, animaciones, modo concentración).
+
+## Etapa 6: Writer's Toolkit (Herramientas Básicas)
+- [ ] Implementar Language Tools básicas (Contador de palabras/caracteres, detector de repeticiones, detector de adverbios).
+- [ ] Implementar Creative Tools (Writing Prompts, Random Generator, Snippet Manager, Writing Exercises).
+- [ ] Evaluar e integrar diccionarios locales / herramientas de análisis lingüístico (garantizando privacidad y cero envío de datos a la nube).
+
+## Etapa 7: Narrative & Poetry Tools (Writer's Toolkit Avanzado)
+- [ ] Implementar Character Manager y Relationship Map (representación visual).
+- [ ] Implementar Worldbuilding y Location Manager.
+- [ ] Implementar Timeline, Plot Manager y Chapter Planner.
+- [ ] Implementar Poetry Tools: Syllable Counter, Rhyme Finder, Rhyme Scheme.
+- [ ] Implementar Meter Analyzer ajustado a la métrica española (sinalefa, hiato, acento de la última palabra, ajustes métricos).
+
+## Etapa 8: Idea Vault, Exportaciones e Integraciones
+- [ ] Implementar "Idea Vault" (captura rápida, categorías, etiquetas, estados, asociación a proyectos).
+- [ ] Implementar la conversión de Ideas en Documentos dentro de un proyecto.
+- [ ] Implementar exportación a PDF y otros formatos.
+- [ ] Definir, probar y documentar el comportamiento al mover proyectos entre dispositivos.
+
+## Etapa 9: Pruebas, Optimización y Empaquetado
+- [ ] Realizar pruebas exhaustivas de integridad de almacenamiento (reconstrucción de SQLite, sidecars huérfanos, IDs duplicados).
+- [ ] Optimizar rendimiento del editor (Tiptap) y del File Watcher.
+- [ ] Definir sistema de empaquetado, instalación y actualizaciones (compatibilidad multi-OS).
+- [ ] Revisión final de UI/UX, animaciones, espaciado y consistencia visual entre módulos.
+- [ ] Preparar y lanzar versión estable (v1.0).
+
+---
+### ⚠️ Reglas de Desarrollo (Recordatorio)
+- [ ] No implementar funcionalidades sin haber definido previamente su comportamiento.
+- [ ] No modificar código existente sin inspeccionar primero su estructura.
+- [ ] Mantener los módulos independientes y con responsabilidades claras.
+- [ ] No introducir dependencias sin justificar su utilidad.
+- [ ] **Nunca** almacenar el contenido principal de los documentos exclusivamente en SQLite.
+- [ ] **Nunca** sobrescribir archivos externos sin advertir al usuario.
+- [ ] **No** incorporar inteligencia artificial ni generación automática de contenido.
