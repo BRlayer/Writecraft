@@ -1,0 +1,1 @@
+This is ~~strikethrough text~~ in a sentence.

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Tiptap ↔ Markdown round-trip spike</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; }
+    body { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    h1 { margin-bottom: 0.5rem; }
+    .summary { margin: 1rem 0 2rem; padding: 1rem; background: #f5f2eb; border: 1px solid #ddd9d0; border-radius: 6px; }
+    .summary strong { font-size: 1.1rem; }
+    .fixture { border: 1px solid #ddd9d0; border-radius: 6px; margin-bottom: 1rem; }
+    .fixture header { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.75rem; background: #e9e6df; border-bottom: 1px solid #ddd9d0; }
+    .fixture header code { background: transparent; }
+    .badge { font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px; }
+    .badge.pass { background: #c8e6c9; color: #1b5e20; }
+    .badge.partial { background: #ffe0b2; color: #e65100; }
+    .badge.fail { background: #ffcdd2; color: #b71c1c; }
+    .fixture .body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .fixture .col { padding: 0.75rem; overflow: auto; }
+    .fixture .col + .col { border-left: 1px solid #ddd9d0; }
+    .fixture .col h3 { margin: 0 0 0.4rem; font-size: 0.85rem; color: #77736b; text-transform: uppercase; letter-spacing: 0.05em; }
+    pre { background: #fafafa; border: 1px solid #eee; border-radius: 4px; padding: 0.5rem; overflow: auto; font-size: 0.85rem; margin: 0; }
+    details { padding: 0.5rem 0.75rem; border-top: 1px solid #ddd9d0; }
+    details summary { cursor: pointer; font-size: 0.9rem; }
+    ins { background: #c8e6c9; text-decoration: none; }
+    del { background: #ffcdd2; text-decoration: none; }
+    .empty { color: #77736b; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>Tiptap ↔ Markdown round-trip spike</h1>
+  <p>For each fixture: parse Markdown → ProseMirror → serialize back to Markdown, then compare.</p>
+
+  <div class="summary" id="summary">Loading…</div>
+  <div id="fixtures"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
