@@ -32,3 +32,4 @@ Markdown ↔ ProseMirror fiable para los formatos de §5.2 del PROJECT.md.
 cd prototypes/tiptap-markdown
 npm install
 npm run dev
+```

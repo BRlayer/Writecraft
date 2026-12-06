@@ -18,6 +18,8 @@ const FIXTURE_NAMES = [
   '11-code-block',
   '12-nested',
   '13-mixed',
+  '14-emphasis-variants',
+  '15-escapes',
 ]
 
 async function loadFixture(name) {

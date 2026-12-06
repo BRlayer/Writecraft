@@ -51,12 +51,14 @@ Para cada fixture: Markdown original → parse a ProseMirror JSON → serialize 
 
 ## Veredicto
 
-**`@tiptap/markdown@3.35.1` es viable como capa de conversión para los formatos v1 de §5.2.**
+**`@tiptap/markdown@3.35.1` es viable sin reservas como capa de conversión para los formatos v1 de §5.2.**
 
-Condiciones para Etapa 2:
+- 10 formatos de §5.2: round-trip fiel.
+- Anidamiento y documento mixto: fiel.
+- Variantes no canónicas (`_`, `__`, listas `*`/`+`): normaliza a canónico sin pérdida semántica. Comportamiento deseable.
+- Escapes (`\*`, `\``, `\_`): preservados intactos.
+- Input inválido (fence sin cerrar): cierra automáticamente, no corrompe.
 
-1. **Normalizar `\n` final al guardar** (colapsar `\n\n` a `\n` al final de documento; o aceptar la diferencia como canónica y documentarla).
-2. **Ampliar el spike** con los fixtures 14–15 (riesgos residuales) y con pruebas PM→MD→PM antes de implementar el editor.
-3. **Mantener 13-mixed corregido como caso de regresión** en CI del prototipo.
+La advertencia de §16.1 sobre "Beta con limitaciones" **queda obsoleta para 3.35.1**. Se recomienda actualizar esa sección del PROJECT.md en la Etapa 1.
 
-La advertencia de §16.1 sobre "Beta con limitaciones" **queda obsoleta para 3.35.1**. Se recomienda actualizar esa sección del PROJECT.md en la Etapa 1 para reflejar el veredicto.
+Condición operativa para Etapa 2: Writecraft debe **normalizar a Markdown canónico al guardar** (colapsar `\n\n` final, unificar `*`/`-`). Esto se implementará en la capa de guardado (§16.2, escritura atómica), no en el editor.
