@@ -10,7 +10,7 @@ from pathlib import Path
 
 from backend.database.repositories import documents as docs_repo
 from backend.storage import document as doc_storage
-from backend.storage import paths, sidecar
+from backend.storage import paths, sidecar, version_storage
 
 INDEXED_FOLDERS = ("Documents", "Notes")
 
@@ -205,3 +205,62 @@ class HashMismatchError(Exception):
     def __init__(self, current_hash: str):
         super().__init__("Content hash mismatch")
         self.current_hash = current_hash
+
+
+def create_version_for_document(
+    conn: sqlite3.Connection,
+    project_uuid: str,
+    doc_uuid: str,
+    *,
+    explicit_content: str | None = None,
+) -> version_storage.VersionInfo:
+    """Create a version from the current file content (or explicit content)."""
+    loc = resolve_document(conn, project_uuid, doc_uuid)
+    project_dir = paths.get_projects_root() / project_uuid
+
+    content = explicit_content
+    if content is None:
+        content = doc_storage.markdown.read_markdown(loc.path)
+    return version_storage.create_version(project_dir, doc_uuid, content)
+
+
+def restore_version_for_document(
+    conn: sqlite3.Connection,
+    project_uuid: str,
+    doc_uuid: str,
+    version_id: str,
+) -> tuple[str, str]:
+    """Restore a version, creating a version of the current state first.
+
+    Returns (new_content_hash, new_version_id_of_pre_restore).
+    """
+    loc = resolve_document(conn, project_uuid, doc_uuid)
+    project_dir = paths.get_projects_root() / project_uuid
+
+    # Read the version content BEFORE touching the current file.
+    version_content = version_storage.read_version(project_dir, doc_uuid, version_id)
+
+    # Snapshot current state as a version so the restore is reversible.
+    current_content = doc_storage.markdown.read_markdown(loc.path)
+    pre_restore = version_storage.create_version(project_dir, doc_uuid, current_content)
+
+    # Save the version content into the live document.
+    saved = doc_storage.save_document(loc.path, version_content)
+    sc = saved.sidecar
+    assert sc is not None
+
+    # Update the index.
+    docs_repo.upsert(
+        conn,
+        uuid=sc.id,
+        project_uuid=project_uuid,
+        path=loc.rel_path,
+        title=sc.title,
+        format=sc.format,
+        content_hash=sc.content_hash,
+        word_count=len(saved.content.split()),
+        created_at=sc.created_at,
+        updated_at=sc.updated_at,
+    )
+
+    return sc.content_hash or "", pre_restore.id

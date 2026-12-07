@@ -29,13 +29,14 @@ from backend.api.schemas.trash import (
     OperationResponse,
     PermanentDeleteRequest,
 )
+from backend.api.schemas.version import RecoveryOrphan
 from backend.core.projects import project as project_mod
 from backend.core.projects import trash as trash_mod
 from backend.core.projects.project import Project
 from backend.database.repositories import documents as documents_repo
 from backend.database.repositories import trash as trash_repo
 from backend.services import indexing
-from backend.storage import paths
+from backend.storage import paths, recovery_storage
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -376,3 +377,26 @@ def delete_project_permanently(
     conn.execute("DELETE FROM projects WHERE uuid = ?", (uuid,))
 
     return OperationResponse(uuid=uuid, status="deleted")
+
+
+@router.get("/{uuid}/recovery", response_model=list[RecoveryOrphan])
+def list_project_recovery(
+    uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> list[RecoveryOrphan]:
+    """List recovery files for a project. The frontend decides which are orphans."""
+    _load_project_or_404(uuid)  # raises 404 if project doesn't exist
+    project_dir = paths.get_projects_root() / uuid
+
+    orphans: list[RecoveryOrphan] = []
+    for doc_uuid, info in recovery_storage.list_recovery(project_dir):
+        row = documents_repo.get(conn, doc_uuid)
+        orphans.append(
+            RecoveryOrphan(
+                doc_uuid=doc_uuid,
+                modified_at=info.modified_at,
+                size_bytes=info.size_bytes,
+                doc_path=row["path"] if row else None,
+            )
+        )
+    return orphans
