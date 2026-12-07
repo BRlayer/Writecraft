@@ -16,6 +16,15 @@ class OverviewResponse(BaseModel):
 
     record_words_in_a_day: int
     record_words_in_a_session: int
+    record_words_in_a_week: int
+
+    # Averages
+    avg_words_per_active_day: float
+    avg_words_per_session: float
+    avg_seconds_per_session: float
+
+    # Counts
+    total_challenges_completed: int = 0
 
 
 class DailyActivity(BaseModel):
@@ -55,3 +64,14 @@ class RecentDocument(BaseModel):
     title: str
     word_count: int
     updated_at: str
+
+class MonthlyActivity(BaseModel):
+    month: str
+    net_words: int
+    active_seconds: int
+    sessions_count: int
+    active_days: int
+
+
+class MonthlyResponse(BaseModel):
+    months: list[MonthlyActivity]

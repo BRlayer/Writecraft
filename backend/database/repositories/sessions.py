@@ -97,3 +97,28 @@ def list_recent_closed(
         (limit,),
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+def count_closed(conn: sqlite3.Connection) -> int:
+    row = conn.execute(
+        "SELECT COUNT(*) AS c FROM writing_sessions WHERE ended_at IS NOT NULL"
+    ).fetchone()
+    return row["c"] if row else 0
+
+
+def avg_duration_seconds(conn: sqlite3.Connection) -> float:
+    """Average active_seconds per closed session, or 0."""
+    row = conn.execute(
+        "SELECT COALESCE(AVG(active_seconds), 0) AS a "
+        "FROM writing_sessions WHERE ended_at IS NOT NULL"
+    ).fetchone()
+    return float(row["a"]) if row else 0.0
+
+
+def avg_net_words(conn: sqlite3.Connection) -> float:
+    """Average net_words per closed session, or 0."""
+    row = conn.execute(
+        "SELECT COALESCE(AVG(net_words), 0) AS a "
+        "FROM writing_sessions WHERE ended_at IS NOT NULL"
+    ).fetchone()
+    return float(row["a"]) if row else 0.0

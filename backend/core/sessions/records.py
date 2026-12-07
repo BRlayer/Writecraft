@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from backend.database.repositories import activity as activity_repo
+from backend.database.repositories import sessions as sessions_repo
 
 
 @dataclass
@@ -122,3 +123,37 @@ def weekly_activity(
         )
         cursor += timedelta(days=1)
     return result
+
+@dataclass
+class Averages:
+    words_per_active_day: float
+    words_per_session: float
+    seconds_per_session: float
+
+
+def compute_averages(conn: sqlite3.Connection) -> Averages:
+    """Averages derived from activity_daily and writing_sessions."""
+    totals = activity_repo.totals(conn)
+    sessions_count = sessions_repo.count_closed(conn)
+
+    active_days = totals["total_active_days"] or 0
+    total_words = totals["total_words_written"] or 0
+
+    words_per_day = total_words / active_days if active_days else 0.0
+    words_per_session = (
+        sessions_repo.avg_net_words(conn) if sessions_count else 0.0
+    )
+    seconds_per_session = (
+        sessions_repo.avg_duration_seconds(conn) if sessions_count else 0.0
+    )
+
+    return Averages(
+        words_per_active_day=round(words_per_day, 1),
+        words_per_session=round(words_per_session, 1),
+        seconds_per_session=round(seconds_per_session, 1),
+    )
+
+
+def monthly_history(conn: sqlite3.Connection, months: int = 12) -> list[dict]:
+    """Last N months of aggregated activity, oldest first."""
+    return activity_repo.monthly_history(conn, months=months)

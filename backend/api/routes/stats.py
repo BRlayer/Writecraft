@@ -10,6 +10,8 @@ from fastapi import APIRouter, Depends, Query
 from backend.api.dependencies import get_db
 from backend.api.schemas.stats import (
     DailyActivity,
+    MonthlyActivity,
+    MonthlyResponse,
     OverviewResponse,
     RecentDocument,
     RecentSession,
@@ -30,6 +32,8 @@ def overview(conn: sqlite3.Connection = Depends(get_db)) -> OverviewResponse:
     totals = activity_repo.totals(conn)
     streak = records_mod.compute_streak(conn)
     recs = records_mod.compute_records(conn)
+    averages = records_mod.compute_averages(conn)
+    weekly_record = activity_repo.weekly_max(conn)
 
     return OverviewResponse(
         total_words_written=totals["total_words_written"],
@@ -40,6 +44,11 @@ def overview(conn: sqlite3.Connection = Depends(get_db)) -> OverviewResponse:
         best_streak=streak.best,
         record_words_in_a_day=recs.words_in_a_day,
         record_words_in_a_session=recs.words_in_a_session,
+        record_words_in_a_week=weekly_record,
+        avg_words_per_active_day=averages.words_per_active_day,
+        avg_words_per_session=averages.words_per_session,
+        avg_seconds_per_session=averages.seconds_per_session,
+        total_challenges_completed=0,  # se llenará en 4.5
     )
 
 
@@ -58,6 +67,25 @@ def weekly(
                 sessions_count=d["sessions_count"],
             )
             for d in week
+        ]
+    )
+
+@router.get("/monthly", response_model=MonthlyResponse)
+def monthly(
+    months: int = Query(default=12, ge=1, le=60),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> MonthlyResponse:
+    history = records_mod.monthly_history(conn, months=months)
+    return MonthlyResponse(
+        months=[
+            MonthlyActivity(
+                month=m["month"],
+                net_words=m["net_words"],
+                active_seconds=m["active_seconds"],
+                sessions_count=m["sessions_count"],
+                active_days=m["active_days"],
+            )
+            for m in history
         ]
     )
 

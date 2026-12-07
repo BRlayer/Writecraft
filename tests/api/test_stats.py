@@ -121,3 +121,51 @@ def test_recent_sessions_with_data(client):
     data = r.json()
     assert len(data) == 1
     assert data[0]["document_title"] == "Doc"
+
+def test_overview_includes_averages_and_records(client):
+    from datetime import date, timedelta
+    today = date.today()
+    _seed_activity(client, today.isoformat(), net=100, sessions=1, active=1800)
+    _seed_activity(client, (today - timedelta(days=1)).isoformat(), net=50, sessions=1, active=900)
+
+    r = client.get("/api/stats/overview")
+    data = r.json()
+
+    assert data["record_words_in_a_day"] == 100
+    assert data["record_words_in_a_week"] >= 100  # at least the single-day max
+    assert data["avg_words_per_active_day"] > 0
+    assert data["total_challenges_completed"] == 0
+
+
+def test_monthly_pads_missing_months(client):
+    r = client.get("/api/stats/monthly?months=12")
+    assert r.status_code == 200
+    data = r.json()
+    assert len(data["months"]) == 12
+    assert all("month" in m for m in data["months"])
+
+
+def test_monthly_with_data(client):
+    from datetime import date
+    _seed_activity(client, date.today().isoformat(), net=42)
+    r = client.get("/api/stats/monthly?months=12")
+    data = r.json()
+    current_month = date.today().strftime("%Y-%m")
+    entry = next(m for m in data["months"] if m["month"] == current_month)
+    assert entry["net_words"] == 42
+    assert entry["active_days"] >= 1
+
+def test_weekly_record_same_week(client):
+    """Insert Tuesday + Wednesday of the current week and verify the sum."""
+    from datetime import date, timedelta
+    today = date.today()
+    # Move to this week's Tuesday (weekday() == 1).
+    days_since_tuesday = (today.weekday() - 1) % 7
+    tuesday = today - timedelta(days=days_since_tuesday)
+    wednesday = tuesday + timedelta(days=1)
+
+    _seed_activity(client, tuesday.isoformat(), net=100, sessions=1)
+    _seed_activity(client, wednesday.isoformat(), net=50, sessions=1)
+
+    r = client.get("/api/stats/overview")
+    assert r.json()["record_words_in_a_week"] >= 150
