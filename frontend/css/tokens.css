@@ -1,0 +1,180 @@
+/* ============================================================
+   Writecraft — Design Tokens
+   Two layers: primitives (raw values) and semantic (roles).
+   Themes only override semantic tokens.
+   Fonts: TTF variable (Etapa 0). Migración a WOFF2 en Etapa 1.
+   ============================================================ */
+
+/* ---------- @font-face ---------- */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/Inter-Variable.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literata";
+  src: url("../assets/fonts/Literata-Variable.ttf") format("truetype-variations");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Primitives ---------- */
+
+:root {
+  /* Font stacks (semantic tokens reference these) */
+  --font-ui: "Inter", "Roboto", system-ui, -apple-system, sans-serif;
+  --font-reading: "Literata", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", monospace;
+
+  /* Type scale (1.2 modular, base 16px) */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 1.875rem;  /* 30px */
+  --text-4xl: 2.25rem;   /* 36px */
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+
+  /* Shadows (warm, subtle) */
+  --shadow-sm: 0 1px 2px rgba(41, 39, 34, 0.06);
+  --shadow-md: 0 2px 8px rgba(41, 39, 34, 0.08);
+  --shadow-lg: 0 4px 16px rgba(41, 39, 34, 0.10);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+
+  /* Reading width */
+  --reading-width: 68ch;
+}
+
+/* ---------- Semantic tokens (default = Paper theme) ---------- */
+
+:root,
+[data-theme="paper"] {
+  --bg: #f5f2eb;
+  --bg-subtle: #e9e6df;
+  --surface: #ffffff;
+  --surface-hover: #faf8f3;
+  --text: #292722;
+  --text-muted: #6b675f;
+  --text-subtle: #8a857c;
+  --border: #ddd9d0;
+  --border-strong: #c9c4b8;
+
+  --accent: #6b7f5e;           /* olive, for emphasis / borders / links */
+  --accent-strong: #556b4a;    /* AA on white, for primary buttons */
+  --accent-subtle: #e3e8de;    /* tinted background */
+  --on-accent: #ffffff;        /* text on accent-strong */
+
+  --danger: #a8443a;
+  --danger-subtle: #f5e3e0;
+  --success: #4f7a4a;
+  --success-subtle: #e4ede2;
+  --warning: #9a6b2f;
+  --warning-subtle: #f2e8d8;
+}
+
+/* ---------- Themes ---------- */
+
+[data-theme="midnight"] {
+  --bg: #1a1815;
+  --bg-subtle: #232019;
+  --surface: #232019;
+  --surface-hover: #2b2721;
+  --text: #e8e3d9;
+  --text-muted: #a8a294;
+  --text-subtle: #7d786c;
+  --border: #35312a;
+  --border-strong: #4a453c;
+
+  --accent: #8fa77f;
+  --accent-strong: #a3bb93;
+  --accent-subtle: #2e3829;
+  --on-accent: #1a1815;
+
+  --danger: #d4847a;
+  --danger-subtle: #3a2522;
+  --success: #8fb589;
+  --success-subtle: #253023;
+  --warning: #d4a86a;
+  --warning-subtle: #3a2f1f;
+}
+
+[data-theme="ivory"] {
+  --bg: #faf8f3;
+  --bg-subtle: #f0ece3;
+  --surface: #ffffff;
+  --surface-hover: #faf8f3;
+  --text: #2b2924;
+  --text-muted: #6e6a61;
+  --text-subtle: #8f8a80;
+  --border: #e4dfd4;
+  --border-strong: #cec9bc;
+
+  --accent: #6b7f5e;
+  --accent-strong: #556b4a;
+  --accent-subtle: #e6ebe1;
+  --on-accent: #ffffff;
+
+  --danger: #a8443a;
+  --danger-subtle: #f5e3e0;
+  --success: #4f7a4a;
+  --success-subtle: #e4ede2;
+  --warning: #9a6b2f;
+  --warning-subtle: #f2e8d8;
+}
+
+[data-theme="sage"] {
+  --bg: #eef0ea;
+  --bg-subtle: #e3e7dd;
+  --surface: #f9faf7;
+  --surface-hover: #f2f4ee;
+  --text: #272b24;
+  --text-muted: #62675c;
+  --text-subtle: #828779;
+  --border: #d4d9cd;
+  --border-strong: #bcc2b2;
+
+  --accent: #5f7754;
+  --accent-strong: #4d6344;
+  --accent-subtle: #dde4d6;
+  --on-accent: #ffffff;
+
+  --danger: #a8443a;
+  --danger-subtle: #f0dedb;
+  --success: #4a7045;
+  --success-subtle: #dce6d8;
+  --warning: #8e6329;
+  --warning-subtle: #ebe1d0;
+}
