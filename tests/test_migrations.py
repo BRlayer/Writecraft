@@ -98,14 +98,14 @@ def test_foreign_keys_enforced(db_path):
     finally:
         conn.close()
 
-
 def test_apply_pending_migrations_returns_applied(db_path):
     conn = get_connection(db_path)
     try:
         applied = apply_pending_migrations(conn)
-        assert applied == [1]
+        assert len(applied) >= 2
+        assert 1 in applied
+        assert 2 in applied
 
-        # Second call returns nothing.
         applied_again = apply_pending_migrations(conn)
         assert applied_again == []
     finally:

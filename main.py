@@ -7,7 +7,16 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from backend.api.routes import documents, health, projects, sessions, stats, templates, trash
+from backend.api.routes import (
+    documents,
+    gamification,
+    health,
+    projects,
+    sessions,
+    stats,
+    templates,
+    trash,
+)
 from backend.core.sessions import service as sessions_service
 from backend.database.connection import get_connection, init_db
 
@@ -35,6 +44,7 @@ app.include_router(sessions.router, prefix="/api")
 app.include_router(templates.router, prefix="/api")
 app.include_router(trash.router, prefix="/api")
 app.include_router(stats.router, prefix="/api")
+app.include_router(gamification.router, prefix="/api")
 
 
 def _frontend_dir() -> Path:
