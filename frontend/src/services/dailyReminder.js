@@ -70,6 +70,7 @@ async function checkAndNotify() {
   try {
     new Notification('Writecraft', {
       body: `You haven't reached your daily goal yet. ${remaining} words to go.`,
+      icon: '/assets/icons/icon-192.png',
       tag: 'writecraft-daily-reminder',
     })
     localStorage.setItem(LAST_REMINDER_KEY, todayKey)
