@@ -3,18 +3,13 @@ import { renderExplorer } from '../components/Explorer.js'
 import { renderInspector } from '../components/Inspector.js'
 import {
   mountWritingArea,
-  showDocument,
+  loadDocument,
+  clearDocument,
   destroyWritingArea,
 } from '../components/WritingArea.js'
 
-let currentProject = null
-let currentDoc = null
-
 export async function renderEditor(container, { projectUuid, docUuid }) {
-  // Tear down any previous editor instance (route change).
   destroyWritingArea()
-  currentProject = null
-  currentDoc = null
 
   container.innerHTML = `
     <div class="editor-layout">
@@ -28,12 +23,15 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
   const center = document.getElementById('panel-center')
   const right = document.getElementById('panel-right')
 
-  // Mount Tiptap once; content is updated per document.
-  mountWritingArea(center)
+  mountWritingArea(center, {
+    onSaved: (saved) => {
+      // Update Inspector "Updated" and word count after save.
+      renderInspector(right, { document: saved })
+    },
+  })
 
   try {
     const project = await api.getProject(projectUuid)
-    currentProject = project
 
     renderExplorer(left, {
       projectUuid,
@@ -43,22 +41,21 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
 
     if (!docUuid) {
       renderInspector(right, { document: null })
-      showDocument('')
+      clearDocument()
       return
     }
 
     const doc = await api.getDocument(projectUuid, docUuid)
-    currentDoc = doc
-
     renderInspector(right, { document: doc })
-    showDocument(doc.content)
+    loadDocument({
+      projectUuid,
+      docUuid,
+      content: doc.content,
+      contentHash: doc.content_hash,
+    })
   } catch (err) {
     left.innerHTML = ''
-    center.innerHTML = `
-      <div class="view">
-        <div class="empty-state">Error: ${escapeHtml(String(err))}</div>
-      </div>
-    `
+    center.innerHTML = `<div class="view"><div class="empty-state">Error: ${escapeHtml(String(err))}</div></div>`
     right.innerHTML = ''
   }
 }
