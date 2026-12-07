@@ -1,0 +1,207 @@
+"""Document service: resolve doc_uuid to disk paths, enforce project boundaries,
+and keep the index in sync on mutations.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from dataclasses import dataclass
+from pathlib import Path
+
+from backend.database.repositories import documents as docs_repo
+from backend.storage import document as doc_storage
+from backend.storage import paths, sidecar
+
+INDEXED_FOLDERS = ("Documents", "Notes")
+
+
+@dataclass
+class DocumentLocation:
+    project_uuid: str
+    doc_uuid: str
+    path: Path        # absolute path to the .md
+    rel_path: str     # relative to project dir, e.g. Documents/Chapter_01.md
+
+
+def resolve_document(
+    conn: sqlite3.Connection,
+    project_uuid: str,
+    doc_uuid: str,
+) -> DocumentLocation:
+    """Resolve a doc_uuid to its absolute path via the index.
+
+    Raises LookupError if the document is not indexed. Callers should translate
+    that to 404 with a clear message ("reindex required").
+    """
+    row = docs_repo.get(conn, doc_uuid)
+    if row is None or row["project_uuid"] != project_uuid:
+        raise LookupError(
+            f"Document {doc_uuid} not indexed for project {project_uuid}. "
+            f"Reindex the project if the file exists on disk."
+        )
+
+    project_dir = paths.get_projects_root() / project_uuid
+    md_path = project_dir / row["path"]
+    if not md_path.is_file():
+        raise LookupError(
+            f"Document {doc_uuid} is indexed but missing on disk at {row['path']}."
+        )
+
+    return DocumentLocation(
+        project_uuid=project_uuid,
+        doc_uuid=doc_uuid,
+        path=md_path,
+        rel_path=row["path"],
+    )
+
+
+def validate_folder(folder: str) -> str:
+    """Only indexed top-level folders are allowed for new documents."""
+    if folder not in INDEXED_FOLDERS:
+        raise ValueError(
+            f"Folder {folder!r} is not indexed. Allowed: {INDEXED_FOLDERS}"
+        )
+    return folder
+
+
+def create_document(
+    conn: sqlite3.Connection,
+    project_uuid: str,
+    *,
+    title: str,
+    content: str = "",
+    folder: str = "Documents",
+) -> doc_storage.Document:
+    """Create a document and index it immediately."""
+    validate_folder(folder)
+    project_dir = paths.get_projects_root() / project_uuid
+    if not project_dir.is_dir():
+        raise FileNotFoundError(f"Project {project_uuid} not found")
+
+    target_dir = project_dir / folder
+    target_dir.mkdir(exist_ok=True)
+
+    doc = doc_storage.create_document(target_dir, title, content)
+
+    rel_path = str(doc.path.relative_to(project_dir)).replace("\\", "/")
+    sc = doc.sidecar
+    assert sc is not None
+    docs_repo.upsert(
+        conn,
+        uuid=sc.id,
+        project_uuid=project_uuid,
+        path=rel_path,
+        title=sc.title,
+        format=sc.format,
+        content_hash=sc.content_hash,
+        word_count=len(doc.content.split()),
+        created_at=sc.created_at,
+        updated_at=sc.updated_at,
+    )
+    return doc
+
+
+def save_document(
+    conn: sqlite3.Connection,
+    project_uuid: str,
+    doc_uuid: str,
+    *,
+    content: str,
+    expected_hash: str | None = None,
+) -> doc_storage.Document:
+    """Save content to an indexed document.
+
+    Raises LookupError if not indexed, FileNotFoundError if missing on disk,
+    HashMismatchError if expected_hash doesn't match the current file.
+    """
+    loc = resolve_document(conn, project_uuid, doc_uuid)
+    current_hash = doc_storage.markdown.markdown_sha256(loc.path)
+
+    if expected_hash is not None and expected_hash != current_hash:
+        raise HashMismatchError(current_hash=current_hash)
+
+    saved = doc_storage.save_document(loc.path, content)
+
+    sc = saved.sidecar
+    assert sc is not None
+    docs_repo.upsert(
+        conn,
+        uuid=sc.id,
+        project_uuid=project_uuid,
+        path=loc.rel_path,
+        title=sc.title,
+        format=sc.format,
+        content_hash=sc.content_hash,
+        word_count=len(saved.content.split()),
+        created_at=sc.created_at,
+        updated_at=sc.updated_at,
+    )
+    return saved
+
+
+def rename_document(
+    conn: sqlite3.Connection,
+    project_uuid: str,
+    doc_uuid: str,
+    *,
+    new_title: str,
+) -> doc_storage.Document:
+    """Rename preserving UUID. Raises if target collides."""
+    loc = resolve_document(conn, project_uuid, doc_uuid)
+    renamed = doc_storage.rename_document(loc.path, new_title)
+
+    project_dir = paths.get_projects_root() / project_uuid
+    new_rel = str(renamed.path.relative_to(project_dir)).replace("\\", "/")
+    sc = renamed.sidecar
+    assert sc is not None
+    docs_repo.upsert(
+        conn,
+        uuid=sc.id,
+        project_uuid=project_uuid,
+        path=new_rel,
+        title=sc.title,
+        format=sc.format,
+        content_hash=sc.content_hash,
+        word_count=len(renamed.content.split()),
+        created_at=sc.created_at,
+        updated_at=sc.updated_at,
+    )
+    return renamed
+
+
+def delete_document(
+    conn: sqlite3.Connection,
+    project_uuid: str,
+    doc_uuid: str,
+) -> str:
+    """Move the .md and sidecar to <project>/.writecraft/trash/, drop from index.
+
+    Returns the trash path (relative to project dir) for the client to log.
+    """
+    loc = resolve_document(conn, project_uuid, doc_uuid)
+
+    project_dir = paths.get_projects_root() / project_uuid
+    trash_dir = project_dir / ".writecraft" / "trash"
+    trash_dir.mkdir(parents=True, exist_ok=True)
+
+    target_md = trash_dir / loc.path.name
+    target_sc = trash_dir / (loc.path.name + sidecar.SIDECAR_SUFFIX)
+
+    if target_md.exists() or target_sc.exists():
+        raise FileExistsError(
+            f"Trash already contains {loc.path.name!r}; refusing to overwrite"
+        )
+
+    loc.path.rename(target_md)
+    sc_path = sidecar.sidecar_path_for(loc.path)
+    if sc_path.is_file():
+        sc_path.rename(target_sc)
+
+    docs_repo.delete(conn, doc_uuid)
+    return str(target_md.relative_to(project_dir)).replace("\\", "/")
+
+
+class HashMismatchError(Exception):
+    def __init__(self, current_hash: str):
+        super().__init__("Content hash mismatch")
+        self.current_hash = current_hash

@@ -1,0 +1,180 @@
+"""Document endpoints: read, create, save, rename, delete.
+
+Project-scoped. Conflicts are surfaced as 409 with the current hash so the
+client can decide (reload / keep local / copy). No file watcher in Etapa 2;
+detection is pull-based via hash comparison.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from backend.api.dependencies import get_db
+from backend.api.schemas.document import (
+    DocumentCreateRequest,
+    DocumentDeleteRequest,
+    DocumentOperationResponse,
+    DocumentRenameRequest,
+    DocumentResponse,
+    DocumentSaveRequest,
+)
+from backend.core.documents import service as doc_service
+from backend.core.projects import project as project_mod
+from backend.storage import document as doc_storage
+from backend.storage import paths
+
+router = APIRouter(prefix="/projects/{project_uuid}/documents", tags=["documents"])
+
+
+def _load_project_or_404(uuid: str) -> project_mod.Project:
+    project_dir = paths.get_projects_root() / uuid
+    if not project_dir.is_dir():
+        raise HTTPException(status_code=404, detail=f"Project {uuid} not found")
+    return project_mod.read_project(project_dir)
+
+
+def _to_response(
+    project_uuid: str,
+    rel_path: str,
+    doc: doc_storage.Document,
+) -> DocumentResponse:
+    sc = doc.sidecar
+    assert sc is not None
+    return DocumentResponse(
+        uuid=sc.id,
+        project_uuid=project_uuid,
+        path=rel_path,
+        title=sc.title,
+        format=sc.format,
+        content=doc.content,
+        content_hash=sc.content_hash or "",
+        word_count=len(doc.content.split()),
+        created_at=sc.created_at,
+        updated_at=sc.updated_at,
+    )
+
+
+@router.get("/{doc_uuid}", response_model=DocumentResponse)
+def get_document(
+    project_uuid: str,
+    doc_uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> DocumentResponse:
+    _load_project_or_404(project_uuid)
+    try:
+        loc = doc_service.resolve_document(conn, project_uuid, doc_uuid)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    doc = doc_storage.read_document(loc.path)
+    if doc.sidecar_missing:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Document {doc_uuid} has no sidecar; reconcile before reading",
+        )
+    return _to_response(project_uuid, loc.rel_path, doc)
+
+
+@router.post("", response_model=DocumentResponse, status_code=201)
+def create_document(
+    project_uuid: str,
+    body: DocumentCreateRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> DocumentResponse:
+    _load_project_or_404(project_uuid)
+    try:
+        doc = doc_service.create_document(
+            conn,
+            project_uuid,
+            title=body.title,
+            content=body.content,
+            folder=body.folder,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    project_dir = paths.get_projects_root() / project_uuid
+    rel = str(doc.path.relative_to(project_dir)).replace("\\", "/")
+    return _to_response(project_uuid, rel, doc)
+
+
+@router.put("/{doc_uuid}", response_model=DocumentResponse)
+def save_document(
+    project_uuid: str,
+    doc_uuid: str,
+    body: DocumentSaveRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> DocumentResponse:
+    _load_project_or_404(project_uuid)
+    try:
+        doc = doc_service.save_document(
+            conn,
+            project_uuid,
+            doc_uuid,
+            content=body.content,
+            expected_hash=body.expected_hash,
+        )
+    except doc_service.HashMismatchError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Content has changed on disk since you loaded it",
+                "current_hash": exc.current_hash,
+            },
+        ) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    loc = doc_service.resolve_document(conn, project_uuid, doc_uuid)
+    return _to_response(project_uuid, loc.rel_path, doc)
+
+
+@router.patch("/{doc_uuid}", response_model=DocumentResponse)
+def rename_document(
+    project_uuid: str,
+    doc_uuid: str,
+    body: DocumentRenameRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> DocumentResponse:
+    _load_project_or_404(project_uuid)
+    try:
+        doc = doc_service.rename_document(
+            conn, project_uuid, doc_uuid, new_title=body.title
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileExistsError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    loc = doc_service.resolve_document(conn, project_uuid, doc_uuid)
+    return _to_response(project_uuid, loc.rel_path, doc)
+
+
+@router.delete("/{doc_uuid}", response_model=DocumentOperationResponse)
+def delete_document(
+    project_uuid: str,
+    doc_uuid: str,
+    body: DocumentDeleteRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> DocumentOperationResponse:
+    _load_project_or_404(project_uuid)
+    if not body.confirm:
+        raise HTTPException(
+            status_code=400,
+            detail='Delete requires {"confirm": true}',
+        )
+
+    try:
+        trash_rel = doc_service.delete_document(conn, project_uuid, doc_uuid)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileExistsError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return DocumentOperationResponse(
+        uuid=doc_uuid, status="deleted", detail=trash_rel
+    )
