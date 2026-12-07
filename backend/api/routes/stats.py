@@ -1,0 +1,104 @@
+"""Stats endpoints for the Dashboard and Progress views."""
+
+from __future__ import annotations
+
+import sqlite3
+from datetime import date
+
+from fastapi import APIRouter, Depends, Query
+
+from backend.api.dependencies import get_db
+from backend.api.schemas.stats import (
+    DailyActivity,
+    OverviewResponse,
+    RecentSession,
+    TodayResponse,
+    WeeklyResponse,
+)
+from backend.core.sessions import records as records_mod
+from backend.database.repositories import activity as activity_repo
+from backend.database.repositories import documents as docs_repo
+from backend.database.repositories import sessions as sessions_repo
+
+router = APIRouter(prefix="/stats", tags=["stats"])
+
+
+@router.get("/overview", response_model=OverviewResponse)
+def overview(conn: sqlite3.Connection = Depends(get_db)) -> OverviewResponse:
+    totals = activity_repo.totals(conn)
+    streak = records_mod.compute_streak(conn)
+    recs = records_mod.compute_records(conn)
+
+    return OverviewResponse(
+        total_words_written=totals["total_words_written"],
+        total_active_seconds=totals["total_active_seconds"],
+        total_sessions=totals["total_sessions"],
+        total_active_days=totals["total_active_days"],
+        current_streak=streak.current,
+        best_streak=streak.best,
+        record_words_in_a_day=recs.words_in_a_day,
+        record_words_in_a_session=recs.words_in_a_session,
+    )
+
+
+@router.get("/weekly", response_model=WeeklyResponse)
+def weekly(
+    days: int = Query(default=7, ge=1, le=365),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> WeeklyResponse:
+    week = records_mod.weekly_activity(conn, days=days)
+    return WeeklyResponse(
+        days=[
+            DailyActivity(
+                date=d["date"],
+                net_words=d["net_words"],
+                active_seconds=d["active_seconds"],
+                sessions_count=d["sessions_count"],
+            )
+            for d in week
+        ]
+    )
+
+
+@router.get("/recent-sessions", response_model=list[RecentSession])
+def recent_sessions(
+    limit: int = Query(default=10, ge=1, le=100),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> list[RecentSession]:
+    rows = sessions_repo.list_recent_closed(conn, limit=limit)
+    result: list[RecentSession] = []
+    for row in rows:
+        doc_title = None
+        if row["document_uuid"]:
+            doc = docs_repo.get(conn, row["document_uuid"])
+            if doc is not None:
+                doc_title = doc["title"]
+        result.append(
+            RecentSession(
+                id=row["id"],
+                project_uuid=row["project_uuid"],
+                document_uuid=row["document_uuid"],
+                document_title=doc_title,
+                started_at=row["started_at"],
+                ended_at=row["ended_at"],
+                active_seconds=row["active_seconds"],
+                net_words=row["net_words"],
+            )
+        )
+    return result
+
+
+@router.get("/today", response_model=TodayResponse)
+def today(conn: sqlite3.Connection = Depends(get_db)) -> TodayResponse:
+    key = date.today().isoformat()
+    row = activity_repo.get(conn, key)
+    if row is None:
+        return TodayResponse(
+            date=key, net_words=0, active_seconds=0, sessions_count=0
+        )
+    return TodayResponse(
+        date=key,
+        net_words=row["net_words"],
+        active_seconds=row["active_seconds"],
+        sessions_count=row["sessions_count"],
+    )
