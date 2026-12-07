@@ -88,6 +88,15 @@ El Dashboard será la página inicial de Writecraft.
 
 Su diseño combinará elementos visuales y editoriales. Debe mostrar información útil sin parecer un panel de administración ni sobrecargar al usuario.
 
+**Implementado (Etapa 3):** Dashboard con saludo dinámico, fecha, 4 cards (palabras
+hoy, racha actual, récord personal, total histórico), gráfica semanal SVG (7 días),
+lista de documentos recientes (clickable) y proyectos activos (clickable). Polling
+cada 30 s. "Recent documents" en lugar de "Recent sessions" para alinearse con §3.1
+y evitar duplicados. El "reto diario" y el acceso al companion quedan para Etapa 5+.
+
+**Pendiente:** widgets de objetivo diario/semanal, reto diario, mensajes
+contextuales de actividad.
+
 ## 3.1. Elementos principales
 
 - Saludo personalizado.
@@ -501,6 +510,22 @@ La captura inicial deberá ser rápida y no exigirá completar todos los campos.
 
 Progress permitirá consultar la evolución del usuario y analizar sus hábitos de escritura.
 
+**Implementado (Etapa 3):**
+
+- **Sesiones:** start/end/heartbeat con pausa por inactividad (5 min por defecto).
+  `words_before`, `words_after`, `net_words`, `active_seconds` por sesión.
+- **`activity_daily`:** agregación al cerrar sesión (palabras netas, segundos
+  activos, número de sesiones).
+- **Rachas:** actual y mejor, calculadas desde `activity_daily` (días consecutivos
+  con al menos una sesión cerrada con `net_words > 0`). La racha actual sigue
+  "viva" si ayer hubo actividad.
+- **Récords:** palabras en un día, palabras en una sesión, mejor racha.
+- **API:** `GET /api/stats/overview`, `/weekly`, `/recent-documents`, `/today`.
+
+**Pendiente (Etapa 4+):** vista Progress completa con gráficas mensuales/anuales,
+distinción exacta de palabras añadidas vs eliminadas (requiere diff por sesión),
+historial detallado.
+
 ## 8.1. Estadísticas generales
 
 - Total de palabras escritas.
@@ -552,6 +577,14 @@ Abrir un documento no debe contabilizar todas sus palabras como producción nuev
 Las sesiones deberán registrar la actividad real de escritura, no simplemente el número de palabras que contiene el documento.
 
 También se contempla pausar el tiempo activo después de un periodo configurable de inactividad.
+
+**Implementado (Etapa 3):** se distinguen `words_before`, `words_after` y
+`net_words` por sesión. La distinción entre palabras **añadidas** y **eliminadas**
+(no solo netas) requiere diff entre el contenido inicial y final de la sesión;
+queda para Etapa 4+.
+
+El tiempo activo se acumula por heartbeats, con un tope de 5 min por intervalo
+para evitar inflar sesiones con largos periodos de inactividad.
 
 ---
 
@@ -1140,8 +1173,8 @@ El desarrollo se dividirá en etapas para evitar construir demasiadas funcionali
 | 0 | Diseño visual, especificaciones y estructura técnica. | ✅ Completado
 | 1 | Backend, almacenamiento y gestión de proyectos. | ✅ Completado
 | 2 | Editor enriquecido, guardado y recuperación. | ✅ Completado
-| 3 | Dashboard y sesiones de escritura. | ⏳ Pendiente
-| 4 | Estadísticas y gamificación. | 🚫 Por empezar
+| 3 | Dashboard y sesiones de escritura. | ✅ Pendiente
+| 4 | Estadísticas y gamificación. | ⏳ Pendiente
 | 5 | Companion. | 🚫 Por empezar
 | 6 | Writer's Toolkit. | 🚫 Por empezar
 | 7 | Timeline, personajes y worldbuilding. | 🚫 Por empezar
@@ -1180,16 +1213,18 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Tablas e imágenes.
 - Comportamiento de formatos avanzados.
 - Historial de versiones: UI visual (selector, diff). La API está lista (Etapa 2).
-- File Watcher del servidor (pospuesto a Etapa 3+; la detección de cambios externos por hash ya está implementada).
+- File watcher del servidor (pospuesto a Etapa 4+; la detección de cambios externos por hash ya está implementada).
+- Picker de tamaño de letra con desplegable de presets (actualmente input numérico libre).
 
 **Resuelto:**
 - Tiptap ↔ Markdown: veredicto del spike y serializer/loader custom (ver §16.1).
 - Alineación (izquierda/centro/derecha/justificado): persistente vía HTML inline en Markdown (ver §5.2 y §16.1).
+- Tamaño de letra: persistente vía `<span style="font-size: Xpt">` (Etapa 3).
 - Exportación: `.md`, `.html` (Google Docs), `.docx`, `.zip` con `.md` + `.html` + `.pdf` (Etapa 2).
 
 ## Almacenamiento
-- Política de recuperación ante cierres inesperados: estrategia definida (ADR-001); implementación de backups automáticos en Etapa 3+.
-- Gestión de conflictos complejos: resuelto el caso base (hash + modal bloqueante); comparación side-by-side en Etapa 3+.
+- Política de recuperación ante cierres inesperados: estrategia definida (ADR-001); implementación de backups automáticos en Etapa 4+.
+- Gestión de conflictos complejos: resuelto el caso base (hash + modal bloqueante); comparación side-by-side en Etapa 4+.
 - Comportamiento al mover proyectos entre dispositivos: rutas portables implementadas; falta probar el flujo completo.
 
 **Resuelto:**
@@ -1200,6 +1235,7 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Iconografía completa (inventario por módulo).
 - Animaciones.
 - Diseño responsive de los paneles.
+- Vista Progress completa (historial, gráficas mensuales/anuales) → Etapa 4.
 
 **Resuelto:**
 - Tipografía definitiva: Literata (editor) + Inter (UI). Ver `docs/design/design-system.md`.
@@ -1222,6 +1258,7 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Logros iniciales.
 - Reglas de recompensas.
 - Configuración de objetivos.
+- Sistema completo (streaks, goals, achievements, levels, challenges, rewards, Ink Points) → Etapa 4.
 
 ## Distribución
 - Sistema de empaquetado.
@@ -1232,7 +1269,6 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Soporte Windows/macOS/Linux: rutas portables ya implementadas en
   `backend/storage/paths.py` (resolución por SO, sanitización Windows-first,
   colisiones case-insensitive). Falta empaquetado e instalador.
----
 
 # 20. Objetivo final
 

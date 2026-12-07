@@ -46,11 +46,21 @@
 - **File Watcher del servidor pospuesto a Etapa 3+**; detección de cambios externos se hace por hash en el `PUT` (409).
 
 ## Etapa 3: Dashboard y Sesiones de Escritura
-- [ ] Diseñar e implementar la vista del Dashboard (Saludo, stats rápidas, proyectos activos, docs recientes, reto diario).
-- [ ] Implementar el sistema de "Sesiones de Escritura" (inicio, fin, duración activa, pausa por inactividad configurable).
-- [ ] Implementar lógica de conteo de palabras (netas, añadidas, eliminadas) por sesión.
-- [ ] Guardar y procesar registros de sesiones en SQLite.
-- [ ] Implementar la barra lateral de navegación (contraíble, tooltips, estado recordado, acceso a docs recientes).
+- [x] Diseñar e implementar la vista del Dashboard (Saludo, stats rápidas, proyectos activos, docs recientes, reto diario).
+- [x] Implementar el sistema de "Sesiones de Escritura" (inicio, fin, duración activa, pausa por inactividad configurable).
+- [x] Implementar lógica de conteo de palabras (netas, añadidas, eliminadas) por sesión.
+- [x] Guardar y procesar registros de sesiones en SQLite.
+- [x] Implementar la barra lateral de navegación (contraíble, tooltips, estado recordado, acceso a docs recientes).
+
+**Notas de cierre Etapa 3:**
+- Sesiones de escritura con start/end/heartbeat, integradas con el `PUT` de guardado.
+- `activity_daily` agregada al cerrar sesión; rachas, récords y actividad semanal calculadas bajo demanda.
+- Stats API: `/api/stats/overview`, `/weekly`, `/recent-documents`, `/today`.
+- Dashboard con saludo, fecha, 4 cards (Today, Streak, Record, All-time), gráfica semanal SVG, documentos recientes clickables, proyectos activos clickables, polling cada 30s.
+- "Recent documents" en lugar de "Recent sessions" (alinea con §3.1 y evita duplicados).
+- Sidebar contraíble con persistencia en localStorage, tooltips, sección "Recent" con últimos documentos.
+- Fix: `check_same_thread=False` en SQLite (conexiones cross-thread para el threadpool de FastAPI).
+- **Pendiente para Etapa 4:** vista Progress completa (gráficas mensuales/anuales), comparación side-by-side de conflictos, file watcher.
 
 ## Etapa 4: Estadísticas (Progress) y Gamificación
 - [ ] Crear vista de "Progress" con gráficas de actividad (semanal, mensual, anual).
