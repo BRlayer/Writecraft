@@ -3,6 +3,11 @@ const THEMES = [
   { id: 'ivory', label: 'Ivory' },
   { id: 'sage', label: 'Sage' },
   { id: 'midnight', label: 'Midnight' },
+  { id: 'sand', label: 'Sand' },
+  { id: 'forest', label: 'Forest' },
+  { id: 'dusk', label: 'Dusk' },
+  { id: 'ocean', label: 'Ocean' },
+  { id: 'slate', label: 'Slate' },
 ]
 
 const ACCENTS = [
