@@ -33,3 +33,7 @@ ignore = ["E501"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI uses Depends() in argument defaults by design; B008 is a false positive there.
+"backend/api/routes/*.py" = ["B008"]
