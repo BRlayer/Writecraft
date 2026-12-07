@@ -20,7 +20,7 @@ from backend.storage import markdown, paths, sidecar
 
 # Only these project subfolders are indexed in Etapa 1. The rest will be
 # handled when Writer's Toolkit features land (Etapa 6+).
-INDEXED_SUBFOLDERS: tuple[str, ...] = ("Documents", "Notes")
+#INDEXED_SUBFOLDERS: tuple[str, ...] = ("Documents", "Notes")
 
 
 @dataclass
@@ -45,14 +45,14 @@ class IndexReport:
 
 
 def _iter_document_files(project_dir: Path) -> list[Path]:
-    """Yield .md files under the indexed subfolders, sorted by path."""
+    """Yield .md files anywhere in the project except .writecraft/."""
     result: list[Path] = []
-    for sub in INDEXED_SUBFOLDERS:
-        base = project_dir / sub
-        if not base.is_dir():
+    for md in project_dir.rglob("*.md"):
+        rel = md.relative_to(project_dir)
+        # Skip anything inside .writecraft/ (versions, trash, recovery).
+        if rel.parts and rel.parts[0] == ".writecraft":
             continue
-        for md in base.rglob("*.md"):
-            result.append(md)
+        result.append(md)
     return sorted(result)
 
 
@@ -218,7 +218,6 @@ def rebuild_index(conn: sqlite3.Connection) -> IndexReport:
 
 # Re-exported so callers don't need to import paths separately.
 __all__ = [
-    "INDEXED_SUBFOLDERS",
     "IndexIssue",
     "IndexReport",
     "index_all",

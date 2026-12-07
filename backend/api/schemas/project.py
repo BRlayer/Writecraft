@@ -75,3 +75,13 @@ class ProjectCompletionResponse(BaseModel):
 
     project: ProjectResponse
     ip_awarded: int
+
+class CreateFolderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1)
+    parent: str | None = None  # relative path inside project, default project root
+
+
+class FolderInfo(BaseModel):
+    path: str  # relative to project dir

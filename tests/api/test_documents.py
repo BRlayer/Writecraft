@@ -56,11 +56,21 @@ def test_create_document_in_notes(client):
     assert r.json()["path"] == "Notes/Idea.md"
 
 
-def test_create_document_invalid_folder(client):
+def test_create_document_in_custom_folder(client):
     pid = _create_project(client)
     r = client.post(
         f"/api/projects/{pid}/documents",
         json={"title": "X", "content": "", "folder": "Resources"},
+    )
+    assert r.status_code == 201
+    assert r.json()["path"] == "Resources/X.md"
+
+
+def test_create_document_rejects_writecraft_folder(client):
+    pid = _create_project(client)
+    r = client.post(
+        f"/api/projects/{pid}/documents",
+        json={"title": "X", "content": "", "folder": ".writecraft/versions"},
     )
     assert r.status_code == 400
 

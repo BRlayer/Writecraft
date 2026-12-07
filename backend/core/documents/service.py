@@ -12,7 +12,7 @@ from backend.database.repositories import documents as docs_repo
 from backend.storage import document as doc_storage
 from backend.storage import paths, sidecar, version_storage
 
-INDEXED_FOLDERS = ("Documents", "Notes")
+#INDEXED_FOLDERS = ("Documents", "Notes")
 
 
 @dataclass
@@ -56,12 +56,18 @@ def resolve_document(
 
 
 def validate_folder(folder: str) -> str:
-    """Only indexed top-level folders are allowed for new documents."""
-    if folder not in INDEXED_FOLDERS:
-        raise ValueError(
-            f"Folder {folder!r} is not indexed. Allowed: {INDEXED_FOLDERS}"
-        )
-    return folder
+    """Allow any folder inside the project except .writecraft/."""
+    if not folder or not folder.strip():
+        raise ValueError("Folder must be non-empty")
+    # Normalize separators.
+    normalized = folder.replace("\\", "/").strip("/")
+    # Reject traversal and .writecraft.
+    parts = normalized.split("/")
+    if any(p in ("..", "") for p in parts):
+        raise ValueError(f"Invalid folder path: {folder!r}")
+    if parts[0] == ".writecraft":
+        raise ValueError(".writecraft/ is reserved")
+    return normalized
 
 
 def create_document(

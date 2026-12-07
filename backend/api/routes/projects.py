@@ -19,7 +19,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from backend.api.dependencies import get_db
 from backend.api.schemas.project import (
+    CreateFolderRequest,
     DocumentSummary,
+    FolderInfo,
     ProjectCreateRequest,
     ProjectResponse,
     ProjectUpdateRequest,
@@ -31,6 +33,7 @@ from backend.api.schemas.trash import (
 )
 from backend.api.schemas.version import RecoveryOrphan
 from backend.core.projects import completion as completion_mod
+from backend.core.projects import folders as folders_mod
 from backend.core.projects import project as project_mod
 from backend.core.projects import trash as trash_mod
 from backend.core.projects.project import Project
@@ -419,3 +422,27 @@ def complete_project(
     resp = _project_response(updated)
     # Include the awarded IP in the response (via a custom field? no; keep simple).
     return resp
+
+@router.post("/{uuid}/folders", response_model=FolderInfo, status_code=201)
+def create_folder(
+    uuid: str,
+    body: CreateFolderRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> FolderInfo:
+    _load_project_or_404(uuid)  # raises 404 if project doesn't exist
+    project_dir = paths.get_projects_root() / uuid
+    try:
+        rel = folders_mod.create_folder(project_dir, body.name, parent=body.parent)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return FolderInfo(path=rel)
+
+
+@router.get("/{uuid}/folders", response_model=list[FolderInfo])
+def list_folders(
+    uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> list[FolderInfo]:
+    _load_project_or_404(uuid)
+    project_dir = paths.get_projects_root() / uuid
+    return [FolderInfo(path=p) for p in folders_mod.list_folders(project_dir)]
