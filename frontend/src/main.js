@@ -36,5 +36,17 @@ const router = new Router({
   },
 })
 
+// Apply persisted theme on startup.
+const savedTheme = localStorage.getItem('writecraft-theme')
+if (savedTheme) {
+  document.documentElement.setAttribute('data-theme', savedTheme)
+}
+
+// Apply persisted accent on startup (visual hint only for now).
+const savedAccent = localStorage.getItem('writecraft-accent')
+if (savedAccent) {
+  // Accent tokens are not yet wired; store for future use.
+}
+
 renderShell()
 router.start()

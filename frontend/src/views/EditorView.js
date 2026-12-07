@@ -55,11 +55,22 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
   try {
     const project = await api.getProject(projectUuid)
     const documents = await api.listProjectDocuments(projectUuid)
+    const folders = await api.listFolders(projectUuid)
+    const folderPaths = (folders || []).map((f) => f.path)
 
     renderExplorer(left, {
       projectUuid,
       documents: documents || [],
+      folders: folderPaths,
       activeDocUuid: docUuid,
+      onDocumentCreated: (created) => {
+        if (created === null) {
+          // Folder created; reload the current view.
+          renderEditor(container, { projectUuid, docUuid })
+          return
+        }
+        window.location.hash = `#/projects/${projectUuid}/documents/${created.uuid}`
+      },
     })
 
     if (!docUuid) {

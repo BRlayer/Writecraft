@@ -1,4 +1,6 @@
 import { api } from '../api/client.js'
+import { openModal } from '../components/Modal.js'
+import { renderWeeklyChart } from '../components/charts/WeeklyChart.js'
 
 const POLL_MS = 30_000
 
@@ -20,8 +22,13 @@ export async function renderDashboard(container) {
   container.innerHTML = `
     <div class="view dashboard-view">
       <header class="dashboard-header">
-        <h1>${greeting}</h1>
-        <p class="dashboard-date">${dateStr}</p>
+        <div class="dashboard-header-row">
+          <div>
+            <h1>${greeting}</h1>
+            <p class="dashboard-date">${dateStr}</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="new-project-btn">+ New project</button>
+        </div>
       </header>
 
       <section class="dashboard-grid">
@@ -65,6 +72,15 @@ export async function renderDashboard(container) {
     </div>
   `
 
+  container.querySelector('#new-project-btn').addEventListener('click', () => {
+    openNewProjectModal(container)
+  })
+
+  container.querySelector('#active-projects').addEventListener('click', (e) => {
+    const btn = e.target.closest('.project-card[data-uuid]')
+    if (btn) window.location.hash = `#/projects/${btn.dataset.uuid}`
+  })
+
   container.querySelector('#recent-sessions').addEventListener('click', (e) => {
     const item = e.target.closest('.recent-doc-item')
     if (item) {
@@ -87,7 +103,6 @@ export async function renderDashboard(container) {
 async function refresh(container) {
   console.log('[dashboard] refresh start')
   try {
-    // Update greeting on every refresh.
     const header = container.querySelector('.dashboard-header h1')
     if (header) {
       const hour = new Date().getHours()
@@ -95,7 +110,6 @@ async function refresh(container) {
         hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
     }
 
-    // Fetch each independently so one failure doesn't kill the rest.
     const [overview, today, weekly, recent, projects] = await Promise.allSettled([
       api.getStatsOverview(),
       api.getStatsToday(),
@@ -104,41 +118,23 @@ async function refresh(container) {
       api.listProjects(),
     ])
 
-    // ---- Overview cards ----
     if (overview.status === 'fulfilled') {
       const o = overview.value
       _setField(container, 'card-streak', 'current_streak', o.current_streak)
       _setField(container, 'card-record', 'record_words_in_a_day', o.record_words_in_a_day)
-      _setField(
-        container,
-        'card-total',
-        'total_words_written',
-        o.total_words_written.toLocaleString(),
-      )
-      _setField(
-        container,
-        'card-total',
-        'total_active_seconds',
-        _fmtDuration(o.total_active_seconds),
-      )
+      _setField(container, 'card-total', 'total_words_written', o.total_words_written.toLocaleString())
+      _setField(container, 'card-total', 'total_active_seconds', _fmtDuration(o.total_active_seconds))
     } else {
       console.error('[dashboard] overview failed:', overview.reason)
     }
 
-    // ---- Today card ----
     if (today.status === 'fulfilled') {
       _setField(container, 'card-today', 'net_words', today.value.net_words)
-      _setField(
-        container,
-        'card-today',
-        'active_seconds',
-        _fmtDuration(today.value.active_seconds),
-      )
+      _setField(container, 'card-today', 'active_seconds', _fmtDuration(today.value.active_seconds))
     } else {
       console.error('[dashboard] today failed:', today.reason)
     }
 
-    // ---- Weekly chart ----
     const chart = container.querySelector('#weekly-chart')
     if (chart) {
       if (weekly.status === 'fulfilled') {
@@ -149,39 +145,22 @@ async function refresh(container) {
       }
     }
 
-    // ---- Recent documents ----
     const rec = container.querySelector('#recent-sessions')
     if (rec) {
       if (recent.status === 'fulfilled') {
-        try {
-          rec.innerHTML = renderRecentDocuments(recent.value)
-        } catch (err) {
-          console.error('[dashboard] renderRecentDocuments failed:', err)
-          rec.innerHTML = `<div class="empty-state small">Render error (see console)</div>`
-        }
+        rec.innerHTML = renderRecentDocuments(recent.value)
       } else {
         console.error('[dashboard] recent documents failed:', recent.reason)
         rec.innerHTML = `<div class="empty-state small">Could not load documents: ${escapeHtml(String(recent.reason))}</div>`
       }
     }
 
-    // ---- Active projects ----
     const projs = container.querySelector('#active-projects')
     if (projs) {
       if (projects.status === 'fulfilled') {
-        try {
-          projs.innerHTML = renderActiveProjects(
-            projects.value.filter((p) => p.valid && p.status === 'active'),
-          )
-          projs.querySelectorAll('.project-card[data-uuid]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              window.location.hash = `#/projects/${btn.dataset.uuid}`
-            })
-          })
-        } catch (err) {
-          console.error('[dashboard] renderActiveProjects failed:', err)
-          projs.innerHTML = `<div class="empty-state small">Render error (see console)</div>`
-        }
+        projs.innerHTML = renderActiveProjects(
+          projects.value.filter((p) => p.valid && p.status === 'active'),
+        )
       } else {
         console.error('[dashboard] projects failed:', projects.reason)
         projs.innerHTML = `<div class="empty-state small">Could not load projects: ${escapeHtml(String(projects.reason))}</div>`
@@ -205,37 +184,12 @@ function _setField(container, cardId, field, value) {
 }
 
 function _fmtDuration(seconds) {
-  if (!seconds || seconds < 60) return `${seconds || 0}s`
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
+  const s = Number(seconds) || 0
+  if (s < 60) return `${Math.round(s)}s`
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
   if (h > 0) return `${h}h ${m}m`
   return `${m}m`
-}
-
-function renderWeeklyChart(days) {
-  const max = Math.max(1, ...days.map((d) => d.net_words))
-  const barWidth = 40
-  const gap = 16
-  const height = 100
-  const totalWidth = days.length * barWidth + (days.length - 1) * gap
-
-  return `
-    <svg class="weekly-svg" viewBox="0 0 ${totalWidth} ${height + 30}" preserveAspectRatio="xMidYMid meet">
-      ${days
-        .map((d, i) => {
-          const h = (d.net_words / max) * height
-          const x = i * (barWidth + gap)
-          const y = height - h
-          const label = new Date(d.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short' })
-          return `
-            <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="3" fill="var(--accent)" opacity="0.85"></rect>
-            <text x="${x + barWidth / 2}" y="${height + 18}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${label}</text>
-            <title>${d.date}: ${d.net_words} words</title>
-          `
-        })
-        .join('')}
-    </svg>
-  `
 }
 
 function renderRecentDocuments(docs) {
@@ -262,7 +216,7 @@ function renderRecentDocuments(docs) {
 
 function renderActiveProjects(projects) {
   if (!projects || projects.length === 0) {
-    return `<div class="empty-state small">No active projects. Create one to get started.</div>`
+    return `<div class="empty-state small">No active projects. Click "New project" to get started.</div>`
   }
   return `
     <div class="project-list">
@@ -278,6 +232,108 @@ function renderActiveProjects(projects) {
         .join('')}
     </div>
   `
+}
+
+async function openNewProjectModal(container) {
+  let templates = []
+  try {
+    templates = await api.listTemplates()
+  } catch (err) {
+    console.warn('Could not load templates:', err)
+  }
+
+  const types = [
+    { value: 'narrative', label: 'Narrative' },
+    { value: 'poetry', label: 'Poetry' },
+    { value: 'essay', label: 'Essay' },
+    { value: 'academic', label: 'Academic' },
+    { value: 'personal', label: 'Personal' },
+    { value: 'custom', label: 'Custom' },
+  ]
+
+  const body = `
+    <div class="form-field">
+      <label>Name</label>
+      <input type="text" id="np-name" class="settings-input" placeholder="My Novel" autofocus>
+    </div>
+    <div class="form-field">
+      <label>Type</label>
+      <select id="np-type" class="settings-select">
+        ${types.map((t) => `<option value="${t.value}">${t.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Template (optional)</label>
+      <select id="np-template" class="settings-select">
+        <option value="">— None —</option>
+        ${templates
+          .map(
+            (t) =>
+              `<option value="${t.id}" data-type="${t.project_type}">${t.name} (${t.project_type})</option>`,
+          )
+          .join('')}
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Description (optional)</label>
+      <input type="text" id="np-description" class="settings-input">
+    </div>
+  `
+
+  const modal = openModal({
+    title: 'New project',
+    body,
+    width: 640,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Create',
+        primary: true,
+        onClick: async ({ close }) => {
+          const name = modal.element.querySelector('#np-name').value.trim()
+          const type = modal.element.querySelector('#np-type').value
+          const template = modal.element.querySelector('#np-template').value || null
+          const description = modal.element.querySelector('#np-description').value
+
+          if (!name) {
+            window.alert('Name is required.')
+            return
+          }
+
+          try {
+            const created = await api.createProject({
+              name,
+              type,
+              template,
+              description,
+            })
+            close()
+            window.location.hash = `#/projects/${created.uuid}`
+          } catch (err) {
+            window.alert('Could not create project: ' + (err.data?.detail || err.message))
+          }
+        },
+      },
+    ],
+  })
+
+  const typeSelect = modal.element.querySelector('#np-type')
+  const templateSelect = modal.element.querySelector('#np-template')
+
+  function filterTemplates() {
+    const selectedType = typeSelect.value
+    templateSelect.querySelectorAll('option').forEach((opt) => {
+      if (!opt.value) return
+      opt.hidden = opt.dataset.type !== selectedType
+    })
+    if (templateSelect.selectedOptions[0]?.hidden) {
+      templateSelect.value = ''
+    }
+  }
+  typeSelect.addEventListener('change', filterTemplates)
+  filterTemplates()
+
+  modal.element.querySelector('#np-name').focus()
 }
 
 function escapeHtml(s) {

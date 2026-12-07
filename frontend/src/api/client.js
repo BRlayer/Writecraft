@@ -109,4 +109,10 @@ export const api = {
     request('POST', '/admin/reset-gamification', { body: { confirm } }),
   factoryReset: (confirm) =>
     request('POST', '/admin/factory-reset', { body: { confirm } }),
+
+  // Create
+  createFolder: (projectUuid, body) =>
+    request('POST', `/projects/${projectUuid}/folders`, { body }),
+  listFolders: (projectUuid) =>
+    request('GET', `/projects/${projectUuid}/folders`),
 }
