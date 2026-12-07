@@ -7,7 +7,6 @@ const THEMES = [
   { id: 'forest', label: 'Forest' },
   { id: 'dusk', label: 'Dusk' },
   { id: 'ocean', label: 'Ocean' },
-  { id: 'slate', label: 'Slate' },
 ]
 
 const ACCENTS = [
@@ -20,7 +19,7 @@ const ACCENTS = [
 
 export function renderAppearanceTab(container) {
   const currentTheme = document.documentElement.getAttribute('data-theme') || 'paper'
-  const currentAccent = localStorage.getItem('writecraft-accent') || 'olive'
+  const currentAccent = localStorage.getItem('writecraft-accent') || document.documentElement.getAttribute('data-accent') || 'olive'
 
   container.innerHTML = `
     <h2>Appearance</h2>
@@ -72,10 +71,10 @@ export function renderAppearanceTab(container) {
     b.addEventListener('click', () => {
       const id = b.dataset.accentId
       localStorage.setItem('writecraft-accent', id)
+      document.documentElement.setAttribute('data-accent', id)
       container.querySelectorAll('.accent-swatch').forEach((x) => {
         x.classList.toggle('active', x.dataset.accentId === id)
       })
-      // Accent is a visual hint only for v1 (tokens don't change yet).
     })
   })
 }

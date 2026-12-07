@@ -247,18 +247,42 @@
   --on-accent: #ffffff;
 }
 
-[data-theme="slate"] {
-  --bg: #1a1d21;
-  --bg-subtle: #23272c;
-  --surface: #23272c;
-  --surface-hover: #2c3137;
-  --text: #e1e4e8;
-  --text-muted: #9ba3ab;
-  --text-subtle: #6e757c;
-  --border: #31363d;
-  --border-strong: #464c54;
-  --accent: #7a9bd4;
-  --accent-strong: #9db8e0;
-  --accent-subtle: #2a3444;
-  --on-accent: #1a1d21;
+/* ---------- Accents ----------
+   Override the accent tokens per data-accent attribute.
+   Themes define the base; accents personalize it.
+   The last applied wins (accent after theme in the cascade). */
+
+[data-accent="olive"] {
+  --accent: #6b7f5e;
+  --accent-strong: #556b4a;
+  --accent-subtle: #e3e8de;
+  --on-accent: #ffffff;
+}
+
+[data-accent="terracotta"] {
+  --accent: #b5654a;
+  --accent-strong: #8f4a36;
+  --accent-subtle: #f0ddd6;
+  --on-accent: #ffffff;
+}
+
+[data-accent="slate"] {
+  --accent: #5e6b7f;
+  --accent-strong: #47505f;
+  --accent-subtle: #dde2e8;
+  --on-accent: #ffffff;
+}
+
+[data-accent="plum"] {
+  --accent: #7f5e7a;
+  --accent-strong: #634760;
+  --accent-subtle: #ebdde8;
+  --on-accent: #ffffff;
+}
+
+[data-accent="mustard"] {
+  --accent: #a8863a;
+  --accent-strong: #85682a;
+  --accent-subtle: #f2e8d0;
+  --on-accent: #ffffff;
 }
