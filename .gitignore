@@ -7,6 +7,8 @@ __pycache__/
 # uv
 # (uv.lock SÍ se commitea)
 
+frontend/dist/
+
 # Writecraft runtime (datos locales del usuario, no van al repo)
 *.writecraft.json
 .writecraft/
