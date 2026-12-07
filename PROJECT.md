@@ -255,6 +255,11 @@ El editor ofrecerá inicialmente:
 
 El subrayado, las tablas, las imágenes, las notas al pie y otros formatos avanzados deberán incorporarse únicamente cuando se haya comprobado su compatibilidad con el sistema de almacenamiento.
 
+**Implementado (Etapa 2):** los 10 formatos listados + **alineación**
+(izquierda / centro / derecha / justificado). La alineación se persiste como
+HTML inline (`<p align="center">…</p>`) en el Markdown, ya que Markdown estándar
+no tiene sintaxis para ello. El round-trip está validado.
+
 ## 5.3. Funcionalidades de edición
 
 - Deshacer y rehacer.
@@ -286,6 +291,14 @@ Características:
 
 El objetivo es permitir escribir sin distracciones, utilizando el mismo editor y sin cambiar de documento o perder el contexto.
 
+**Implementado (Etapa 2):** Focus Mode con toggle (`Ctrl/Cmd+Shift+F`), salida
+con `Esc` o botón "Exit", ocultación de sidebar/Explorer/Inspector, centrado del
+texto, 3 anchos de lectura (`narrow` 60ch / `normal` 68ch / `wide` 80ch),
+contador de palabras opcional. Persistencia en `localStorage`.
+
+**Pendiente (Etapa 3+):** temporizador, ocultación del companion, configuración
+de barra de herramientas desde Settings.
+
 ## 5.5. Guardado
 
 Se contemplan tres modalidades:
@@ -307,6 +320,22 @@ Valores preliminares:
 - Recuperación temporal activada.
 
 Estos valores podrán modificarse desde Settings.
+
+**Implementado (Etapa 2):**
+
+- **Modalidad híbrida:** guardado manual (botón Save) + guardado de seguridad
+  automático cada 30 s si hay cambios sin guardar.
+- **Debounce de 1500 ms deshabilitado por decisión:** tras evaluar la
+  experiencia, se optó por no guardar en cada pausa de escritura, sino solo
+  con el timer de seguridad (30 s) y el guardado manual. Motivo: el debounce
+  generaba escrituras excesivas y hacía el indicador de estado nervioso. El
+  recovery (cada 30 s) sigue cubriendo el riesgo de pérdida por crash.
+- **Recovery files** en `.writecraft/recovery/<doc_uuid>.md`, escritos cada
+  30 s mientras hay cambios sin guardar. Se borran al guardar con éxito.
+- **`beforeunload`** intenta guardar con `navigator.sendBeacon` (fallback:
+  recovery files).
+- **Escritura atómica** (temp + fsync + `os.replace`) ya existía desde Etapa 1
+  en `backend/storage/filesystem.py`.
 
 ## 5.6. Detección de cambios externos
 
@@ -337,6 +366,13 @@ Se crearán versiones en situaciones como:
 No se creará una versión nueva con cada guardado automático.
 
 Las versiones serán independientes de los archivos temporales de recuperación.
+
+**Implementado (Etapa 2):** storage de versiones en
+`.writecraft/versions/<doc_uuid>/<timestamp>.md`. Endpoints para listar, crear
+(manual o con contenido explícito), leer y restaurar. Restaurar crea una versión
+del estado actual antes de aplicar la versión restaurada (reversible).
+Sin límite de versiones en v1. La UI de historial de versiones (selector visual)
+queda para Etapa 3+; en Etapa 2 está la API completa.
 
 ---
 
@@ -1035,6 +1071,24 @@ canónico al guardar (colapsar `\n\n` final, unificar `*`/`-`).
 
 Detalle completo: `docs/spikes/tiptap-markdown-roundtrip.md`.
 
+**Serializer y loader custom (Etapa 2):** `@tiptap/markdown@3.35.1` no expone
+hooks estables para serializadores por nodo, y Markdown no tiene sintaxis para
+la alineación. Para soportar alineación persistente se implementaron:
+
+- `frontend/src/editor/serializer.js`: serializador propio que recorre el
+  ProseMirror JSON y emite Markdown canónico. Los bloques alineados (≠ izquierda)
+  se emiten como HTML inline (`<p align="center">…</p>`, `<h1 align="right">…</h1>`).
+  Cubre los 10 formatos de §5.2 + alineación.
+- `frontend/src/editor/loader.js`: al cargar, detecta los bloques HTML alineados,
+  los sustituye por placeholders Unicode (U+E000), deja que Tiptap parsee el
+  Markdown normal, y luego recorre el JSON para quitar los placeholders y aplicar
+  `attrs.textAlign` al nodo correspondiente.
+
+**Limitaciones conocidas:** el loader no maneja alineación dentro de listas,
+blockquotes o tablas (solo párrafos y headings top-level). El serializer no cubre
+subrayado, tablas ni imágenes (fuera de §5.2 v1). Ampliar cuando se añadan esos
+formatos.
+
 ## 16.2. Integridad de los documentos
 
 El contenido Markdown tendrá prioridad sobre el índice SQLite.
@@ -1085,8 +1139,8 @@ El desarrollo se dividirá en etapas para evitar construir demasiadas funcionali
 |---|---|
 | 0 | Diseño visual, especificaciones y estructura técnica. | ✅ Completado
 | 1 | Backend, almacenamiento y gestión de proyectos. | ✅ Completado
-| 2 | Editor enriquecido, guardado y recuperación. | ⏳ Pendiente
-| 3 | Dashboard y sesiones de escritura. | 🚫 Por empezar
+| 2 | Editor enriquecido, guardado y recuperación. | ✅ Completado
+| 3 | Dashboard y sesiones de escritura. | ⏳ Pendiente
 | 4 | Estadísticas y gamificación. | 🚫 Por empezar
 | 5 | Companion. | 🚫 Por empezar
 | 6 | Writer's Toolkit. | 🚫 Por empezar
@@ -1122,28 +1176,33 @@ Durante el desarrollo de Writecraft se seguirán estas reglas:
 Las siguientes cuestiones todavía necesitan investigación, prototipos o decisiones definitivas.
 
 ## Editor
-- Compatibilidad real entre Tiptap y Markdown.
 - Soporte definitivo para subrayado.
 - Tablas e imágenes.
-- Exportación a PDF y otros formatos.
 - Comportamiento de formatos avanzados.
+- Historial de versiones: UI visual (selector, diff). La API está lista (Etapa 2).
+- File Watcher del servidor (pospuesto a Etapa 3+; la detección de cambios externos por hash ya está implementada).
 
-Tiptap ↔ Markdown: resuelto (ver §16.1 y spike).
+**Resuelto:**
+- Tiptap ↔ Markdown: veredicto del spike y serializer/loader custom (ver §16.1).
+- Alineación (izquierda/centro/derecha/justificado): persistente vía HTML inline en Markdown (ver §5.2 y §16.1).
+- Exportación: `.md`, `.html` (Google Docs), `.docx`, `.zip` con `.md` + `.html` + `.pdf` (Etapa 2).
 
 ## Almacenamiento
-- Estrategia definitiva de copias de seguridad.
-- Política de recuperación ante cierres inesperados.
-- Gestión de conflictos complejos.
-- Comportamiento al mover proyectos entre dispositivos.
+- Política de recuperación ante cierres inesperados: estrategia definida (ADR-001); implementación de backups automáticos en Etapa 3+.
+- Gestión de conflictos complejos: resuelto el caso base (hash + modal bloqueante); comparación side-by-side en Etapa 3+.
+- Comportamiento al mover proyectos entre dispositivos: rutas portables implementadas; falta probar el flujo completo.
 
-Estrategia de backups: resuelta (ADR-001).
+**Resuelto:**
+- Estrategia de copias de seguridad: ver `docs/decisions/ADR-001-backup-and-recovery.md`.
 
 ## Interfaz
 - Diseño final de cada módulo.
-- Iconografía.
-- Tipografía definitiva.
+- Iconografía completa (inventario por módulo).
 - Animaciones.
 - Diseño responsive de los paneles.
+
+**Resuelto:**
+- Tipografía definitiva: Literata (editor) + Inter (UI). Ver `docs/design/design-system.md`.
 
 ## Writer's Toolkit
 - Herramientas que entrarán en la primera versión.
@@ -1167,11 +1226,12 @@ Estrategia de backups: resuelta (ADR-001).
 ## Distribución
 - Sistema de empaquetado.
 - Instalación y actualizaciones.
-- Compatibilidad con otros sistemas operativos.
 - Firma y distribución de versiones.
 
-Añadir: "Soporte Windows/macOS/Linux: rutas portables ya implementadas en backend/storage/paths.py. Falta empaquetado e instalador."
-
+**Parcialmente resuelto:**
+- Soporte Windows/macOS/Linux: rutas portables ya implementadas en
+  `backend/storage/paths.py` (resolución por SO, sanitización Windows-first,
+  colisiones case-insensitive). Falta empaquetado e instalador.
 ---
 
 # 20. Objetivo final

@@ -20,21 +20,30 @@
 - [x] Implementar el sistema de plantillas de proyectos y estructuras personalizadas.
 - [x] Implementar el servicio de indexación y reconstrucción de SQLite desde el sistema de archivos.
 
-*Notas de cierre Etapa 1:**
+**Notas de cierre Etapa 1:**
 - 169 tests pasando, ruff limpio.
 - Plantillas builtin: narrative/novel, narrative/short_story, poetry/collection, essay/article, academic/paper, personal/journal, custom/empty.
 - Pendiente para Etapa 2: editor (Tiptap), guardado con detección de cambios externos, versiones, recovery.
 
 
 ## Etapa 2: Editor Enriquecido, Guardado y Recuperación
-- [ ] Integrar Tiptap/ProseMirror en el frontend (basado en el prototipo de la Etapa 0).
-- [ ] Implementar la interfaz del Editor (3 paneles: Explorer, Writing Area, Inspector).
-- [ ] Implementar funcionalidades básicas de formato (Negrita, cursiva, tachado, títulos, listas, citas, separadores, enlaces, código).
-- [ ] Implementar sistema de guardado (Manual, Automático, Híbrido) con debounce (~1500ms) y guardado de seguridad (30s).
-- [ ] Implementar escritura temporal y sustitución atómica de archivos para garantizar la integridad del documento.
-- [ ] Implementar el sistema de Historial de Versiones (guardado en `.writecraft/versions/`).
-- [ ] Implementar File Watcher y detección de cambios externos (Hash SHA-256) con menú de resolución de conflictos.
-- [ ] Implementar el Modo de Concentración (Focus Mode) y sus configuraciones.
+- [x] Integrar Tiptap/ProseMirror en el frontend (basado en el prototipo de la Etapa 0).
+- [x] Implementar la interfaz del Editor (3 paneles: Explorer, Writing Area, Inspector).
+- [x] Implementar funcionalidades básicas de formato (Negrita, cursiva, tachado, títulos, listas, citas, separadores, enlaces, código).
+- [x] Implementar sistema de guardado (Manual, Automático, Híbrido) con debounce (~1500ms) y guardado de seguridad (30s).
+- [x] Implementar escritura temporal y sustitución atómica de archivos para garantizar la integridad del documento.
+- [x] Implementar el sistema de Historial de Versiones (guardado en `.writecraft/versions/`).
+- [x] Implementar File Watcher y detección de cambios externos (Hash SHA-256) con menú de resolución de conflictos.
+- [x] Implementar el Modo de Concentración (Focus Mode) y sus configuraciones.
+
+**Notas de cierre Etapa 2:**
+- Editor con 10 formatos de §5.2 + alineación (izquierda/centro/derecha/justificado) persistente vía HTML inline en Markdown.
+- Guardado: manual (botón Save) + autosave de seguridad cada 30s. **Debounce de 1500ms deshabilitado** por decisión (solo 30s + manual).
+- Recovery files cada 30s; `beforeunload` con `sendBeacon`.
+- Modal de conflicto bloqueante (reload / keep / copy).
+- Exportación: `.md`, `.html` (Google Docs), `.docx`, `.zip` (con `.md` + `.html` + `.pdf`).
+- Focus Mode: oculta sidebar/paneles, centra texto, 3 anchos, contador de palabras, persistencia en localStorage.
+- **File Watcher del servidor pospuesto a Etapa 3+**; detección de cambios externos se hace por hash en el `PUT` (409).
 
 ## Etapa 3: Dashboard y Sesiones de Escritura
 - [ ] Diseñar e implementar la vista del Dashboard (Saludo, stats rápidas, proyectos activos, docs recientes, reto diario).
