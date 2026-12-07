@@ -73,26 +73,131 @@
   flex-direction: column;
 }
 
-/* ---------- Dashboard / generic views ---------- */
+/* ---------- Dashboard ---------- */
 
-.view {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--space-6);
+.dashboard-view {
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
-.view-header {
-  margin-bottom: var(--space-5);
+.dashboard-header {
+  margin-bottom: var(--space-6);
 }
 
-.view-header h1 {
+.dashboard-header h1 {
   font-size: var(--text-3xl);
   margin-bottom: var(--space-1);
 }
 
-.view-header p {
+.dashboard-date {
   color: var(--text-muted);
-  max-width: none;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 800px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.dash-card-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.dash-card-value {
+  font-family: var(--font-reading);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: var(--space-1);
+}
+
+.dash-card-sub {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.dashboard-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 800px) {
+  .dashboard-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-block h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
+
+.weekly-chart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.weekly-svg {
+  width: 100%;
+  height: 140px;
+  display: block;
+}
+
+.session-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.session-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.session-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.session-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }
 
 /* ---------- Project list ---------- */

@@ -45,3 +45,13 @@ class TodayResponse(BaseModel):
     net_words: int
     active_seconds: int
     sessions_count: int
+
+
+class RecentDocument(BaseModel):
+    uuid: str
+    project_uuid: str
+    project_name: str | None
+    path: str
+    title: str
+    word_count: int
+    updated_at: str

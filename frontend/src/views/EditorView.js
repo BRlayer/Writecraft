@@ -11,19 +11,23 @@ import {
 
 let lastProjectUuid = null
 let lastDocUuid = null
+let currentSessionId = null
 
 export async function renderEditor(container, { projectUuid, docUuid }) {
-  // Save pending changes of the previous doc before switching.
   const isSwitchingDoc =
     (lastProjectUuid && lastProjectUuid !== projectUuid) ||
     (lastProjectUuid === projectUuid && lastDocUuid !== docUuid)
+
   if (isSwitchingDoc) {
     try {
       await flushPendingSave()
     } catch (err) {
       console.warn('Flush before navigation failed:', err)
     }
+    // End the previous session.
+    await _endSession()
   }
+
   destroyWritingArea()
 
   lastProjectUuid = projectUuid
@@ -44,17 +48,17 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
   mountWritingArea(center, {
     onSaved: (saved) => renderInspector(right, { document: saved }),
     onReloadRequested: () => {
-      // Re-render this view to fetch the latest from server.
       renderEditor(container, { projectUuid, docUuid })
     },
   })
 
   try {
     const project = await api.getProject(projectUuid)
+    const documents = await api.listProjectDocuments(projectUuid)
 
     renderExplorer(left, {
       projectUuid,
-      documents: project.documents || [],
+      documents: documents || [],
       activeDocUuid: docUuid,
     })
 
@@ -73,12 +77,46 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
       content: doc.content,
       contentHash: doc.content_hash,
     })
+
+    // Start a writing session for this document.
+    await _startSession(projectUuid, docUuid)
   } catch (err) {
     left.innerHTML = ''
     center.innerHTML = `<div class="view"><div class="empty-state">Error: ${escapeHtml(String(err))}</div></div>`
     right.innerHTML = ''
   }
 }
+
+async function _startSession(projectUuid, docUuid) {
+  try {
+    const session = await api.startSession(projectUuid, docUuid)
+    currentSessionId = session.id
+  } catch (err) {
+    console.warn('Failed to start session:', err)
+    currentSessionId = null
+  }
+}
+
+async function _endSession() {
+  if (!currentSessionId) return
+  const id = currentSessionId
+  currentSessionId = null
+  try {
+    await api.endSession(id)
+  } catch (err) {
+    console.warn('Failed to end session:', err)
+  }
+}
+
+// End session on tab close (best-effort).
+window.addEventListener('beforeunload', () => {
+  if (!currentSessionId) return
+  const id = currentSessionId
+  // sendBeacon can't do POST with no body easily, but a small JSON body works.
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(`/api/sessions/${id}/end`, new Blob([], { type: 'application/json' }))
+  }
+})
 
 function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

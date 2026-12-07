@@ -71,3 +71,10 @@ def list_uuids_for_project(conn: sqlite3.Connection, project_uuid: str) -> set[s
 
 def delete(conn: sqlite3.Connection, uuid: str) -> None:
     conn.execute("DELETE FROM documents WHERE uuid = ?", (uuid,))
+
+def list_recent(conn: sqlite3.Connection, limit: int = 10) -> list[dict[str, Any]]:
+    """Most recently updated documents across all projects."""
+    rows = conn.execute(
+        "SELECT * FROM documents ORDER BY updated_at DESC LIMIT ?", (limit,)
+    ).fetchall()
+    return [dict(r) for r in rows]

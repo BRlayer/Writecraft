@@ -11,6 +11,7 @@ from backend.api.dependencies import get_db
 from backend.api.schemas.stats import (
     DailyActivity,
     OverviewResponse,
+    RecentDocument,
     RecentSession,
     TodayResponse,
     WeeklyResponse,
@@ -18,6 +19,7 @@ from backend.api.schemas.stats import (
 from backend.core.sessions import records as records_mod
 from backend.database.repositories import activity as activity_repo
 from backend.database.repositories import documents as docs_repo
+from backend.database.repositories import projects as projects_repo
 from backend.database.repositories import sessions as sessions_repo
 
 router = APIRouter(prefix="/stats", tags=["stats"])
@@ -102,3 +104,28 @@ def today(conn: sqlite3.Connection = Depends(get_db)) -> TodayResponse:
         active_seconds=row["active_seconds"],
         sessions_count=row["sessions_count"],
     )
+
+@router.get("/recent-documents", response_model=list[RecentDocument])
+def recent_documents(
+    limit: int = Query(default=5, ge=1, le=50),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> list[RecentDocument]:
+    rows = docs_repo.list_recent(conn, limit=limit)
+    result: list[RecentDocument] = []
+    for row in rows:
+        project_name = None
+        proj = projects_repo.get(conn, row["project_uuid"])
+        if proj is not None:
+            project_name = proj["name"]
+        result.append(
+            RecentDocument(
+                uuid=row["uuid"],
+                project_uuid=row["project_uuid"],
+                project_name=project_name,
+                path=row["path"],
+                title=row["title"],
+                word_count=row["word_count"],
+                updated_at=row["updated_at"],
+            )
+        )
+    return result

@@ -4,7 +4,6 @@
  */
 
 const BASE = '/api'
-
 async function request(method, path, { body, json = true } = {}) {
   const opts = { method, headers: {} }
   if (body !== undefined) {
@@ -16,7 +15,23 @@ async function request(method, path, { body, json = true } = {}) {
   if (res.status === 204) return null
 
   const text = await res.text()
-  const data = json && text ? JSON.parse(text) : text
+
+  let data
+  if (json && text) {
+    try {
+      data = JSON.parse(text)
+    } catch (e) {
+      console.error(`[api] Non-JSON response for ${method} ${path}`, {
+        status: res.status,
+        preview: text.slice(0, 200),
+      })
+      throw new Error(
+        `Non-JSON response for ${method} ${path} (status ${res.status})`,
+      )
+    }
+  } else {
+    data = text
+  }
 
   if (!res.ok) {
     const err = new Error(`API ${method} ${path} → ${res.status}`)
@@ -58,4 +73,23 @@ export const api = {
 
   deleteDocument: (projectUuid, docUuid, body) =>
     request('DELETE', `/projects/${projectUuid}/documents/${docUuid}`, { body }),
+
+  // Sessions
+  startSession: (projectUuid, documentUuid) =>
+    request('POST', '/sessions/start', {
+      body: { project_uuid: projectUuid, document_uuid: documentUuid },
+    }),
+  endSession: (sessionId) => request('POST', `/sessions/${sessionId}/end`),
+  heartbeatSession: (sessionId) =>
+    request('POST', `/sessions/${sessionId}/heartbeat`),
+
+  // Stats
+  getStatsOverview: () => request('GET', '/stats/overview'),
+  getStatsWeekly: (days = 7) => request('GET', `/stats/weekly?days=${days}`),
+  getRecentSessions: (limit = 10) =>
+    request('GET', `/stats/recent-sessions?limit=${limit}`),
+  getStatsToday: () => request('GET', '/stats/today'),
+  listProjectDocuments: (uuid) => request('GET', `/projects/${uuid}/documents`),
+  getRecentDocuments: (limit = 5) =>
+    request('GET', `/stats/recent-documents?limit=${limit}`),
 }
