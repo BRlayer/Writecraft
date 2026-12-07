@@ -6,10 +6,28 @@ import {
   loadDocument,
   clearDocument,
   destroyWritingArea,
+  flushPendingSave,
 } from '../components/WritingArea.js'
 
+let lastProjectUuid = null
+let lastDocUuid = null
+
 export async function renderEditor(container, { projectUuid, docUuid }) {
+  // Save pending changes of the previous doc before switching.
+  const isSwitchingDoc =
+    (lastProjectUuid && lastProjectUuid !== projectUuid) ||
+    (lastProjectUuid === projectUuid && lastDocUuid !== docUuid)
+  if (isSwitchingDoc) {
+    try {
+      await flushPendingSave()
+    } catch (err) {
+      console.warn('Flush before navigation failed:', err)
+    }
+  }
   destroyWritingArea()
+
+  lastProjectUuid = projectUuid
+  lastDocUuid = docUuid
 
   container.innerHTML = `
     <div class="editor-layout">
@@ -24,9 +42,10 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
   const right = document.getElementById('panel-right')
 
   mountWritingArea(center, {
-    onSaved: (saved) => {
-      // Update Inspector "Updated" and word count after save.
-      renderInspector(right, { document: saved })
+    onSaved: (saved) => renderInspector(right, { document: saved }),
+    onReloadRequested: () => {
+      // Re-render this view to fetch the latest from server.
+      renderEditor(container, { projectUuid, docUuid })
     },
   })
 

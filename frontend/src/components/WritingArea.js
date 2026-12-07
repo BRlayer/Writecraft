@@ -1,16 +1,23 @@
 import { createEditor, setEditorMarkdown, getEditorMarkdown } from '../editor/createEditor.js'
 import { renderToolbar } from '../editor/toolbar.js'
 import { renderExportMenu } from './ExportMenu.js'
+import { Autosaver } from '../editor/autosave.js'
+import { showConflictModal } from './ConflictModal.js'
 import { api } from '../api/client.js'
+import { safeFilename, toMarkdownBlob, downloadBlob } from '../export/formats.js'
 
 let editorInstance = null
 let toolbarController = null
+let autosaver = null
 let currentContext = null
-let dirty = false
 let saveButton = null
 let statusEl = null
+let onSavedCallback = null
+let onReloadRequestedCallback = null
 
-export function mountWritingArea(container, { onSaved } = {}) {
+export function mountWritingArea(container, { onSaved, onReloadRequested } = {}) {
+  onSavedCallback = onSaved
+  onReloadRequestedCallback = onReloadRequested
   container.innerHTML = `
     <div class="writing-shell">
       <div class="writing-topbar">
@@ -36,11 +43,8 @@ export function mountWritingArea(container, { onSaved } = {}) {
   editorInstance = createEditor(target, '', {
     editable: true,
     onUpdate: () => {
-      if (!dirty) {
-        dirty = true
-        updateStatus('Unsaved changes')
-        if (saveButton) saveButton.disabled = false
-      }
+      if (autosaver) autosaver.markDirty()
+      if (saveButton) saveButton.disabled = false
     },
   })
 
@@ -54,32 +58,14 @@ export function mountWritingArea(container, { onSaved } = {}) {
   })
 
   saveButton.addEventListener('click', async () => {
-    if (!currentContext) return
+    if (!autosaver) return
     saveButton.disabled = true
-    updateStatus('Saving…')
-    try {
-      const content = getEditorMarkdown(editorInstance)
-      const saved = await api.saveDocument(
-        currentContext.projectUuid,
-        currentContext.docUuid,
-        { content, expected_hash: currentContext.expectedHash },
-      )
-      currentContext.expectedHash = saved.content_hash
-      dirty = false
-      updateStatus('Saved')
-      if (onSaved) onSaved(saved)
-    } catch (err) {
-      if (err.status === 409) {
-        window.alert(
-          'This document was modified outside the editor. Reload to get the latest version, or copy your changes and reload.',
-        )
-        updateStatus('Conflict: not saved')
-      } else {
-        window.alert('Save failed: ' + (err.data?.detail || err.message))
-        updateStatus('Save failed')
-      }
-      saveButton.disabled = false
-    }
+    await autosaver.saveNow()
+  })
+
+  // beforeunload: try to save with sendBeacon.
+  window.addEventListener('beforeunload', () => {
+    if (autosaver) autosaver.saveOnUnload()
   })
 
   return editorInstance
@@ -87,31 +73,105 @@ export function mountWritingArea(container, { onSaved } = {}) {
 
 export function loadDocument({ projectUuid, docUuid, title, content, contentHash }) {
   currentContext = { projectUuid, docUuid, title, expectedHash: contentHash }
-  dirty = false
-  if (statusEl) updateStatus('No changes')
-  if (saveButton) saveButton.disabled = true
+
+  if (autosaver) autosaver.stop()
+  autosaver = new Autosaver({
+    getContent: () => getEditorMarkdown(editorInstance),
+    getExpectedHash: () => currentContext?.expectedHash || null,
+    getProjectUuid: () => currentContext?.projectUuid || null,
+    getDocUuid: () => currentContext?.docUuid || null,
+    save: async (content, expectedHash) => {
+      const saved = await api.saveDocument(projectUuid, docUuid, {
+        content,
+        expected_hash: expectedHash,
+      })
+      currentContext.expectedHash = saved.content_hash
+      return saved
+    },
+    writeRecovery: async (content) => {
+      await fetch(`/api/projects/${projectUuid}/documents/${docUuid}/recovery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content }),
+      })
+    },
+    clearRecovery: async () => {
+      await fetch(`/api/projects/${projectUuid}/documents/${docUuid}/recovery`, {
+        method: 'DELETE',
+      })
+    },
+    onStatus: (text) => updateStatus(text),
+    onConflict: ({ localContent, currentHash }) => {
+      showConflictModal({
+        localContent,
+        currentHash,
+        onResolve: async (action) => {
+          if (action === 'reload') {
+            if (onReloadRequestedCallback) onReloadRequestedCallback()
+            return
+          }
+          if (action === 'copy') {
+            downloadBlob(
+              toMarkdownBlob(localContent),
+              safeFilename(title || 'document', 'md'),
+            )
+            if (onReloadRequestedCallback) onReloadRequestedCallback()
+            return
+          }
+          if (action === 'keep') {
+            const saved = await api.saveDocument(projectUuid, docUuid, {
+              content: localContent,
+              expected_hash: null, // force overwrite
+            })
+            currentContext.expectedHash = saved.content_hash
+            updateStatus('Saved')
+            autosaver.start()
+          }
+        },
+      })
+    },
+    onSaved: (saved) => {
+      if (onSavedCallback) onSavedCallback(saved)
+    },
+  })
+  autosaver.start()
+
   if (editorInstance) setEditorMarkdown(editorInstance, content || '')
   toolbarController?.updateStates()
+  updateStatus('No changes')
+  if (saveButton) saveButton.disabled = true
 }
 
 export function clearDocument() {
+  if (autosaver) autosaver.stop()
+  autosaver = null
   currentContext = null
-  dirty = false
   if (statusEl) updateStatus('No document')
   if (saveButton) saveButton.disabled = true
   if (editorInstance) setEditorMarkdown(editorInstance, '')
 }
 
 export function destroyWritingArea() {
+  if (autosaver) autosaver.stop()
+  autosaver = null
   if (editorInstance) {
     editorInstance.destroy()
     editorInstance = null
   }
   toolbarController = null
   currentContext = null
-  dirty = false
   saveButton = null
   statusEl = null
+  onSavedCallback = null
+  onReloadRequestedCallback = null
+}
+
+/** Called by EditorView before navigating away. */
+export async function flushPendingSave() {
+  if (autosaver) {
+    await autosaver.saveNow()
+    autosaver.stop()
+  }
 }
 
 function updateStatus(text) {
