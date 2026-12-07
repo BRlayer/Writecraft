@@ -5,7 +5,7 @@ import { Autosaver } from '../editor/autosave.js'
 import { showConflictModal } from './ConflictModal.js'
 import { api } from '../api/client.js'
 import { safeFilename, toMarkdownBlob, downloadBlob } from '../export/formats.js'
-import { initFocusMode, destroyFocusMode, toggle as toggleFocus, isActive as isFocusActive } from './FocusMode.js'
+import { initFocusMode, destroyFocusMode, toggle as toggleFocus } from './FocusMode.js'
 
 let editorInstance = null
 let toolbarController = null
@@ -42,7 +42,6 @@ export function mountWritingArea(container, { onSaved, onReloadRequested } = {})
   const focusBtn = document.getElementById('focus-btn')
   saveButton = document.getElementById('save-btn')
   statusEl = document.getElementById('save-status')
-  
 
   editorInstance = createEditor(target, '', {
     editable: true,
@@ -69,7 +68,6 @@ export function mountWritingArea(container, { onSaved, onReloadRequested } = {})
 
   focusBtn.addEventListener('click', () => toggleFocus())
   initFocusMode({ getEditor: () => editorInstance })
-
 
   // beforeunload: try to save with sendBeacon.
   window.addEventListener('beforeunload', () => {

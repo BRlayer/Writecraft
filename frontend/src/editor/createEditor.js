@@ -4,6 +4,7 @@ import { Markdown } from '@tiptap/markdown'
 import TextAlign from '@tiptap/extension-text-align'
 import { serializeToMarkdown } from './serializer.js'
 import { loadMarkdownIntoEditor } from './loader.js'
+import { FontSize } from './fontSizeMark.js'
 
 export function createEditor(element, markdown, { editable = true, onUpdate } = {}) {
   const editor = new Editor({
@@ -14,6 +15,7 @@ export function createEditor(element, markdown, { editable = true, onUpdate } = 
       TextAlign.configure({
         types: ['heading', 'paragraph'],
       }),
+      FontSize,
     ],
     content: '',
     editable,
@@ -39,10 +41,6 @@ export function setEditorMarkdown(editor, markdown) {
   loadMarkdownIntoEditor(editor, markdown || '')
 }
 
-/**
- * Serialize editor content to canonical Markdown using our custom serializer.
- * This preserves text alignment (as inline HTML) which @tiptap/markdown drops.
- */
 export function getEditorMarkdown(editor) {
   return serializeToMarkdown(editor.getJSON())
 }

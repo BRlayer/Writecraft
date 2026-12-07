@@ -143,6 +143,10 @@ function applyMarks(text, marks) {
     const href = marksByName.link.attrs?.href || ''
     result = `[${result}](${href})`
   }
+  if (marksByName.fontSize?.attrs?.size) {
+    const size = marksByName.fontSize.attrs.size
+    result = `<span style="font-size: ${size}">${result}</span>`
+  }
   return result
 }
 
