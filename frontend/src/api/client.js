@@ -92,4 +92,6 @@ export const api = {
   listProjectDocuments: (uuid) => request('GET', `/projects/${uuid}/documents`),
   getRecentDocuments: (limit = 5) =>
     request('GET', `/stats/recent-documents?limit=${limit}`),
+  getMonthlyStats: (months = 12) =>
+    request('GET', `/stats/monthly?months=${months}`),
 }

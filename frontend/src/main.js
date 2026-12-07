@@ -3,6 +3,8 @@ import { renderSidebar } from './components/Sidebar.js'
 import { renderDashboard } from './views/DashboardView.js'
 import { renderEditor } from './views/EditorView.js'
 import { renderTrash } from './views/TrashView.js'
+import { renderProgress } from './views/ProgressView.js'
+
 
 const app = document.getElementById('app')
 
@@ -18,6 +20,7 @@ function renderShell() {
 
 const router = new Router({
   '/': () => renderDashboard(document.getElementById('main')),
+  '/progress': () => renderProgress(document.getElementById('main')),
   '/trash': () => renderTrash(document.getElementById('main')),
   '/projects/:projectUuid': ({ projectUuid }) =>
     renderEditor(document.getElementById('main'), { projectUuid }),

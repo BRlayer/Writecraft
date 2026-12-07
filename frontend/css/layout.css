@@ -190,6 +190,38 @@ body.sidebar-collapsed .sidebar-recent {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+}
+
+/* ---------- Generic view container ---------- */
+
+.view {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-6) var(--space-7);
+  min-height: 0;
+  scrollbar-width: auto;
+  scrollbar-color: var(--border-strong) var(--bg-subtle);
+}
+
+.view::-webkit-scrollbar {
+  width: 12px;
+}
+
+.view::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+  border-radius: var(--radius-full);
+}
+
+.view::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--bg-subtle);
+}
+
+.view::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 /* ---------- Dashboard ---------- */
@@ -901,4 +933,76 @@ body.focus-mode .writing-doc {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-subtle);
+}
+
+/* ---------- Progress view ---------- */
+
+.progress-view {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: var(--space-7);
+}
+
+.progress-header {
+  margin-bottom: var(--space-6);
+}
+
+.progress-header h1 {
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-1);
+}
+
+.progress-date {
+  color: var(--text-muted);
+}
+
+.progress-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.progress-stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.progress-stat-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.progress-stat-value {
+  font-family: var(--font-reading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.progress-chart-block {
+  margin-bottom: var(--space-6);
+}
+
+.progress-chart-block h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
+
+.progress-chart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.progress-svg {
+  width: 100%;
+  height: 180px;
+  display: block;
 }

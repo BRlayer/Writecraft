@@ -26,7 +26,7 @@ export class Router {
 
   _handleRoute() {
     const path = this._currentPath()
-
+    updateSidebarActiveState(path)
     for (const [pattern, handler] of Object.entries(this.routes)) {
       if (pattern === '_notFound') continue
       const params = matchPattern(pattern, path)
@@ -55,4 +55,18 @@ function matchPattern(pattern, path) {
     }
   }
   return params
+}
+
+function updateSidebarActiveState(path) {
+  document.querySelectorAll('.sidebar a[data-nav]').forEach((a) => {
+    const target = a.getAttribute('data-nav')
+    const isActive =
+      target === path ||
+      (target === '/' && (path === '/' || path.startsWith('/projects')))
+    if (isActive) {
+      a.setAttribute('aria-current', 'page')
+    } else {
+      a.removeAttribute('aria-current')
+    }
+  })
 }

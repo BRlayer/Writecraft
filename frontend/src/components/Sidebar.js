@@ -4,6 +4,7 @@ const LS_KEY = 'writecraft-sidebar-expanded'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', path: '/', icon: homeIcon() },
+  { label: 'Progress', path: '/progress', icon: progressIcon() },
   { label: 'Trash', path: '/trash', icon: trashIcon() },
 ]
 
@@ -25,8 +26,8 @@ export function renderSidebar(container) {
     <nav>
       ${NAV_ITEMS.map(
         (item) => `
-        <a href="#${item.path}" data-tooltip="${item.label}"
-           ${isActive(current, item.path) ? 'aria-current="page"' : ''}>
+        <a href="#${item.path}" data-nav="${item.path}" data-tooltip="${item.label}"
+          ${isActive(current, item.path) ? 'aria-current="page"' : ''}>
           ${item.icon}
           <span class="sidebar-label">${item.label}</span>
         </a>
@@ -113,4 +114,8 @@ function escapeHtml(s) {
 
 function escapeAttr(s) {
   return String(s).replace(/"/g, '&quot;')
+}
+
+function progressIcon() {
+  return `<svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="12" width="3" height="8"/><rect x="11" y="8" width="3" height="12"/><rect x="16" y="4" width="3" height="16"/></svg>`
 }
