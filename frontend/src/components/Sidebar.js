@@ -5,6 +5,8 @@ const LS_KEY = 'writecraft-sidebar-expanded'
 const NAV_ITEMS = [
   { label: 'Dashboard', path: '/', icon: homeIcon() },
   { label: 'Progress', path: '/progress', icon: progressIcon() },
+  { label: 'Achievements', path: '/achievements', icon: trophyIcon() },
+  { label: 'Challenges', path: '/challenges', icon: targetIcon() },
   { label: 'Trash', path: '/trash', icon: trashIcon() },
   { label: 'Settings', path: '/settings', icon: settingsIcon() },
 ]
@@ -123,4 +125,12 @@ function progressIcon() {
 
 function settingsIcon() {
   return `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+}
+
+function trophyIcon() {
+  return `<svg class="icon" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17a2 2 0 0 1-2 2v2h8v-2a2 2 0 0 1-2-2v-2.34M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>`
+}
+
+function targetIcon() {
+  return `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`
 }
