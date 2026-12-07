@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Writecraft installer for Linux (Ubuntu / Debian / Parrot).
+# Writecraft installer for Linux.
+# Supports Debian-based (Ubuntu, Debian, Parrot, Mint) and Fedora-based
+# (Fedora, RHEL, CentOS Stream, Rocky, Alma).
+#
 # Usage:
 #   bash <(curl -fsSL https://raw.githubusercontent.com/BRlayer/Writecraft/main/scripts/install.sh)
 # Or, from a cloned repo:
@@ -12,21 +15,59 @@ INSTALL_DIR="${WRITECRAFT_DIR:-$HOME/Writecraft}"
 
 echo "==> Writecraft installer (Linux)"
 
-# 1. Check prerequisites.
-need() {
-  command -v "$1" >/dev/null 2>&1 || {
-    echo "ERROR: '$1' is required but not installed." >&2
-    echo "Install it with: sudo apt install -y $1" >&2
-    exit 1
-  }
-}
+# Detect package manager.
+if command -v apt >/dev/null 2>&1; then
+  PKG_MANAGER="apt"
+elif command -v dnf >/dev/null 2>&1; then
+  PKG_MANAGER="dnf"
+elif command -v yum >/dev/null 2>&1; then
+  PKG_MANAGER="yum"
+else
+  echo "ERROR: Unsupported distribution. This script supports apt, dnf or yum." >&2
+  exit 1
+fi
 
-need curl
-need git
-need node
-need npm
+echo "==> Detected package manager: $PKG_MANAGER"
 
-# 2. Install uv if missing.
+# 1. System prerequisites.
+case "$PKG_MANAGER" in
+  apt)
+    sudo apt update
+    sudo apt install -y curl git build-essential
+    ;;
+  dnf)
+    sudo dnf install -y curl git gcc make
+    ;;
+  yum)
+    sudo yum install -y curl git gcc make
+    ;;
+esac
+
+# 2. Node.js (only if missing).
+if ! command -v node >/dev/null 2>&1; then
+  echo "==> Installing Node.js 20 LTS..."
+  case "$PKG_MANAGER" in
+    apt)
+      curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+      sudo apt install -y nodejs
+      ;;
+    dnf)
+      sudo dnf install -y nodejs npm
+      ;;
+    yum)
+      sudo yum install -y nodejs npm
+      ;;
+  esac
+else
+  echo "==> Node.js already installed: $(node --version)"
+fi
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "ERROR: npm not found after Node.js install." >&2
+  exit 1
+fi
+
+# 3. uv (only if missing).
 if ! command -v uv >/dev/null 2>&1; then
   echo "==> Installing uv..."
   curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -34,7 +75,7 @@ if ! command -v uv >/dev/null 2>&1; then
   source "$HOME/.local/bin/env"
 fi
 
-# 3. Clone or update the repo.
+# 4. Clone or update.
 if [ -d "$INSTALL_DIR/.git" ]; then
   echo "==> Updating existing install at $INSTALL_DIR..."
   cd "$INSTALL_DIR"
@@ -45,12 +86,12 @@ else
   cd "$INSTALL_DIR"
 fi
 
-# 4. Install backend deps and Python 3.13.
+# 5. Backend.
 echo "==> Installing Python 3.13 and backend dependencies..."
 uv python install 3.13
 uv sync
 
-# 5. Install and build frontend.
+# 6. Frontend.
 echo "==> Installing frontend dependencies..."
 cd frontend
 npm install
@@ -58,11 +99,12 @@ echo "==> Building frontend..."
 npm run build
 cd ..
 
-# 6. Create a .desktop launcher.
+# 7. Desktop launcher (Linux only; skip on WSL/headless).
 DESKTOP_DIR="$HOME/.local/share/applications"
-mkdir -p "$DESKTOP_DIR"
-DESKTOP_FILE="$DESKTOP_DIR/writecraft.desktop"
-cat > "$DESKTOP_FILE" <<EOF
+if [ -d "$HOME/.local/share" ]; then
+  mkdir -p "$DESKTOP_DIR"
+  DESKTOP_FILE="$DESKTOP_DIR/writecraft.desktop"
+  cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Writecraft
@@ -72,7 +114,9 @@ Icon=utilities-terminal
 Terminal=false
 Categories=Office;WordProcessor;
 EOF
-chmod +x "$DESKTOP_FILE"
+  chmod +x "$DESKTOP_FILE"
+  echo "==> Created launcher: $DESKTOP_FILE"
+fi
 
 echo ""
 echo "==> Done."

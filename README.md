@@ -12,7 +12,8 @@ This README covers installation and first-run for the **public beta**.
 
 - [Features](#features)
 - [What you need](#what-you-need)
-- [Install on Linux (Ubuntu / Debian / Parrot)](#install-on-linux-ubuntu--debian--parrot)
+- [Install on Linux (Ubuntu / Debian)](#install-on-linux-ubuntu--debian--parrot)
+- [Install on Linux (Fedora / RHEL-based)](#install-on-linux-fedora--rehl-based)
 - [Install on Windows](#install-on-windows)
 - [Run](#run)
 - [Where your data lives](#where-your-data-lives)
@@ -114,6 +115,52 @@ uv run uvicorn main:app --host 127.0.0.1 --port 8000
 
 Open <http://127.0.0.1:8000/>.
 
+---
+
+## Install on Fedora (and RHEL-based)
+
+Works on Fedora 40+, RHEL 9+, CentOS Stream 9+, Rocky Linux 9, AlmaLinux 9.
+
+### Quick install (script)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/BRlayer/Writecraft/main/scripts/install.sh | bash
+```
+
+The script detects dnf automatically and does the same as the Debian/Ubuntu version.
+
+### Manual install
+
+# 1. System prerequisites
+```bash
+sudo dnf install -y curl git gcc make
+```
+# 2. Node.js 20 (Fedora 40+ ships it in the official repos)
+```bash
+sudo dnf install -y nodejs npm
+```
+# 3. uv
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
+```
+# 4. Clone and install
+```bash
+git clone https://github.com/BRlayer/Writecraft.git
+cd Writecraft
+uv python install 3.13
+uv sync
+cd frontend
+npm install
+npm run build
+cd ..
+```
+# 5. Run
+```bash
+uv run uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+> SELinux: Writecraft binds to 127.0.0.1:8000, so no SELinux policy is needed for local use. If you expose it on 0.0.0.0, you may need sudo semanage port -a -t http_port_t -p tcp 8000 (package policycoreutils-python-utils).
 ---
 
 ## Install on Windows
