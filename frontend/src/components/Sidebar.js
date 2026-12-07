@@ -1,29 +1,84 @@
-/**
- * Main app sidebar with the primary navigation.
- * Active state is derived from the current hash route.
- */
+import { api } from '../api/client.js'
+
+const LS_KEY = 'writecraft-sidebar-expanded'
 
 const NAV_ITEMS = [
-  { label: 'Projects', path: '/', icon: homeIcon() },
+  { label: 'Dashboard', path: '/', icon: homeIcon() },
   { label: 'Trash', path: '/trash', icon: trashIcon() },
 ]
 
+let currentRecentDocuments = []
+
 export function renderSidebar(container) {
+  const expanded = localStorage.getItem(LS_KEY) !== '0'  // default: expanded
+  document.body.classList.toggle('sidebar-collapsed', !expanded)
+
   const current = currentPath()
 
   container.innerHTML = `
-    <div class="sidebar-logo" title="Writecraft">W</div>
+    <div class="sidebar-header">
+      <span class="sidebar-logo">Writecraft</span>
+      <button type="button" class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar">
+        ${expanded ? collapseIcon() : expandIcon()}
+      </button>
+    </div>
     <nav>
       ${NAV_ITEMS.map(
         (item) => `
-        <a href="#${item.path}" title="${item.label}" aria-label="${item.label}"
+        <a href="#${item.path}" data-tooltip="${item.label}"
            ${isActive(current, item.path) ? 'aria-current="page"' : ''}>
           ${item.icon}
+          <span class="sidebar-label">${item.label}</span>
         </a>
       `,
       ).join('')}
     </nav>
+    <div class="sidebar-recent" id="sidebar-recent">
+      <div class="sidebar-recent-title">Recent</div>
+      <ul class="sidebar-recent-list" id="sidebar-recent-list">
+        <li><span class="sidebar-label" style="padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted);">Loading…</span></li>
+      </ul>
+    </div>
   `
+
+  const toggle = document.getElementById('sidebar-toggle')
+  toggle.addEventListener('click', () => {
+    const wasCollapsed = document.body.classList.toggle('sidebar-collapsed')
+    localStorage.setItem(LS_KEY, wasCollapsed ? '0' : '1')
+    renderSidebar(container)
+  })
+
+  loadRecentDocuments()
+}
+
+async function loadRecentDocuments() {
+  try {
+    const docs = await api.getRecentDocuments(5)
+    currentRecentDocuments = docs || []
+    const list = document.getElementById('sidebar-recent-list')
+    if (!list) return
+    if (currentRecentDocuments.length === 0) {
+      list.innerHTML = `<li><span class="sidebar-label" style="padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted);">No recent documents</span></li>`
+      return
+    }
+    list.innerHTML = currentRecentDocuments
+      .map(
+        (d) => `
+      <li>
+        <a href="#/projects/${d.project_uuid}/documents/${d.uuid}" title="${escapeAttr(d.title)}">
+          ${escapeHtml(d.title)}
+        </a>
+      </li>
+    `,
+      )
+      .join('')
+  } catch (err) {
+    console.warn('Could not load recent documents for sidebar:', err)
+    const list = document.getElementById('sidebar-recent-list')
+    if (list) {
+      list.innerHTML = `<li><span class="sidebar-label" style="padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted);">(error)</span></li>`
+    }
+  }
 }
 
 function currentPath() {
@@ -42,4 +97,20 @@ function homeIcon() {
 
 function trashIcon() {
   return `<svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>`
+}
+
+function collapseIcon() {
+  return `<svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>`
+}
+
+function expandIcon() {
+  return `<svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>`
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g, '&quot;')
 }
