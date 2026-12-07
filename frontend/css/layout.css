@@ -1219,7 +1219,6 @@ body.focus-mode .writing-doc {
 .theme-preview-forest { background: #e6ebe2; }
 .theme-preview-dusk   { background: #efe7eb; }
 .theme-preview-ocean  { background: #e8eef1; }
-.theme-preview-slate  { background: #1a1d21; }
 
 .theme-label {
   font-size: var(--text-xs);
@@ -1277,4 +1276,267 @@ body.focus-mode .writing-doc {
 .danger-block-critical {
   border-color: #a8443a;
   background: #fdf5f4;
+}
+
+/* ---------- Toasts ---------- */
+
+.toast-container {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 11000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-3) var(--space-4);
+  max-width: 320px;
+  pointer-events: auto;
+  transition: opacity var(--duration-base) var(--ease-out),
+              transform var(--duration-base) var(--ease-out);
+}
+
+.toast-success { border-left-color: var(--success); }
+.toast-info { border-left-color: var(--accent); }
+
+.toast-hide {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.toast-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.toast-body {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* ---------- Gamification widgets ---------- */
+
+.gamif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.gamif-challenge-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  margin-bottom: var(--space-2);
+  min-height: 1.2em;
+}
+
+.gamif-progress {
+  height: 6px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: var(--space-2);
+}
+
+.gamif-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+/* ---------- Achievements view ---------- */
+
+.achievements-summary {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.achievements-group {
+  margin-bottom: var(--space-6);
+}
+
+.achievements-group h2 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-3);
+}
+
+.achievement-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.achievement-card.unlocked {
+  border-color: var(--success);
+  background: var(--success-subtle, #e4ede2);
+}
+
+.achievement-card.locked {
+  opacity: 0.85;
+}
+
+.achievement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.achievement-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.achievement-ip {
+  font-size: var(--text-xs);
+  color: var(--accent-strong);
+  font-weight: var(--weight-medium);
+}
+
+.achievement-desc {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin: 0;
+  max-width: none;
+}
+
+.achievement-unlocked {
+  color: var(--success);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.achievement-progress {
+  height: 6px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.achievement-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.achievement-progress-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ---------- Challenges view ---------- */
+
+.challenges-view .view-header {
+  margin-bottom: var(--space-5);
+}
+
+.challenges-active {
+  margin-bottom: var(--space-6);
+}
+
+.challenges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+.challenge-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.challenge-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.challenge-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.challenge-desc {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+  max-width: none;
+}
+
+.challenge-progress {
+  height: 8px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.challenge-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.challenge-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.challenge-history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.challenge-history-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.challenge-history-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+}
+
+.challenge-history-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }

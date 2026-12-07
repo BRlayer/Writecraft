@@ -5,6 +5,9 @@ import { renderEditor } from './views/EditorView.js'
 import { renderTrash } from './views/TrashView.js'
 import { renderProgress } from './views/ProgressView.js'
 import { renderSettings } from './views/SettingsView.js'
+import { initToasts } from './components/Toasts.js'
+import { renderAchievements } from './views/AchievementsView.js'
+import { renderChallenges } from './views/ChallengesView.js'
 
 const app = document.getElementById('app')
 
@@ -21,6 +24,8 @@ function renderShell() {
 const router = new Router({
   '/': () => renderDashboard(document.getElementById('main')),
   '/progress': () => renderProgress(document.getElementById('main')),
+  '/achievements': () => renderAchievements(document.getElementById('main')),
+  '/challenges': () => renderChallenges(document.getElementById('main')),
   '/trash': () => renderTrash(document.getElementById('main')),
   '/settings': () => renderSettings(document.getElementById('main')),
   '/projects/:projectUuid': ({ projectUuid }) =>
@@ -45,8 +50,9 @@ if (savedTheme) {
 // Apply persisted accent on startup (visual hint only for now).
 const savedAccent = localStorage.getItem('writecraft-accent')
 if (savedAccent) {
-  // Accent tokens are not yet wired; store for future use.
+  document.documentElement.setAttribute('data-accent', savedAccent || 'olive')
 }
+initToasts()
 
 renderShell()
 router.start()

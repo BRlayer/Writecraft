@@ -115,4 +115,21 @@ export const api = {
     request('POST', `/projects/${projectUuid}/folders`, { body }),
   listFolders: (projectUuid) =>
     request('GET', `/projects/${projectUuid}/folders`),
+
+  // Notifications
+  getNotifications: (unreadOnly = false) =>
+    request('GET', `/gamification/notifications?unread_only=${unreadOnly}`),
+  getUnreadCount: () => request('GET', '/gamification/notifications/unread-count'),
+  markNotificationRead: (id) =>
+    request('POST', `/gamification/notifications/${id}/read`),
+  markAllNotificationsRead: () =>
+    request('POST', '/gamification/notifications/read-all'),
+
+  getActiveChallenges: () => request('GET', '/gamification/challenges/active'),
+  rerollChallenge: (kind) =>
+    request('POST', `/gamification/challenges/${kind}/reroll`),
+  getAchievements: () => request('GET', '/gamification/achievements'),
+
+  getCompletedChallenges: (limit = 20) =>
+    request('GET', `/gamification/challenges/completed?limit=${limit}`),
 }

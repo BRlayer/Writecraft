@@ -1,6 +1,8 @@
 import { api } from '../api/client.js'
 import { openModal } from '../components/Modal.js'
 import { renderWeeklyChart } from '../components/charts/WeeklyChart.js'
+import { renderGamificationSection, refreshGamificationWidgets } from '../components/GamificationWidgets.js'
+import { toastNewNotifications } from '../components/Toasts.js'
 
 const POLL_MS = 30_000
 
@@ -66,6 +68,11 @@ export async function renderDashboard(container) {
       </section>
 
       <section class="dashboard-block">
+        <h2>Gamification</h2>
+        <div id="gamification-section"></div>
+      </section>
+
+      <section class="dashboard-block">
         <h2>Active projects</h2>
         <div id="active-projects"><div class="empty-state small">Loading…</div></div>
       </section>
@@ -88,6 +95,8 @@ export async function renderDashboard(container) {
     }
   })
 
+  renderGamificationSection(container.querySelector('#gamification-section'))
+
   await refresh(container)
 
   pollHandle = setInterval(() => {
@@ -101,7 +110,6 @@ export async function renderDashboard(container) {
 }
 
 async function refresh(container) {
-  console.log('[dashboard] refresh start')
   try {
     const header = container.querySelector('.dashboard-header h1')
     if (header) {
@@ -167,7 +175,24 @@ async function refresh(container) {
       }
     }
 
-    console.log('[dashboard] refresh end')
+    // Refresh gamification widgets.
+    const gamifEl = container.querySelector('#gamification-section')
+    if (gamifEl) {
+      refreshGamificationWidgets(gamifEl).catch((err) =>
+        console.warn('Gamification widgets refresh failed:', err),
+      )
+    }
+
+    // Show toasts for new notifications and mark them as read.
+    try {
+      const notifs = await api.getNotifications(true)
+      if (notifs.notifications && notifs.notifications.length > 0) {
+        toastNewNotifications(notifs.notifications)
+        await api.markAllNotificationsRead()
+      }
+    } catch (err) {
+      // Silent: notifications are a nice-to-have.
+    }
   } catch (err) {
     console.error('[dashboard] refresh failed:', err)
     container.querySelectorAll('.empty-state').forEach((el) => {
