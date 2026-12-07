@@ -94,4 +94,19 @@ export const api = {
     request('GET', `/stats/recent-documents?limit=${limit}`),
   getMonthlyStats: (months = 12) =>
     request('GET', `/stats/monthly?months=${months}`),
+
+  // Gamification
+  getGamificationState: () => request('GET', '/gamification/state'),
+  patchGamificationState: (updates) =>
+    request('PATCH', '/gamification/state', { body: updates }),
+  patchGoal: (goalId, target, enabled = true) =>
+    request('PATCH', `/gamification/goals/${goalId}`, {
+      body: { target, enabled },
+    }),
+
+  // Admin
+  resetGamification: (confirm) =>
+    request('POST', '/admin/reset-gamification', { body: { confirm } }),
+  factoryReset: (confirm) =>
+    request('POST', '/admin/factory-reset', { body: { confirm } }),
 }
