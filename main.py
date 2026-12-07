@@ -29,6 +29,13 @@ async def lifespan(app: FastAPI):
     conn = get_connection()
     try:
         sessions_service.close_stale_sessions(conn)
+
+        # Ensure active challenges exist for today/this week.
+        try:
+            from backend.core.gamification import challenges as ch_mod
+            ch_mod.ensure_active_challenges(conn)
+        except Exception:
+            pass
     finally:
         conn.close()
 
