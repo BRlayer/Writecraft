@@ -25,9 +25,15 @@ from backend.api.schemas.project import (
     ProjectUpdateRequest,
     ReindexResponse,
 )
+from backend.api.schemas.trash import (
+    OperationResponse,
+    PermanentDeleteRequest,
+)
 from backend.core.projects import project as project_mod
+from backend.core.projects import trash as trash_mod
 from backend.core.projects.project import Project
 from backend.database.repositories import documents as documents_repo
+from backend.database.repositories import trash as trash_repo
 from backend.services import indexing
 from backend.storage import paths
 
@@ -271,3 +277,102 @@ def list_project_documents(
         )
         for r in rows
     ]
+
+@router.post("/{uuid}/trash", response_model=OperationResponse)
+def move_project_to_trash(
+    uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> OperationResponse:
+    """Move a project to the trash. Recoverable via /restore."""
+    _load_project_or_404(uuid)  # 404 if not in place
+
+    try:
+        entry = trash_mod.move_to_trash(uuid)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileExistsError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    trash_repo.upsert(
+        conn,
+        uuid=entry.uuid,
+        kind=entry.kind,
+        original_path=entry.original_path,
+        trashed_at=entry.trashed_at,
+    )
+    # Drop from the active index.
+    conn.execute("DELETE FROM projects WHERE uuid = ?", (uuid,))
+
+    return OperationResponse(uuid=uuid, status="trashed")
+
+
+@router.post("/{uuid}/restore", response_model=OperationResponse)
+def restore_project(
+    uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> OperationResponse:
+    """Restore a project from the trash to its original location."""
+    try:
+        trash_mod.restore_from_trash(uuid)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileExistsError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    trash_repo.delete(conn, uuid)
+    proj = project_mod.read_project(paths.get_projects_root() / uuid)
+    indexing.index_project(conn, proj)
+
+    return OperationResponse(uuid=uuid, status="active")
+
+
+@router.post("/{uuid}/detach", response_model=OperationResponse)
+def detach_project(
+    uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> OperationResponse:
+    """Detach: move the project out of the active set without deleting it.
+
+    The project directory is moved to <projects_root>/detached/<uuid>/ and
+    Writecraft stops managing it. No endpoint re-attaches; that is a manual
+    operation.
+    """
+    _load_project_or_404(uuid)
+
+    try:
+        trash_mod.detach(uuid)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileExistsError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    conn.execute("DELETE FROM projects WHERE uuid = ?", (uuid,))
+    return OperationResponse(uuid=uuid, status="detached")
+
+
+@router.delete("/{uuid}", response_model=OperationResponse)
+def delete_project_permanently(
+    uuid: str,
+    body: PermanentDeleteRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> OperationResponse:
+    """Permanently delete a trashed project. Irreversible.
+
+    The project must already be in the trash (use /trash first). Confirmation
+    is mandatory.
+    """
+    if not body.confirm:
+        raise HTTPException(
+            status_code=400,
+            detail="Permanent delete requires {\"confirm\": true}",
+        )
+
+    try:
+        trash_mod.permanent_delete(uuid)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    trash_repo.delete(conn, uuid)
+    conn.execute("DELETE FROM projects WHERE uuid = ?", (uuid,))
+
+    return OperationResponse(uuid=uuid, status="deleted")

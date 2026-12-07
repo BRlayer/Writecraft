@@ -171,17 +171,22 @@ def save_manifest(project: Project, manifest: ProjectManifest) -> Project:
     return Project(dir=project.dir, manifest=manifest)
 
 
+# Reserved dir names under the projects root that are not projects.
+_RESERVED_NAMES = {".trash", "detached"}
+
+
 def list_projects() -> list[Project]:
     """Discover all projects under the projects root.
 
-    Returns every directory entry, valid or not, so callers can surface
-    inconsistencies instead of hiding them. The projects root is created if
-    missing (option C from 1.0).
+    Reserved entries (.trash/, detached/) are skipped: they hold moved
+    projects, not live ones.
     """
     root = paths.ensure_projects_root()
     result: list[Project] = []
     for entry in sorted(root.iterdir()):
         if not entry.is_dir():
+            continue
+        if entry.name in _RESERVED_NAMES:
             continue
         result.append(read_project(entry))
     return result
