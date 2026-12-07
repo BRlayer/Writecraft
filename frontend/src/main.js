@@ -1,0 +1,36 @@
+import { Router } from './router/router.js'
+import { renderSidebar } from './components/Sidebar.js'
+import { renderDashboard } from './views/DashboardView.js'
+import { renderEditor } from './views/EditorView.js'
+import { renderTrash } from './views/TrashView.js'
+
+const app = document.getElementById('app')
+
+function renderShell() {
+  app.innerHTML = `
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="main" id="main"></main>
+    </div>
+  `
+  renderSidebar(document.getElementById('sidebar'))
+}
+
+const router = new Router({
+  '/': () => renderDashboard(document.getElementById('main')),
+  '/trash': () => renderTrash(document.getElementById('main')),
+  '/projects/:projectUuid': ({ projectUuid }) =>
+    renderEditor(document.getElementById('main'), { projectUuid }),
+  '/projects/:projectUuid/documents/:docUuid': ({ projectUuid, docUuid }) =>
+    renderEditor(document.getElementById('main'), { projectUuid, docUuid }),
+  _notFound: (path) => {
+    document.getElementById('main').innerHTML = `
+      <div class="view">
+        <div class="empty-state">Not found: ${path}</div>
+      </div>
+    `
+  },
+})
+
+renderShell()
+router.start()
