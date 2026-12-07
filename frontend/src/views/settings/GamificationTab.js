@@ -32,6 +32,14 @@ export async function renderGamificationTab(container) {
               <input type="checkbox" data-toggle="${t.key}" ${s[t.key] === '1' ? 'checked' : ''}>
               <span>${t.label}</span>
             </label>
+            ${
+              t.key === 'notifications_desktop'
+                ? `<p class="settings-hint" style="margin-left: calc(var(--space-2) + 18px); margin-bottom: var(--space-2);">
+                     You'll get a reminder if you haven't reached your daily goal by the end of the day.
+                     Requires browser permission.
+                   </p>`
+                : ''
+            }
           `,
           ).join('')}
         </div>
@@ -56,7 +64,30 @@ export async function renderGamificationTab(container) {
 
     container.querySelectorAll('[data-toggle]').forEach((el) => {
       el.addEventListener('change', async () => {
-        await api.patchGamificationState({ [el.dataset.toggle]: el.checked ? '1' : '0' })
+        const key = el.dataset.toggle
+        const checked = el.checked
+
+        if (key === 'notifications_desktop' && checked) {
+          if (!('Notification' in window)) {
+            window.alert('This browser does not support desktop notifications.')
+            el.checked = false
+            return
+          }
+          if (Notification.permission === 'default') {
+            const perm = await Notification.requestPermission()
+            if (perm !== 'granted') {
+              window.alert(
+                'Permission not granted. You can enable notifications later in your browser settings.',
+              )
+            }
+          } else if (Notification.permission === 'denied') {
+            window.alert(
+              'Desktop notifications are blocked in your browser. Enable them in browser settings to receive reminders.',
+            )
+          }
+        }
+
+        await api.patchGamificationState({ [key]: checked ? '1' : '0' })
       })
     })
 
