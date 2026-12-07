@@ -81,9 +81,28 @@ class ChallengesActiveResponse(BaseModel):
 class CompletedChallenge(BaseModel):
     id: str
     challenge_id: str
+    title: str | None = None
     completed_at: str
     ip_awarded: int
 
 
 class ChallengesCompletedResponse(BaseModel):
     completed: list[CompletedChallenge]
+
+
+class NotificationItem(BaseModel):
+    id: int
+    kind: str
+    title: str
+    body: str | None
+    read: bool
+    created_at: str
+
+
+class NotificationsResponse(BaseModel):
+    notifications: list[NotificationItem]
+    unread_count: int
+
+
+class UnreadCountResponse(BaseModel):
+    unread_count: int

@@ -264,3 +264,21 @@ def recent_challenge_slugs(
         (f"{kind}_%", limit),
     ).fetchall()
     return [r["challenge_id"] for r in rows]
+
+def list_unread(conn: sqlite3.Connection, limit: int = 20) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM notifications WHERE read = 0 ORDER BY id DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def count_unread(conn: sqlite3.Connection) -> int:
+    row = conn.execute(
+        "SELECT COUNT(*) AS c FROM notifications WHERE read = 0"
+    ).fetchone()
+    return int(row["c"]) if row else 0
+
+
+def mark_all_read(conn: sqlite3.Connection) -> None:
+    conn.execute("UPDATE notifications SET read = 1 WHERE read = 0")

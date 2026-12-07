@@ -23,7 +23,10 @@ from backend.api.schemas.gamification import (
     GoalInfo,
     GoalPatchRequest,
     IpSummary,
+    NotificationItem,
+    NotificationsResponse,
     StatePatchRequest,
+    UnreadCountResponse,
 )
 from backend.core.gamification import achievements as ach_mod
 from backend.core.gamification import challenges as ch_mod
@@ -180,10 +183,26 @@ def get_completed_challenges(
     conn: sqlite3.Connection = Depends(get_db),
 ) -> ChallengesCompletedResponse:
     rows = gam_repo.list_completed(conn, limit=limit)
-    return ChallengesCompletedResponse(
-        completed=[CompletedChallenge(**r) for r in rows]
-    )
 
+    # Build a slug -> title map from the catalog.
+    catalog = ch_mod._load_catalog()
+    title_by_slug: dict[str, str] = {}
+    for kind in ("daily", "weekly"):
+        for c in catalog.get(kind, []):
+            title_by_slug[c.id] = c.title
+
+    return ChallengesCompletedResponse(
+        completed=[
+            CompletedChallenge(
+                id=r["id"],
+                challenge_id=r["challenge_id"],
+                title=title_by_slug.get(r["challenge_id"]),
+                completed_at=r["completed_at"],
+                ip_awarded=r["ip_awarded"],
+            )
+            for r in rows
+        ]
+    )
 
 @router.post("/challenges/{kind}/reroll", response_model=ActiveChallenge)
 def reroll_challenge_endpoint(
@@ -195,3 +214,51 @@ def reroll_challenge_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return ActiveChallenge(**new_active)
+
+@router.get("/notifications", response_model=NotificationsResponse)
+def get_notifications(
+    unread_only: bool = False,
+    limit: int = 20,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> NotificationsResponse:
+    rows = (
+        gam_repo.list_unread(conn, limit=limit)
+        if unread_only
+        else gam_repo.list_notifications(conn, limit=limit)
+    )
+    return NotificationsResponse(
+        notifications=[
+            NotificationItem(
+                id=r["id"],
+                kind=r["kind"],
+                title=r["title"],
+                body=r["body"],
+                read=bool(r["read"]),
+                created_at=r["created_at"],
+            )
+            for r in rows
+        ],
+        unread_count=gam_repo.count_unread(conn),
+    )
+
+
+@router.get("/notifications/unread-count", response_model=UnreadCountResponse)
+def get_unread_count(
+    conn: sqlite3.Connection = Depends(get_db),
+) -> UnreadCountResponse:
+    return UnreadCountResponse(unread_count=gam_repo.count_unread(conn))
+
+
+@router.post("/notifications/{notification_id}/read", status_code=204)
+def mark_notification_read(
+    notification_id: int,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> None:
+    gam_repo.mark_read(conn, notification_id)
+
+
+@router.post("/notifications/read-all", status_code=204)
+def mark_all_notifications_read(
+    conn: sqlite3.Connection = Depends(get_db),
+) -> None:
+    gam_repo.mark_all_read(conn)
