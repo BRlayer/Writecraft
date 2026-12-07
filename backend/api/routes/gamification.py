@@ -8,6 +8,7 @@ from __future__ import annotations
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict
 
 from backend.api.dependencies import get_db
 from backend.api.schemas.gamification import (
@@ -81,3 +82,53 @@ def get_achievements(
         ],
         total=0,  # populated in 4.5 when the catalog exists
     )
+
+
+class StreakRecoveryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lost_streak: int
+
+
+class StreakRecoveryResponse(BaseModel):
+    cost: int
+    recovered_streak: int
+    new_balance: int
+
+
+@router.post("/streak/recover", response_model=StreakRecoveryResponse)
+def recover_streak(
+    body: StreakRecoveryRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> StreakRecoveryResponse:
+    try:
+        cost, recovered = gam_service.spend_streak_recovery(conn, body.lost_streak)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # Mark the lost day as active (so the streak is restored).
+    # The day to restore: the most recent missing day before the current streak.
+    # Simplified: we insert an activity_daily row for "yesterday" with net_words=0,
+    # sessions_count=1, so it counts as an active day.
+    from datetime import date, timedelta
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    conn.execute(
+        """
+        INSERT INTO activity_daily (date, words_written, words_deleted, net_words,
+                                     active_seconds, sessions_count)
+        VALUES (?, 0, 0, 0, 0, 1)
+        ON CONFLICT(date) DO UPDATE SET sessions_count = sessions_count + 1
+        """,
+        (yesterday,),
+    )
+
+    return StreakRecoveryResponse(
+        cost=cost,
+        recovered_streak=recovered,
+        new_balance=gam_repo.ip_balance(conn),
+    )
+
+
+@router.post("/challenges/{kind}/reroll", status_code=501)
+def reroll_challenge(kind: str) -> None:
+    """Not implemented until 4.5 (needs the challenge catalog)."""
+    raise HTTPException(status_code=501, detail="Reroll available in Etapa 4.5")

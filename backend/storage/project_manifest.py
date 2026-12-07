@@ -26,8 +26,7 @@ KNOWN_PROJECT_TYPES = {
     "custom",
 }
 
-KNOWN_PROJECT_STATUSES = {"active", "archived", "trashed"}
-
+KNOWN_PROJECT_STATUSES = {"active", "archived", "trashed", "completed"}
 
 class ProjectManifest(BaseModel):
     """Contents of project.json."""
@@ -45,6 +44,7 @@ class ProjectManifest(BaseModel):
     created_at: str
     updated_at: str
     settings: dict[str, Any] = Field(default_factory=dict)
+    deadline: str | None = None
 
     @field_validator("type")
     @classmethod

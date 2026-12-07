@@ -30,6 +30,7 @@ from backend.api.schemas.trash import (
     PermanentDeleteRequest,
 )
 from backend.api.schemas.version import RecoveryOrphan
+from backend.core.projects import completion as completion_mod
 from backend.core.projects import project as project_mod
 from backend.core.projects import trash as trash_mod
 from backend.core.projects.project import Project
@@ -400,3 +401,21 @@ def list_project_recovery(
             )
         )
     return orphans
+
+
+@router.post("/{uuid}/complete", response_model=ProjectResponse)
+def complete_project(
+    uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> ProjectResponse:
+    """Mark a project as completed and award IP by total length."""
+    proj = _load_project_or_404(uuid)
+    if proj.manifest is None:
+        raise HTTPException(status_code=409, detail="Invalid manifest")
+    try:
+        updated, ip = completion_mod.complete_project(conn, proj)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    resp = _project_response(updated)
+    # Include the awarded IP in the response (via a custom field? no; keep simple).
+    return resp

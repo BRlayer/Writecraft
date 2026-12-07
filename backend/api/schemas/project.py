@@ -19,11 +19,7 @@ class ProjectCreateRequest(BaseModel):
 
 
 class ProjectUpdateRequest(BaseModel):
-    """Fields the user can change on an existing project.
-
-    Only these are mutable via PATCH. Status transitions go through dedicated
-    endpoints (archive/unarchive/trash/restore).
-    """
+    """Fields the user can change on an existing project."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -46,11 +42,7 @@ class DocumentSummary(BaseModel):
 
 
 class ProjectResponse(BaseModel):
-    """Project as returned by the API.
-
-    `valid=False` + `error` is how we surface projects whose manifest is
-    missing or corrupt (PROJECT.md §16.5: don't hide inconsistencies).
-    """
+    """Project as returned by the API."""
 
     uuid: str
     name: str | None = None
@@ -76,3 +68,10 @@ class ReindexResponse(BaseModel):
     documents_skipped: int = 0
     documents_removed: int = 0
     issues: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class ProjectCompletionResponse(BaseModel):
+    """Response for POST /api/projects/{uuid}/complete."""
+
+    project: ProjectResponse
+    ip_awarded: int

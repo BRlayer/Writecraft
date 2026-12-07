@@ -145,6 +145,21 @@ def end_session(
     )
     _update_activity_daily(conn, session)
 
+    # Gamification: award IP for first session of the day, daily goal, streak day.
+    try:
+        from backend.core.gamification import service as gam_service
+        from backend.core.sessions import records as records_mod
+
+        gam_service.award_first_session_of_day(conn)
+        gam_service.award_daily_goal(conn)
+
+        # Streak day: compute current streak after this session.
+        streak = records_mod.compute_streak(conn)
+        gam_service.award_streak_day(conn, streak.current)
+    except Exception:
+        # Gamification must never break session close.
+        pass
+
     row = sessions_repo.get(conn, session_id)
     assert row is not None
     return _to_view(row)
