@@ -17,6 +17,10 @@ const ICONS = {
   link: `<svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
   code: `<svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
   codeBlock: `<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9l-2 3 2 3M15 9l2 3-2 3"/></svg>`,
+  alignLeft: `<svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="20" y2="14"/><line x1="4" y1="18" x2="14" y2="18"/></svg>`,
+  alignCenter: `<svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="4" y1="14" x2="20" y2="14"/><line x1="7" y1="18" x2="17" y2="18"/></svg>`,
+  alignRight: `<svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="10" y1="10" x2="20" y2="10"/><line x1="4" y1="14" x2="20" y2="14"/><line x1="10" y1="18" x2="20" y2="18"/></svg>`,
+  alignJustify: `<svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="4" y1="14" x2="20" y2="14"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`,
 }
 
 const BUTTONS = [
@@ -71,6 +75,21 @@ const BUTTONS = [
   { key: 'hr', label: 'Horizontal rule', icon: ICONS.hr,
     command: (e) => e.chain().focus().setHorizontalRule().run(),
     isActive: () => false },
+  { divider: true },
+  { key: 'alignLeft', label: 'Align left', shortcut: 'Ctrl+Shift+L', icon: ICONS.alignLeft,
+    command: (e) => e.chain().focus().setTextAlign('left').run(),
+    isActive: (e) => e.isActive({ textAlign: 'left' }) },
+  { key: 'alignCenter', label: 'Align center', shortcut: 'Ctrl+Shift+E', icon: ICONS.alignCenter,
+    command: (e) => e.chain().focus().setTextAlign('center').run(),
+    isActive: (e) => e.isActive({ textAlign: 'center' }) },
+  { key: 'alignRight', label: 'Align right', shortcut: 'Ctrl+Shift+R', icon: ICONS.alignRight,
+    command: (e) => e.chain().focus().setTextAlign('right').run(),
+    isActive: (e) => e.isActive({ textAlign: 'right' }) },
+  { key: 'alignJustify', label: 'Justify', shortcut: 'Ctrl+Shift+J', icon: ICONS.alignJustify,
+    command: (e) => e.chain().focus().setTextAlign('justify').run(),
+    isActive: (e) => e.isActive({ textAlign: 'justify' }) },
+  { divider: true },
+    
 ]
 
 /**

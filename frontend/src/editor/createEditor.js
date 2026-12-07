@@ -1,15 +1,20 @@
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import { Markdown } from '@tiptap/markdown'
+import TextAlign from '@tiptap/extension-text-align'
+import { serializeToMarkdown } from './serializer.js'
+import { loadMarkdownIntoEditor } from './loader.js'
 
-/**
- * Create a Tiptap editor instance from Markdown content.
- * Editable by default (Etapa 2.4+). Caller owns the instance and must destroy it.
- */
 export function createEditor(element, markdown, { editable = true, onUpdate } = {}) {
   const editor = new Editor({
     element,
-    extensions: [StarterKit, Markdown],
+    extensions: [
+      StarterKit,
+      Markdown,
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+      }),
+    ],
     content: '',
     editable,
     editorProps: {
@@ -24,30 +29,20 @@ export function createEditor(element, markdown, { editable = true, onUpdate } = 
   })
 
   if (markdown) {
-    editor.commands.setContent(markdown, { contentType: 'markdown' })
+    loadMarkdownIntoEditor(editor, markdown)
   }
 
   return editor
 }
 
-/**
- * Replace the editor's content from Markdown, reusing the instance.
- * Preserves the cursor position where possible.
- */
 export function setEditorMarkdown(editor, markdown) {
-  editor.commands.setContent(markdown || '', { contentType: 'markdown' })
+  loadMarkdownIntoEditor(editor, markdown || '')
 }
 
 /**
- * Serialize the current editor content back to canonical Markdown.
- * The spike (Etapa 0) confirmed @tiptap/markdown emits canonical form.
+ * Serialize editor content to canonical Markdown using our custom serializer.
+ * This preserves text alignment (as inline HTML) which @tiptap/markdown drops.
  */
 export function getEditorMarkdown(editor) {
-  if (editor.storage?.markdown?.getMarkdown) {
-    return editor.storage.markdown.getMarkdown()
-  }
-  if (editor.getMarkdown) {
-    return editor.getMarkdown()
-  }
-  return ''
+  return serializeToMarkdown(editor.getJSON())
 }
