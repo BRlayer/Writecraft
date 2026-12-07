@@ -65,6 +65,7 @@ def test_streak_recover_insufficient_ip(client):
     assert r.status_code == 400
 
 
-def test_reroll_not_implemented(client):
+def test_reroll_insufficient_ip(client):
     r = client.post("/api/gamification/challenges/daily/reroll")
-    assert r.status_code == 501
+    assert r.status_code == 400
+    assert "Insufficient IP" in r.json()["detail"]

@@ -239,3 +239,28 @@ def list_notifications(conn: sqlite3.Connection, limit: int = 20) -> list[dict[s
 
 def mark_read(conn: sqlite3.Connection, notification_id: int) -> None:
     conn.execute("UPDATE notifications SET read = 1 WHERE id = ?", (notification_id,))
+
+
+def list_completed(
+    conn: sqlite3.Connection, limit: int = 20
+) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM challenges_completed ORDER BY completed_at DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def recent_challenge_slugs(
+    conn: sqlite3.Connection, kind: str, limit: int = 3
+) -> list[str]:
+    """Recent challenge slugs of a given kind (daily/weekly), to avoid repeats."""
+    rows = conn.execute(
+        """
+        SELECT challenge_id FROM challenges_completed
+        WHERE challenge_id LIKE ?
+        ORDER BY completed_at DESC LIMIT ?
+        """,
+        (f"{kind}_%", limit),
+    ).fetchall()
+    return [r["challenge_id"] for r in rows]

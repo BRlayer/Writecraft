@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "daily": [
+    {
+      "id": "daily_write_100",
+      "title": "Write 100 words",
+      "description": "Write at least 100 words today.",
+      "goal": { "kind": "words_today", "gte": 100 },
+      "difficulty": "easy",
+      "ip_reward": 10
+    },
+    {
+      "id": "daily_write_300",
+      "title": "Write 300 words",
+      "description": "Write at least 300 words today.",
+      "goal": { "kind": "words_today", "gte": 300 },
+      "difficulty": "medium",
+      "ip_reward": 25
+    },
+    {
+      "id": "daily_write_500",
+      "title": "Write 500 words",
+      "description": "Write at least 500 words today.",
+      "goal": { "kind": "words_today", "gte": 500 },
+      "difficulty": "hard",
+      "ip_reward": 50
+    },
+    {
+      "id": "daily_write_15min",
+      "title": "Write for 15 minutes",
+      "description": "Spend 15 minutes actively writing today.",
+      "goal": { "kind": "seconds_today", "gte": 900 },
+      "difficulty": "easy",
+      "ip_reward": 10
+    },
+    {
+      "id": "daily_write_30min",
+      "title": "Write for 30 minutes",
+      "description": "Spend 30 minutes actively writing today.",
+      "goal": { "kind": "seconds_today", "gte": 1800 },
+      "difficulty": "medium",
+      "ip_reward": 25
+    },
+    {
+      "id": "daily_write_60min",
+      "title": "Write for 1 hour",
+      "description": "Spend 60 minutes actively writing today.",
+      "goal": { "kind": "seconds_today", "gte": 3600 },
+      "difficulty": "hard",
+      "ip_reward": 60
+    },
+    {
+      "id": "daily_3_sessions",
+      "title": "Three sessions",
+      "description": "Complete at least 3 writing sessions today.",
+      "goal": { "kind": "sessions_today", "gte": 3 },
+      "difficulty": "medium",
+      "ip_reward": 25
+    },
+    {
+      "id": "daily_5_sessions",
+      "title": "Five sessions",
+      "description": "Complete at least 5 writing sessions today.",
+      "goal": { "kind": "sessions_today", "gte": 5 },
+      "difficulty": "hard",
+      "ip_reward": 50
+    },
+    {
+      "id": "daily_50_words",
+      "title": "Small step",
+      "description": "Write at least 50 words today.",
+      "goal": { "kind": "words_today", "gte": 50 },
+      "difficulty": "easy",
+      "ip_reward": 5
+    },
+    {
+      "id": "daily_1000_words",
+      "title": "Marathon",
+      "description": "Write at least 1,000 words today.",
+      "goal": { "kind": "words_today", "gte": 1000 },
+      "difficulty": "hard",
+      "ip_reward": 80
+    },
+    {
+      "id": "daily_200_words",
+      "title": "Steady progress",
+      "description": "Write at least 200 words today.",
+      "goal": { "kind": "words_today", "gte": 200 },
+      "difficulty": "easy",
+      "ip_reward": 15
+    },
+    {
+      "id": "daily_2_sessions",
+      "title": "Two sessions",
+      "description": "Complete at least 2 writing sessions today.",
+      "goal": { "kind": "sessions_today", "gte": 2 },
+      "difficulty": "easy",
+      "ip_reward": 15
+    },
+    {
+      "id": "daily_45min",
+      "title": "Focus block",
+      "description": "Spend 45 minutes actively writing today.",
+      "goal": { "kind": "seconds_today", "gte": 2700 },
+      "difficulty": "medium",
+      "ip_reward": 40
+    },
+    {
+      "id": "daily_20min",
+      "title": "Quick sprint",
+      "description": "Spend 20 minutes actively writing today.",
+      "goal": { "kind": "seconds_today", "gte": 1200 },
+      "difficulty": "easy",
+      "ip_reward": 15
+    },
+    {
+      "id": "daily_750_words",
+      "title": "Deep dive",
+      "description": "Write at least 750 words today.",
+      "goal": { "kind": "words_today", "gte": 750 },
+      "difficulty": "medium",
+      "ip_reward": 60
+    }
+  ],
+  "weekly": [
+    {
+      "id": "weekly_5_days",
+      "title": "Write on 5 days",
+      "description": "Write on at least 5 days this week.",
+      "goal": { "kind": "active_days_this_week", "gte": 5 },
+      "difficulty": "medium",
+      "ip_reward": 100
+    },
+    {
+      "id": "weekly_7_days",
+      "title": "Perfect week",
+      "description": "Write on every day of this week.",
+      "goal": { "kind": "active_days_this_week", "gte": 7 },
+      "difficulty": "hard",
+      "ip_reward": 300
+    },
+    {
+      "id": "weekly_2000_words",
+      "title": "2,000 words",
+      "description": "Write at least 2,000 words this week.",
+      "goal": { "kind": "words_this_week", "gte": 2000 },
+      "difficulty": "medium",
+      "ip_reward": 100
+    },
+    {
+      "id": "weekly_5000_words",
+      "title": "5,000 words",
+      "description": "Write at least 5,000 words this week.",
+      "goal": { "kind": "words_this_week", "gte": 5000 },
+      "difficulty": "hard",
+      "ip_reward": 250
+    },
+    {
+      "id": "weekly_10000_words",
+      "title": "10,000 words",
+      "description": "Write at least 10,000 words this week.",
+      "goal": { "kind": "words_this_week", "gte": 10000 },
+      "difficulty": "hard",
+      "ip_reward": 500
+    },
+    {
+      "id": "weekly_10_sessions",
+      "title": "Ten sessions",
+      "description": "Complete at least 10 writing sessions this week.",
+      "goal": { "kind": "sessions_this_week", "gte": 10 },
+      "difficulty": "medium",
+      "ip_reward": 100
+    },
+    {
+      "id": "weekly_20_sessions",
+      "title": "Twenty sessions",
+      "description": "Complete at least 20 writing sessions this week.",
+      "goal": { "kind": "sessions_this_week", "gte": 20 },
+      "difficulty": "hard",
+      "ip_reward": 200
+    },
+    {
+      "id": "weekly_3_days",
+      "title": "Three days",
+      "description": "Write on at least 3 days this week.",
+      "goal": { "kind": "active_days_this_week", "gte": 3 },
+      "difficulty": "easy",
+      "ip_reward": 50
+    },
+    {
+      "id": "weekly_1000_words",
+      "title": "1,000 words",
+      "description": "Write at least 1,000 words this week.",
+      "goal": { "kind": "words_this_week", "gte": 1000 },
+      "difficulty": "easy",
+      "ip_reward": 50
+    },
+    {
+      "id": "weekly_3000_words",
+      "title": "3,000 words",
+      "description": "Write at least 3,000 words this week.",
+      "goal": { "kind": "words_this_week", "gte": 3000 },
+      "difficulty": "medium",
+      "ip_reward": 150
+    }
+  ]
+}

@@ -15,6 +15,10 @@ from backend.api.schemas.gamification import (
     AchievementsResponse,
     AchievementUnlocked,
     AchievementWithProgress,
+    ActiveChallenge,
+    ChallengesActiveResponse,
+    ChallengesCompletedResponse,
+    CompletedChallenge,
     GamificationStateResponse,
     GoalInfo,
     GoalPatchRequest,
@@ -22,6 +26,7 @@ from backend.api.schemas.gamification import (
     StatePatchRequest,
 )
 from backend.core.gamification import achievements as ach_mod
+from backend.core.gamification import challenges as ch_mod
 from backend.core.gamification import service as gam_service
 from backend.database.repositories import gamification as gam_repo
 
@@ -129,12 +134,6 @@ def recover_streak(
         new_balance=gam_repo.ip_balance(conn),
     )
 
-
-@router.post("/challenges/{kind}/reroll", status_code=501)
-def reroll_challenge(kind: str) -> None:
-    """Not implemented until 4.5 (needs the challenge catalog)."""
-    raise HTTPException(status_code=501, detail="Reroll available in Etapa 4.5")
-
 @router.get("/achievements", response_model=AchievementsResponse)
 def get_achievements(
     conn: sqlite3.Connection = Depends(get_db),
@@ -161,3 +160,38 @@ def evaluate_achievements(
 ) -> dict:
     newly = ach_mod.evaluate_all(conn)
     return {"newly_unlocked": newly}
+
+@router.get("/challenges/active", response_model=ChallengesActiveResponse)
+def get_active_challenges(
+    conn: sqlite3.Connection = Depends(get_db),
+) -> ChallengesActiveResponse:
+    ch_mod.ensure_active_challenges(conn)
+    daily = gam_repo.get_active(conn, "daily")
+    weekly = gam_repo.get_active(conn, "weekly")
+    return ChallengesActiveResponse(
+        daily=ActiveChallenge(**daily) if daily else None,
+        weekly=ActiveChallenge(**weekly) if weekly else None,
+    )
+
+
+@router.get("/challenges/completed", response_model=ChallengesCompletedResponse)
+def get_completed_challenges(
+    limit: int = 20,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> ChallengesCompletedResponse:
+    rows = gam_repo.list_completed(conn, limit=limit)
+    return ChallengesCompletedResponse(
+        completed=[CompletedChallenge(**r) for r in rows]
+    )
+
+
+@router.post("/challenges/{kind}/reroll", response_model=ActiveChallenge)
+def reroll_challenge_endpoint(
+    kind: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> ActiveChallenge:
+    try:
+        new_active = ch_mod.reroll(conn, kind)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return ActiveChallenge(**new_active)

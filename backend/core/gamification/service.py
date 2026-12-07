@@ -140,15 +140,9 @@ def award_streak_day(conn: sqlite3.Connection, streak_length: int) -> int:
 
 
 def award_achievement(conn: sqlite3.Connection, achievement_id: str, ip: int) -> int:
-    """Stub for 4.5. Awards IP for an achievement if not already unlocked."""
     if gam_repo.is_unlocked(conn, achievement_id):
         return 0
-    gam_repo.unlock(
-        conn,
-        achievement_id,
-        unlocked_at=_now_iso(),
-        ip=ip,
-    )
+    gam_repo.unlock(conn, achievement_id, unlocked_at=_now_iso(), ip=ip)
     gam_repo.add_ip(
         conn,
         amount=ip,
@@ -156,16 +150,29 @@ def award_achievement(conn: sqlite3.Connection, achievement_id: str, ip: int) ->
         metadata=None,
         created_at=_now_iso(),
     )
+    gam_repo.add_notification(
+        conn,
+        kind="achievement",
+        title="Achievement unlocked",
+        body=achievement_id,
+        created_at=_now_iso(),
+    )
     return ip
 
 
 def award_challenge(conn: sqlite3.Connection, challenge_id: str, ip: int) -> int:
-    """Stub for 4.5. Awards IP for a completed challenge."""
     gam_repo.add_ip(
         conn,
         amount=ip,
         reason=f"challenge:{challenge_id}",
         metadata=None,
+        created_at=_now_iso(),
+    )
+    gam_repo.add_notification(
+        conn,
+        kind="challenge",
+        title="Challenge completed",
+        body=challenge_id,
         created_at=_now_iso(),
     )
     return ip

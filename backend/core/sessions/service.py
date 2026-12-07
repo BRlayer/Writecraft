@@ -166,6 +166,13 @@ def end_session(
     except Exception:
         pass
 
+    try:
+        from backend.core.gamification import challenges as ch_mod
+        ch_mod.ensure_active_challenges(conn)
+        ch_mod.evaluate_active(conn)
+    except Exception:
+        pass
+
     row = sessions_repo.get(conn, session_id)
     assert row is not None
     return _to_view(row)

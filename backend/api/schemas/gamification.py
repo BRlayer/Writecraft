@@ -56,3 +56,34 @@ class AchievementsResponse(BaseModel):
     catalog: list[AchievementWithProgress]
     total: int
     unlocked_count: int
+
+
+class ActiveChallenge(BaseModel):
+    id: str
+    type: str
+    slug: str | None
+    title: str
+    description: str | None
+    goal_kind: str
+    goal_value: int
+    difficulty: str
+    ip_reward: int
+    started_at: str
+    expires_at: str
+    progress: int
+
+
+class ChallengesActiveResponse(BaseModel):
+    daily: ActiveChallenge | None
+    weekly: ActiveChallenge | None
+
+
+class CompletedChallenge(BaseModel):
+    id: str
+    challenge_id: str
+    completed_at: str
+    ip_awarded: int
+
+
+class ChallengesCompletedResponse(BaseModel):
+    completed: list[CompletedChallenge]
