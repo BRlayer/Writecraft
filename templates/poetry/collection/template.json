@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "name": "Poetry Collection",
+  "description": "A collection of poems with an ideas notebook.",
+  "project_type": "poetry",
+  "builtin": true
+}

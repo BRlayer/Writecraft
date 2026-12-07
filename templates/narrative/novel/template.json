@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "name": "Narrative Novel",
+  "description": "A three-act novel with placeholder chapters.",
+  "project_type": "narrative",
+  "builtin": true
+}

@@ -64,12 +64,12 @@ def test_create_project_with_metadata(projects_root):
     p = project.create_project(
         name="X",
         type="narrative",
-        template="three_act_novel",
+        template="narrative/novel",
         description="A story",
         objective="Finish it",
         settings={"word_goal": 1000},
     )
-    assert p.manifest.template == "three_act_novel"
+    assert p.manifest.template == "narrative/novel"
     assert p.manifest.description == "A story"
     assert p.manifest.objective == "Finish it"
     assert p.manifest.settings == {"word_goal": 1000}

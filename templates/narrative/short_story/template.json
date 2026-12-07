@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "name": "Short Story",
+  "description": "A single-document short story.",
+  "project_type": "narrative",
+  "builtin": true
+}

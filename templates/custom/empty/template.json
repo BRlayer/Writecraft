@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "name": "Empty Project",
+  "description": "A custom project with no initial documents.",
+  "project_type": "custom",
+  "builtin": true
+}

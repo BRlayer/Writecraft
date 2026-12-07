@@ -80,15 +80,9 @@ def create_project(
 ) -> Project:
     """Create a new project directory with manifest and standard folders.
 
-    - `name` must be non-empty after stripping.
-    - `type` must be one of KNOWN_PROJECT_TYPES.
-    - The directory is named after a fresh UUIDv4.
-    - project.json is written atomically.
-    - Standard folders are created (Documents/, Notes/, ... and .writecraft/).
-
-    Raises ValueError on invalid name/type, RuntimeError if the target dir
-    already exists (UUID collision — practically impossible, but we refuse to
-    overwrite).
+    If `template` is given, it must be the id of an existing template whose
+    project_type matches `type`. The template's structure/ tree is copied
+    into the project after the standard folders are created.
     """
     if not name or not name.strip():
         raise ValueError("Project name must be non-empty")
@@ -96,6 +90,20 @@ def create_project(
         raise ValueError(
             f"Unknown project type {type!r}. Known: {sorted(KNOWN_PROJECT_TYPES)}"
         )
+
+    # Resolve the template first so we fail before touching the filesystem.
+    template_obj = None
+    if template is not None:
+        from backend.core.templates import manager as templates_mod
+
+        template_obj = templates_mod.find_template(template)
+        if template_obj is None:
+            raise ValueError(f"Template not found: {template}")
+        if template_obj.manifest.project_type != type:
+            raise ValueError(
+                f"Template {template} has project_type "
+                f"{template_obj.manifest.project_type!r}, but project type is {type!r}"
+            )
 
     root = paths.ensure_projects_root()
     project_uuid = str(uuid.uuid4())
@@ -112,6 +120,9 @@ def create_project(
     writecraft_dir.mkdir()
     for sub in WRITECRAFT_SUBFOLDERS:
         (writecraft_dir / sub).mkdir()
+
+    if template_obj is not None:
+        templates_mod.apply_template(project_dir, template_obj)
 
     now = _now_iso()
     manifest = ProjectManifest(

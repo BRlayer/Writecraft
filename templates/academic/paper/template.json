@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "name": "Academic Paper",
+  "description": "An academic paper with a bibliography notebook.",
+  "project_type": "academic",
+  "builtin": true
+}
