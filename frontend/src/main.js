@@ -8,6 +8,7 @@ import { renderSettings } from './views/SettingsView.js'
 import { initToasts } from './components/Toasts.js'
 import { renderAchievements } from './views/AchievementsView.js'
 import { renderChallenges } from './views/ChallengesView.js'
+import { initDailyReminder } from './services/dailyReminder.js'
 
 const app = document.getElementById('app')
 
@@ -53,6 +54,7 @@ if (savedAccent) {
   document.documentElement.setAttribute('data-accent', savedAccent || 'olive')
 }
 initToasts()
+initDailyReminder()
 
 renderShell()
 router.start()
