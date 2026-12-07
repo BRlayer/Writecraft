@@ -340,7 +340,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .writing-topbar {
@@ -438,4 +438,53 @@
 .writing-shell .writing-doc:focus-within {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
+}
+
+
+/* ---------- Export menu ---------- */
+
+.export-menu {
+  display: inline-block;
+}
+
+.export-dropdown {
+  /* Position is set inline by JS (fixed + coords). These are visual styles only. */
+  min-width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+}
+
+.export-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  width: 100%;
+  transition: background-color var(--duration-fast) var(--ease-out);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.export-option:hover {
+  background: var(--bg-subtle);
+}
+
+.export-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+}
+
+.export-hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }

@@ -50,6 +50,7 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
     loadDocument({
       projectUuid,
       docUuid,
+      title: doc.title,
       content: doc.content,
       contentHash: doc.content_hash,
     })

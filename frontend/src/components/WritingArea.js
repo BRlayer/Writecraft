@@ -1,10 +1,11 @@
 import { createEditor, setEditorMarkdown, getEditorMarkdown } from '../editor/createEditor.js'
 import { renderToolbar } from '../editor/toolbar.js'
+import { renderExportMenu } from './ExportMenu.js'
 import { api } from '../api/client.js'
 
 let editorInstance = null
 let toolbarController = null
-let currentContext = null  // { projectUuid, docUuid, expectedHash }
+let currentContext = null
 let dirty = false
 let saveButton = null
 let statusEl = null
@@ -16,6 +17,7 @@ export function mountWritingArea(container, { onSaved } = {}) {
         <div class="toolbar-host" id="toolbar-host"></div>
         <div class="writing-actions">
           <span class="save-status" id="save-status">No changes</span>
+          <div id="export-host"></div>
           <button type="button" class="btn btn-primary btn-sm" id="save-btn" disabled>Save</button>
         </div>
       </div>
@@ -27,9 +29,9 @@ export function mountWritingArea(container, { onSaved } = {}) {
 
   const target = document.getElementById('writing-doc')
   const toolbarHost = document.getElementById('toolbar-host')
+  const exportHost = document.getElementById('export-host')
   saveButton = document.getElementById('save-btn')
   statusEl = document.getElementById('save-status')
-  const _onSaved = onSaved
 
   editorInstance = createEditor(target, '', {
     editable: true,
@@ -46,6 +48,11 @@ export function mountWritingArea(container, { onSaved } = {}) {
   editorInstance.on('selectionUpdate', () => toolbarController?.updateStates())
   editorInstance.on('transaction', () => toolbarController?.updateStates())
 
+  renderExportMenu(exportHost, {
+    getEditor: () => editorInstance,
+    getTitle: () => currentContext?.title || 'Document',
+  })
+
   saveButton.addEventListener('click', async () => {
     if (!currentContext) return
     saveButton.disabled = true
@@ -60,11 +67,11 @@ export function mountWritingArea(container, { onSaved } = {}) {
       currentContext.expectedHash = saved.content_hash
       dirty = false
       updateStatus('Saved')
-      if (_onSaved) _onSaved(saved)
+      if (onSaved) onSaved(saved)
     } catch (err) {
       if (err.status === 409) {
         window.alert(
-          'This document was modified outside the editor. Reload the page to see the latest version, or copy your changes and reload.',
+          'This document was modified outside the editor. Reload to get the latest version, or copy your changes and reload.',
         )
         updateStatus('Conflict: not saved')
       } else {
@@ -78,8 +85,8 @@ export function mountWritingArea(container, { onSaved } = {}) {
   return editorInstance
 }
 
-export function loadDocument({ projectUuid, docUuid, content, contentHash }) {
-  currentContext = { projectUuid, docUuid, expectedHash: contentHash }
+export function loadDocument({ projectUuid, docUuid, title, content, contentHash }) {
+  currentContext = { projectUuid, docUuid, title, expectedHash: contentHash }
   dirty = false
   if (statusEl) updateStatus('No changes')
   if (saveButton) saveButton.disabled = true
