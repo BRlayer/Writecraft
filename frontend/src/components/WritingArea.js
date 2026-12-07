@@ -5,6 +5,7 @@ import { Autosaver } from '../editor/autosave.js'
 import { showConflictModal } from './ConflictModal.js'
 import { api } from '../api/client.js'
 import { safeFilename, toMarkdownBlob, downloadBlob } from '../export/formats.js'
+import { initFocusMode, destroyFocusMode, toggle as toggleFocus, isActive as isFocusActive } from './FocusMode.js'
 
 let editorInstance = null
 let toolbarController = null
@@ -25,6 +26,7 @@ export function mountWritingArea(container, { onSaved, onReloadRequested } = {})
         <div class="writing-actions">
           <span class="save-status" id="save-status">No changes</span>
           <div id="export-host"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="focus-btn" title="Focus mode (Ctrl+Shift+F)">Focus</button>
           <button type="button" class="btn btn-primary btn-sm" id="save-btn" disabled>Save</button>
         </div>
       </div>
@@ -37,8 +39,10 @@ export function mountWritingArea(container, { onSaved, onReloadRequested } = {})
   const target = document.getElementById('writing-doc')
   const toolbarHost = document.getElementById('toolbar-host')
   const exportHost = document.getElementById('export-host')
+  const focusBtn = document.getElementById('focus-btn')
   saveButton = document.getElementById('save-btn')
   statusEl = document.getElementById('save-status')
+  
 
   editorInstance = createEditor(target, '', {
     editable: true,
@@ -62,6 +66,10 @@ export function mountWritingArea(container, { onSaved, onReloadRequested } = {})
     saveButton.disabled = true
     await autosaver.saveNow()
   })
+
+  focusBtn.addEventListener('click', () => toggleFocus())
+  initFocusMode({ getEditor: () => editorInstance })
+
 
   // beforeunload: try to save with sendBeacon.
   window.addEventListener('beforeunload', () => {
@@ -154,6 +162,7 @@ export function clearDocument() {
 export function destroyWritingArea() {
   if (autosaver) autosaver.stop()
   autosaver = null
+  destroyFocusMode()
   if (editorInstance) {
     editorInstance.destroy()
     editorInstance = null

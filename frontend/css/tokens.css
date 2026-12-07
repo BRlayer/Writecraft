@@ -74,8 +74,10 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
 
-  /* Reading width */
+  /* Reading widths */
   --reading-width: 68ch;
+  --reading-width-narrow: 60ch;
+  --reading-width-wide: 80ch;
 }
 
 /* ---------- Semantic tokens (default = Paper theme) ---------- */
