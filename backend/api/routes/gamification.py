@@ -14,12 +14,14 @@ from backend.api.dependencies import get_db
 from backend.api.schemas.gamification import (
     AchievementsResponse,
     AchievementUnlocked,
+    AchievementWithProgress,
     GamificationStateResponse,
     GoalInfo,
     GoalPatchRequest,
     IpSummary,
     StatePatchRequest,
 )
+from backend.core.gamification import achievements as ach_mod
 from backend.core.gamification import service as gam_service
 from backend.database.repositories import gamification as gam_repo
 
@@ -65,7 +67,7 @@ def patch_goal(
 def get_ip(conn: sqlite3.Connection = Depends(get_db)) -> IpSummary:
     return IpSummary(**gam_repo.ip_summary(conn))
 
-
+"""
 @router.get("/achievements", response_model=AchievementsResponse)
 def get_achievements(
     conn: sqlite3.Connection = Depends(get_db),
@@ -82,7 +84,7 @@ def get_achievements(
         ],
         total=0,  # populated in 4.5 when the catalog exists
     )
-
+"""
 
 class StreakRecoveryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -132,3 +134,30 @@ def recover_streak(
 def reroll_challenge(kind: str) -> None:
     """Not implemented until 4.5 (needs the challenge catalog)."""
     raise HTTPException(status_code=501, detail="Reroll available in Etapa 4.5")
+
+@router.get("/achievements", response_model=AchievementsResponse)
+def get_achievements(
+    conn: sqlite3.Connection = Depends(get_db),
+) -> AchievementsResponse:
+    unlocked_rows = gam_repo.list_unlocked(conn)
+    catalog = ach_mod.get_catalog_with_progress(conn)
+    return AchievementsResponse(
+        unlocked=[
+            AchievementUnlocked(
+                id=r["id"],
+                unlocked_at=r["unlocked_at"],
+                ip_awarded=r["ip_awarded"],
+            )
+            for r in unlocked_rows
+        ],
+        catalog=[AchievementWithProgress(**c) for c in catalog],
+        total=len(catalog),
+        unlocked_count=len(unlocked_rows),
+    )
+
+@router.post("/achievements/evaluate")
+def evaluate_achievements(
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict:
+    newly = ach_mod.evaluate_all(conn)
+    return {"newly_unlocked": newly}

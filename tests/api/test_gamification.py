@@ -64,4 +64,5 @@ def test_get_achievements_empty(client):
     assert r.status_code == 200
     data = r.json()
     assert data["unlocked"] == []
-    assert data["total"] == 0
+    assert data["unlocked_count"] == 0
+    assert data["total"] >= 20  # catalog is loaded

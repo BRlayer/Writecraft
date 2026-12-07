@@ -40,6 +40,19 @@ class AchievementUnlocked(BaseModel):
     ip_awarded: int
 
 
+class AchievementWithProgress(BaseModel):
+    id: str
+    category: str
+    title: str
+    description: str
+    ip_reward: int
+    unlocked: bool
+    progress: int
+    target: int
+
+
 class AchievementsResponse(BaseModel):
     unlocked: list[AchievementUnlocked]
+    catalog: list[AchievementWithProgress]
     total: int
+    unlocked_count: int

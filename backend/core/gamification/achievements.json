@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "achievements": [
+    {
+      "id": "first_word",
+      "category": "first_steps",
+      "title": "First Word",
+      "description": "Write your first word.",
+      "condition": { "kind": "total_words", "gte": 1 },
+      "ip_reward": 10
+    },
+    {
+      "id": "first_session",
+      "category": "first_steps",
+      "title": "First Session",
+      "description": "Complete your first writing session.",
+      "condition": { "kind": "total_sessions", "gte": 1 },
+      "ip_reward": 10
+    },
+    {
+      "id": "first_project",
+      "category": "first_steps",
+      "title": "First Project",
+      "description": "Create your first project.",
+      "condition": { "kind": "total_projects", "gte": 1 },
+      "ip_reward": 10
+    },
+    {
+      "id": "first_document",
+      "category": "first_steps",
+      "title": "First Document",
+      "description": "Create your first document.",
+      "condition": { "kind": "total_documents", "gte": 1 },
+      "ip_reward": 10
+    },
+    {
+      "id": "week_streak",
+      "category": "consistency",
+      "title": "Week Streak",
+      "description": "Maintain a 7-day writing streak.",
+      "condition": { "kind": "current_streak", "gte": 7 },
+      "ip_reward": 100
+    },
+    {
+      "id": "month_streak",
+      "category": "consistency",
+      "title": "Month Streak",
+      "description": "Maintain a 30-day writing streak.",
+      "condition": { "kind": "current_streak", "gte": 30 },
+      "ip_reward": 250
+    },
+    {
+      "id": "century_streak",
+      "category": "consistency",
+      "title": "Century Streak",
+      "description": "Maintain a 100-day writing streak.",
+      "condition": { "kind": "current_streak", "gte": 100 },
+      "ip_reward": 500
+    },
+    {
+      "id": "year_streak",
+      "category": "consistency",
+      "title": "Year Streak",
+      "description": "Maintain a 365-day writing streak.",
+      "condition": { "kind": "current_streak", "gte": 365 },
+      "ip_reward": 1000
+    },
+    {
+      "id": "words_1k",
+      "category": "volume",
+      "title": "1K Words",
+      "description": "Write 1,000 words in total.",
+      "condition": { "kind": "total_words", "gte": 1000 },
+      "ip_reward": 100
+    },
+    {
+      "id": "words_10k",
+      "category": "volume",
+      "title": "10K Words",
+      "description": "Write 10,000 words in total.",
+      "condition": { "kind": "total_words", "gte": 10000 },
+      "ip_reward": 300
+    },
+    {
+      "id": "words_100k",
+      "category": "volume",
+      "title": "100K Words",
+      "description": "Write 100,000 words in total.",
+      "condition": { "kind": "total_words", "gte": 100000 },
+      "ip_reward": 1000
+    },
+    {
+      "id": "words_1m",
+      "category": "volume",
+      "title": "1M Words",
+      "description": "Write 1,000,000 words in total.",
+      "condition": { "kind": "total_words", "gte": 1000000 },
+      "ip_reward": 5000
+    },
+    {
+      "id": "sessions_10",
+      "category": "sessions",
+      "title": "10 Sessions",
+      "description": "Complete 10 writing sessions.",
+      "condition": { "kind": "total_sessions", "gte": 10 },
+      "ip_reward": 100
+    },
+    {
+      "id": "sessions_100",
+      "category": "sessions",
+      "title": "100 Sessions",
+      "description": "Complete 100 writing sessions.",
+      "condition": { "kind": "total_sessions", "gte": 100 },
+      "ip_reward": 500
+    },
+    {
+      "id": "sessions_500",
+      "category": "sessions",
+      "title": "500 Sessions",
+      "description": "Complete 500 writing sessions.",
+      "condition": { "kind": "total_sessions", "gte": 500 },
+      "ip_reward": 1500
+    },
+    {
+      "id": "finisher_1",
+      "category": "projects",
+      "title": "Finisher",
+      "description": "Complete your first project.",
+      "condition": { "kind": "total_completed_projects", "gte": 1 },
+      "ip_reward": 300
+    },
+    {
+      "id": "finisher_5",
+      "category": "projects",
+      "title": "Serial Finisher",
+      "description": "Complete 5 projects.",
+      "condition": { "kind": "total_completed_projects", "gte": 5 },
+      "ip_reward": 1000
+    },
+    {
+      "id": "active_7",
+      "category": "active_days",
+      "title": "Week Active",
+      "description": "Be active on 7 days in total.",
+      "condition": { "kind": "total_active_days", "gte": 7 },
+      "ip_reward": 100
+    },
+    {
+      "id": "active_30",
+      "category": "active_days",
+      "title": "Month Active",
+      "description": "Be active on 30 days in total.",
+      "condition": { "kind": "total_active_days", "gte": 30 },
+      "ip_reward": 500
+    },
+    {
+      "id": "active_365",
+      "category": "active_days",
+      "title": "Year Active",
+      "description": "Be active on 365 days in total.",
+      "condition": { "kind": "total_active_days", "gte": 365 },
+      "ip_reward": 2000
+    }
+  ]
+}
