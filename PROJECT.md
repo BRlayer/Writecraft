@@ -94,8 +94,7 @@ lista de documentos recientes (clickable) y proyectos activos (clickable). Polli
 cada 30 s. "Recent documents" en lugar de "Recent sessions" para alinearse con §3.1
 y evitar duplicados. El "reto diario" y el acceso al companion quedan para Etapa 5+.
 
-**Pendiente:** widgets de objetivo diario/semanal, reto diario, mensajes
-contextuales de actividad.
+**Ampliado (Etapa 4):** sección "Gamification" con cards de IP actual, reto diario (con barra de progreso y botón re-roll), reto semanal, y logro reciente. Toasts al desbloquear logros / completar retos, que se marcan como leídos tras mostrarse.
 
 ## 3.1. Elementos principales
 
@@ -346,6 +345,8 @@ Estos valores podrán modificarse desde Settings.
 - **Escritura atómica** (temp + fsync + `os.replace`) ya existía desde Etapa 1
   en `backend/storage/filesystem.py`.
 
+**Nota:** los toasts de gamification no interfieren con el guardado. El autosave sigue siendo cada 30s + manual.
+
 ## 5.6. Detección de cambios externos
 
 Writecraft deberá detectar si un documento ha sido modificado fuera de la aplicación.
@@ -522,9 +523,11 @@ Progress permitirá consultar la evolución del usuario y analizar sus hábitos 
 - **Récords:** palabras en un día, palabras en una sesión, mejor racha.
 - **API:** `GET /api/stats/overview`, `/weekly`, `/recent-documents`, `/today`.
 
-**Pendiente (Etapa 4+):** vista Progress completa con gráficas mensuales/anuales,
-distinción exacta de palabras añadidas vs eliminadas (requiere diff por sesión),
-historial detallado.
+**Implementado (Etapa 4):**
+
+- Vista `Progress` (`#/progress`) con 13 cards de estadísticas y 3 gráficas SVG (semanal, mensual, anual).
+- Backend ampliado con promedios (diario, por sesión, duración), récord semanal, historial mensual (12 meses).
+- API: `GET /api/stats/overview` (ampliado), `GET /api/stats/monthly`.
 
 ## 8.1. Estadísticas generales
 
@@ -663,6 +666,18 @@ La gamificación será un subsistema independiente y configurable.
 
 Su propósito será incentivar la constancia y reconocer el progreso, sin convertir la escritura en una obligación.
 
+**Implementado (Etapa 4):**
+
+- Migración `002_gamification.sql` con 7 tablas.
+- Ink Points: ledger, ganancias, gastos, re-roll de retos, recuperación de racha.
+- Achievements: catálogo JSON (20 logros), motor de evaluación, UI en `#/achievements`.
+- Challenges: catálogo JSON (15 diarios + 10 semanales), rotación, evaluación, re-roll, historial en `#/challenges`.
+- Goals: globales (daily/weekly) configurables desde Settings; por proyecto (`word_goal` + `deadline`).
+- Notificaciones in-app: endpoints + toasts + panel con badge.
+- Settings: tab de Gamification con 9 toggles + goals configurables.
+- Danger Zone: reset gamification (mantiene proyectos) y factory reset (borra todo), con doble confirmación.
+- Todo el subsistema es configurable: si `enabled = '0'`, no interfiere con la escritura.
+
 ## 10.1. Componentes
 
 - Streaks.
@@ -752,6 +767,8 @@ Settings reunirá las opciones de configuración de la aplicación.
 La identidad visual inicial seguirá una estética denominada **Warm Minimalism**.
 
 Se busca una interfaz limpia, cálida, elegante y funcional.
+
+**Ampliado (Etapa 4):** sistema de acentos (olive, terracotta, slate, plum, mustard) combinables con los temas. Se aplican vía `data-accent` en `<html>` y `color-mix` para adaptar `--accent-subtle` al fondo. Settings → Appearance permite cambiarlos en vivo.
 
 ## 12.1. Paleta inicial propuesta
 
@@ -1213,32 +1230,44 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Tablas e imágenes.
 - Comportamiento de formatos avanzados.
 - Historial de versiones: UI visual (selector, diff). La API está lista (Etapa 2).
-- File watcher del servidor (pospuesto a Etapa 4+; la detección de cambios externos por hash ya está implementada).
+- File watcher del servidor (pospuesto a Etapa 8+; la detección de cambios externos por hash ya está implementada).
 - Picker de tamaño de letra con desplegable de presets (actualmente input numérico libre).
+- Renombrar, borrar y mover documentos desde la UI del Explorer (la API existe; falta la UI).
+- Renombrar y borrar carpetas desde la UI.
 
 **Resuelto:**
 - Tiptap ↔ Markdown: veredicto del spike y serializer/loader custom (ver §16.1).
 - Alineación (izquierda/centro/derecha/justificado): persistente vía HTML inline en Markdown (ver §5.2 y §16.1).
 - Tamaño de letra: persistente vía `<span style="font-size: Xpt">` (Etapa 3).
 - Exportación: `.md`, `.html` (Google Docs), `.docx`, `.zip` con `.md` + `.html` + `.pdf` (Etapa 2).
+- Crear proyecto, documento y carpeta desde la UI (Etapa 4).
 
 ## Almacenamiento
-- Política de recuperación ante cierres inesperados: estrategia definida (ADR-001); implementación de backups automáticos en Etapa 4+.
-- Gestión de conflictos complejos: resuelto el caso base (hash + modal bloqueante); comparación side-by-side en Etapa 4+.
+- Política de recuperación ante cierres inesperados: estrategia definida (ADR-001); implementación de backups automáticos en Etapa 5+.
+- Gestión de conflictos complejos: resuelto el caso base (hash + modal bloqueante); comparación side-by-side en Etapa 5+.
 - Comportamiento al mover proyectos entre dispositivos: rutas portables implementadas; falta probar el flujo completo.
 
 **Resuelto:**
 - Estrategia de copias de seguridad: ver `docs/decisions/ADR-001-backup-and-recovery.md`.
+- Indexación de documentos: ahora se indexa todo el proyecto excepto `.writecraft/`, no solo `Documents/` y `Notes/` (Etapa 4).
+- Creación de carpetas dentro de un proyecto: endpoint `POST /api/projects/{uuid}/folders` + UI (Etapa 4).
 
 ## Interfaz
 - Diseño final de cada módulo.
 - Iconografía completa (inventario por módulo).
 - Animaciones.
 - Diseño responsive de los paneles.
-- Vista Progress completa (historial, gráficas mensuales/anuales) → Etapa 4.
 
 **Resuelto:**
 - Tipografía definitiva: Literata (editor) + Inter (UI). Ver `docs/design/design-system.md`.
+- Vista Progress: 13 cards + 3 gráficas SVG (semanal, mensual, anual) (Etapa 4).
+- Sistema de acentos: 5 acentos (olive, terracotta, slate, plum, mustard) combinables con los temas, aplicados en vivo (Etapa 4).
+- Temas: Paper, Ivory, Sage, Midnight (+ los que se añadan). Persistencia en `localStorage` (Etapa 4).
+- Panel de Achievements: `#/achievements` con catálogo agrupado por categoría y progreso (Etapa 4).
+- Panel de Challenges: `#/challenges` con retos activos, progreso, re-roll e historial (Etapa 4).
+- Notificaciones in-app: endpoints, toasts y badge (Etapa 4).
+- Settings UI: 5 tabs (Appearance, Editor, Storage, Gamification, Danger Zone) (Etapa 4).
+- Danger Zone: reset gamification y factory reset con doble confirmación (Etapa 4).
 
 ## Writer's Toolkit
 - Herramientas que entrarán en la primera versión.
@@ -1251,14 +1280,27 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Sistema de progresión.
 - Cantidad de contenido narrativo.
 - Sistema de desbloqueos.
+- Parallel Writing: contenido narrativo predefinido (sin IA).
+- Integración con Ink Points para desbloquear cosméticos.
 
 ## Gamification
-- Nombre definitivo de la moneda.
-- Sistema de niveles.
-- Logros iniciales.
-- Reglas de recompensas.
-- Configuración de objetivos.
-- Sistema completo (streaks, goals, achievements, levels, challenges, rewards, Ink Points) → Etapa 4.
+- Notificaciones desktop (off por defecto en Settings; requiere permiso del navegador).
+- Temas personalizados por el usuario (color pickers + persistencia de tokens).
+- Recuperación de racha: implementación actual simplificada (inserta actividad en "ayer"); refinar para el día exacto roto.
+- Panel completo de notificaciones (historial con marcar leídas individualmente; ahora solo badge + toasts).
+- Comparación side-by-side de conflictos.
+- Sistema de niveles (levels) más allá de los logros.
+- Más logros y retos en el catálogo (actualmente 20 logros + 25 retos).
+- Recompensas cosméticas (accesorios del companion, temas desbloqueables).
+
+**Resuelto:**
+- Nombre de la moneda: **Ink Points (IP)**.
+- Sistema de logros: catálogo JSON + motor de evaluación (Etapa 4).
+- Sistema de retos: catálogo JSON + rotación + evaluación + re-roll (Etapa 4).
+- Reglas de recompensas: +10 objetivo diario, +50 semanal, +30/+150 retos, +200 logros, racha `+2×días` (máx 200), primera sesión del día +3, proyecto completado escalonado 50/100/250/500/1000 (Etapa 4).
+- Configuración de objetivos: daily/weekly words configurables desde Settings (Etapa 4).
+- Ink Points como moneda para re-roll de retos y recuperación de racha (Etapa 4).
+- Reset gamification y factory reset (Etapa 4).
 
 ## Distribución
 - Sistema de empaquetado.
@@ -1269,6 +1311,7 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Soporte Windows/macOS/Linux: rutas portables ya implementadas en
   `backend/storage/paths.py` (resolución por SO, sanitización Windows-first,
   colisiones case-insensitive). Falta empaquetado e instalador.
+- README con instrucciones de instalación para Linux (Ubuntu/Debian/Parrot) y Windows (WSL2 + nativo). Falta validar en máquinas limpias.
 
 # 20. Objetivo final
 

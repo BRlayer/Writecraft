@@ -63,12 +63,34 @@
 - **Pendiente para Etapa 4:** vista Progress completa (gráficas mensuales/anuales), comparación side-by-side de conflictos, file watcher.
 
 ## Etapa 4: Estadísticas (Progress) y Gamificación
-- [ ] Crear vista de "Progress" con gráficas de actividad (semanal, mensual, anual).
-- [ ] Implementar cálculo de rachas, récords y promedios.
-- [ ] Diseñar e implementar el subsistema de Gamificación (totalmente configurable).
-- [ ] Implementar moneda interna (Ink Points) y reglas de obtención (constancia, finalización, retos).
-- [ ] Implementar sistema de Logros (Achievements), Retos (Challenges) y Objetivos (Daily/Weekly Goals).
-- [ ] Crear vistas en Settings para configurar Appearance, Editor, Storage y Gamification.
+- [x] Crear vista de "Progress" con gráficas de actividad (semanal, mensual, anual).
+- [x] Implementar cálculo de rachas, récords y promedios.
+- [x] Diseñar e implementar el subsistema de Gamificación (totalmente configurable).
+- [x] Implementar moneda interna (Ink Points) y reglas de obtención (constancia, finalización, retos).
+- [x] Implementar sistema de Logros (Achievements), Retos (Challenges) y Objetivos (Daily/Weekly Goals).
+- [x] Crear vistas en Settings para configurar Appearance, Editor, Storage y Gamification.
+
+**Notas de cierre Etapa 4:**
+- **Stats backend:** promedios (diario, por sesión, duración), récord semanal, historial mensual (12 meses), challenges completados.
+- **Progress UI:** 13 cards de stats + 3 gráficas SVG (semanal, mensual, anual).
+- **Migración `002_gamification.sql`:** 7 tablas (`gamification_state`, `achievements_unlocked`, `ink_points_ledger`, `challenges_active`, `challenges_completed`, `goals`, `notifications`).
+- **Ink Points:** ledger, ganancias (objetivo diario +10, semanal +50, reto +30/+150, logro +200, racha `+2×días` máx 200, primera sesión del día +3, proyecto completado escalonado 50/100/250/500/1000). Gastos: re-roll (50/150 IP), recuperar racha (2/3 de lo que ganarías, recupera la mitad, margen 2 días).
+- **Achievements:** catálogo JSON (`achievements.json`, 20 logros), motor de evaluación, endpoint + UI.
+- **Challenges:** catálogo JSON (`challenges.json`, 15 diarios + 10 semanales), rotación, evaluación, re-roll, historial.
+- **Goals:** globales (daily/weekly words, configurables), por proyecto (`word_goal` + `deadline`).
+- **Notificaciones:** in-app, panel con badge, toasts.
+- **Settings UI:** 5 tabs (Appearance, Editor, Storage, Gamification, Danger Zone).
+- **Danger Zone:** reset gamification (mantiene proyectos) y factory reset (borra todo).
+- **Crear desde UI:** proyectos (Dashboard), documentos y carpetas (Explorer).
+- **Acentos:** 5 acentos aplicados en toda la app, combinables con temas.
+- **Temas:** Paper, Ivory, Sage, Midnight (+ los que añadas).
+- **Pendiente para Etapa 5+:** notificaciones desktop, temas custom, comparación side-by-side de conflictos, file watcher, backup automático.
+
+## Etapa Pre-Launch: Preparación para la primera versión pública
+- [ ] Implementar notificaciones de escritorio con recordatorio de tarea diaria (solo si no se ha completado el objetivo del día).
+- [ ] Crear `GUIDES.md` explicando cómo personalizar el proyecto (plantillas, apariencia, temas, acentos, y todo lo customizable).
+- [ ] Revisar y completar `README.md` con instrucciones probadas para Linux y Windows.
+- [ ] Crear scripts de instalación propios: `install.sh` (Linux) e `install.ps1` (Windows).
 
 ## Etapa 5: Companion
 - [ ] Definir personalidad, diseño visual y sistema de estados de ánimo del Companion.
