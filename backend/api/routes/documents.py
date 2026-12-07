@@ -137,6 +137,15 @@ def save_document(
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+    # Heartbeat the active session for this document (best-effort).
+    from backend.core.sessions import service as sessions_service
+    active = sessions_service.get_active_for_document(conn, doc_uuid)
+    if active is not None:
+        try:
+            sessions_service.heartbeat(conn, active.id)
+        except Exception:
+            pass  # heartbeat is best-effort; don't fail the save
+
     loc = doc_service.resolve_document(conn, project_uuid, doc_uuid)
     return _to_response(project_uuid, loc.rel_path, doc)
 
