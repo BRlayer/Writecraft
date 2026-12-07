@@ -1,24 +1,30 @@
 # Writecraft - TO-DO List & Roadmap
 
 ## Etapa 0: Diseño, Especificaciones y Estructura Técnica
-- [ ] **Investigación Crítica:** Prototipar la conversión bidireccional (round-trip) entre Tiptap/ProseMirror y Markdown. Validar límites, formatos soportados y posibles pérdidas de datos.
-- [ ] Definir paleta de colores final, tipografía e iconografía (Estética *Warm Minimalism*).
-- [ ] Diseñar los temas iniciales (Paper, Midnight, Ivory, Sage) y el sistema de temas personalizados.
-- [ ] Definir la estrategia definitiva de copias de seguridad y recuperación ante cierres inesperados.
-- [ ] Configurar el repositorio y la estructura inicial de carpetas (`backend/`, `frontend/`, `templates/`, `tests/`).
-- [ ] Configurar el entorno de desarrollo (Python 3, FastAPI, dependencias frontend).
-- [ ] Diseñar el esquema inicial de la base de datos SQLite y configurar el sistema de migraciones SQL numeradas.
+- [x] **Investigación Crítica:** Prototipar la conversión bidireccional (round-trip) entre Tiptap/ProseMirror y Markdown. Validar límites, formatos soportados y posibles pérdidas de datos.
+- [x] Definir paleta de colores final, tipografía e iconografía (Estética *Warm Minimalism*).
+- [x] Diseñar los temas iniciales (Paper, Midnight, Ivory, Sage) y el sistema de temas personalizados.
+- [x] Definir la estrategia definitiva de copias de seguridad y recuperación ante cierres inesperados.
+- [x] Configurar el repositorio y la estructura inicial de carpetas (`backend/`, `frontend/`, `templates/`, `tests/`).
+- [x] Configurar el entorno de desarrollo (Python 3, FastAPI, dependencias frontend).
+- [x] Diseñar el esquema inicial de la base de datos SQLite y configurar el sistema de migraciones SQL numeradas.
 
 ## Etapa 1: Backend, Almacenamiento y Gestión de Proyectos
-- [ ] Implementar sistema de archivos: Creación de la estructura de carpetas para proyectos (`project.json`, `Documents/`, `Notes/`, `.writecraft/`, etc.).
-- [ ] Implementar lectura/escritura de archivos Markdown.
-- [ ] Implementar el sistema de JSON Sidecar para los metadatos de los documentos.
-- [ ] Implementar gestión del manifiesto `project.json` (creación, lectura, actualización).
-- [ ] Configurar SQLite: Crear tablas para el índice de proyectos, documentos, sesiones y estadísticas.
-- [ ] Crear endpoints de FastAPI para: Crear, listar, renombrar, archivar y eliminar proyectos.
-- [ ] Implementar lógica de eliminación segura (`Move to Trash` y `Detach from Writecraft`).
-- [ ] Implementar el sistema de plantillas de proyectos y estructuras personalizadas.
-- [ ] Implementar el servicio de indexación y reconstrucción de SQLite desde el sistema de archivos.
+- [x] Implementar sistema de archivos: Creación de la estructura de carpetas para proyectos (`project.json`, `Documents/`, `Notes/`, `.writecraft/`, etc.).
+- [x] Implementar lectura/escritura de archivos Markdown.
+- [x] Implementar el sistema de JSON Sidecar para los metadatos de los documentos.
+- [x] Implementar gestión del manifiesto `project.json` (creación, lectura, actualización).
+- [x] Configurar SQLite: Crear tablas para el índice de proyectos, documentos, sesiones y estadísticas.
+- [x] Crear endpoints de FastAPI para: Crear, listar, renombrar, archivar y eliminar proyectos.
+- [x] Implementar lógica de eliminación segura (`Move to Trash` y `Detach from Writecraft`).
+- [x] Implementar el sistema de plantillas de proyectos y estructuras personalizadas.
+- [x] Implementar el servicio de indexación y reconstrucción de SQLite desde el sistema de archivos.
+
+*Notas de cierre Etapa 1:**
+- 169 tests pasando, ruff limpio.
+- Plantillas builtin: narrative/novel, narrative/short_story, poetry/collection, essay/article, academic/paper, personal/journal, custom/empty.
+- Pendiente para Etapa 2: editor (Tiptap), guardado con detección de cambios externos, versiones, recovery.
+
 
 ## Etapa 2: Editor Enriquecido, Guardado y Recuperación
 - [ ] Integrar Tiptap/ProseMirror en el frontend (basado en el prototipo de la Etapa 0).

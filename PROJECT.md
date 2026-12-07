@@ -719,6 +719,20 @@ El usuario podrá crear y personalizar sus propios temas.
 - Prioridad al área de escritura.
 - Consistencia entre módulos.
 
+## 12.4. Implementación (Etapa 0)
+
+El design system está implementado en:
+- `docs/design/design-system.md` — decisiones, contraste WCAG AA validado.
+- `frontend/css/tokens.css` — tokens primitivos, semánticos y 4 temas.
+- `frontend/css/base.css`, `frontend/css/components.css`.
+- `frontend/index.html` — demo viva con selector de temas.
+
+Decisiones concretas:
+- Tipografía: **Literata** (editor, lectura larga) + **Inter** (UI).
+- Iconografía: **Lucide** (trazo lineal, SVG inline).
+- Acento: verde oliva `#6B7F5E` (énfasis) / `#556B4A` (botón primario AA).
+- Muted: `#6B675F` (ajustado para WCAG AA sobre `#F5F2EB`).
+
 ---
 
 # 13. Sistema de almacenamiento
@@ -728,6 +742,13 @@ Writecraft será una aplicación local-first.
 Los documentos serán archivos reales y no dependerán de una base de datos para poder abrirse o editarse.
 
 Se utilizará una arquitectura de cuatro capas.
+
+> **Implementación (Etapa 1):** el esquema SQLite concreto está en
+> `backend/database/migrations/001_init.sql`. Tablas: `schema_migrations`,
+> `projects`, `documents`, `writing_sessions`, `activity_daily`, `trash`,
+> `app_meta`. El runner con migraciones numeradas está en
+> `backend/database/migrations.py`. El indexador filesystem → SQLite en
+> `backend/services/indexing.py`.
 
 ## 13.1. Markdown
 
@@ -875,6 +896,11 @@ El manifiesto almacenará la identidad y configuración principal del proyecto.
 
 La lista de documentos no se mantendrá necesariamente en el manifiesto: se descubrirá mediante el escaneo de los archivos del proyecto.
 
+> **Implementación (Etapa 1):** el modelo Pydantic `ProjectManifest` está en
+> `backend/storage/project_manifest.py`, con `extra="forbid"` y validación de
+> `type`/`status` contra sets conocidos. La creación y descubrimiento en
+> `backend/core/projects/project.py`.
+
 ## 14.2. Directorio de la aplicación
 
 Ubicación inicial propuesta para Linux:
@@ -914,6 +940,13 @@ La arquitectura propuesta separa la interfaz, la lógica de negocio, el almacena
 | Markdown | Formato persistente de los documentos. |
 | JSON | Metadatos y configuración. |
 | Filesystem | Almacenamiento físico. |
+
+> **Versiones confirmadas (Etapa 1, 2026-12):**
+> - Python 3.13.18 (gestionado con `uv`, aislado del sistema)
+> - FastAPI 0.165, uvicorn 0.55, Pydantic 2.14
+> - SQLite (vía `sqlite3` stdlib) con WAL, foreign_keys ON
+> - Tiptap 3.35.1 (spike; se integra en Etapa 2)
+> - Frontend: HTML + CSS + JS nativo (sin bundler en Etapa 1)
 
 ## 15.2. Estructura de código propuesta
 
@@ -990,6 +1023,18 @@ No se desarrollará un parser Markdown propio desde cero.
 
 **Advertencia técnica:** la integración oficial `@tiptap/markdown` ofrece conversión entre Markdown y el modelo de Tiptap, pero su documentación la ha identificado como Beta y señala limitaciones en determinados formatos. Antes de adoptarla definitivamente será necesario construir un prototipo y comprobar la conversión de ida y vuelta (*round-trip*) con todos los formatos que Writecraft pretenda soportar.
 
+**Veredicto del spike (Etapa 0):** `@tiptap/markdown@3.35.1` es **viable sin
+reservas** como capa de conversión para los formatos v1 de §5.2. Round-trip
+fiel para los 10 formatos; variantes no canónicas normalizan a Markdown
+canónico sin pérdida semántica; escapes preservados; input inválido se maneja
+sin corromper. La advertencia anterior sobre "Beta con limitaciones" queda
+obsoleta para esta versión.
+
+Condición operativa para Etapa 2: Writecraft debe normalizar a Markdown
+canónico al guardar (colapsar `\n\n` final, unificar `*`/`-`).
+
+Detalle completo: `docs/spikes/tiptap-markdown-roundtrip.md`.
+
 ## 16.2. Integridad de los documentos
 
 El contenido Markdown tendrá prioridad sobre el índice SQLite.
@@ -1036,18 +1081,18 @@ No se crearán identidades nuevas ni se eliminarán archivos silenciosamente dur
 
 El desarrollo se dividirá en etapas para evitar construir demasiadas funcionalidades simultáneamente.
 
-| Etapa | Contenido |
+| Etapa | Contenido | Estado |
 |---|---|
-| 0 | Diseño visual, especificaciones y estructura técnica. |
-| 1 | Backend, almacenamiento y gestión de proyectos. |
-| 2 | Editor enriquecido, guardado y recuperación. |
-| 3 | Dashboard y sesiones de escritura. |
-| 4 | Estadísticas y gamificación. |
-| 5 | Companion. |
-| 6 | Writer's Toolkit. |
-| 7 | Timeline, personajes y worldbuilding. |
-| 8 | Exportaciones e integraciones. |
-| 9 | Pruebas, optimización y versión estable. |
+| 0 | Diseño visual, especificaciones y estructura técnica. | ✅ Completado
+| 1 | Backend, almacenamiento y gestión de proyectos. | ✅ Completado
+| 2 | Editor enriquecido, guardado y recuperación. | ⏳ Pendiente
+| 3 | Dashboard y sesiones de escritura. | 🚫 Por empezar
+| 4 | Estadísticas y gamificación. | 🚫 Por empezar
+| 5 | Companion. | 🚫 Por empezar
+| 6 | Writer's Toolkit. | 🚫 Por empezar
+| 7 | Timeline, personajes y worldbuilding. | 🚫 Por empezar
+| 8 | Exportaciones e integraciones. | 🚫 Por empezar
+| 9 | Pruebas, optimización y versión estable. | 🚫 Por empezar
 
 Cada etapa deberá tener sus funcionalidades implementadas y probadas antes de avanzar de forma significativa hacia la siguiente.
 
@@ -1083,11 +1128,15 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Exportación a PDF y otros formatos.
 - Comportamiento de formatos avanzados.
 
+Tiptap ↔ Markdown: resuelto (ver §16.1 y spike).
+
 ## Almacenamiento
 - Estrategia definitiva de copias de seguridad.
 - Política de recuperación ante cierres inesperados.
 - Gestión de conflictos complejos.
 - Comportamiento al mover proyectos entre dispositivos.
+
+Estrategia de backups: resuelta (ADR-001).
 
 ## Interfaz
 - Diseño final de cada módulo.
@@ -1120,6 +1169,8 @@ Las siguientes cuestiones todavía necesitan investigación, prototipos o decisi
 - Instalación y actualizaciones.
 - Compatibilidad con otros sistemas operativos.
 - Firma y distribución de versiones.
+
+Añadir: "Soporte Windows/macOS/Linux: rutas portables ya implementadas en backend/storage/paths.py. Falta empaquetado e instalador."
 
 ---
 
