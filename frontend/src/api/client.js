@@ -71,8 +71,10 @@ export const api = {
   renameDocument: (projectUuid, docUuid, body) =>
     request('PATCH', `/projects/${projectUuid}/documents/${docUuid}`, { body }),
 
-  deleteDocument: (projectUuid, docUuid, body) =>
-    request('DELETE', `/projects/${projectUuid}/documents/${docUuid}`, { body }),
+  deleteDocument: (projectUuid, docUuid) =>
+    request('DELETE', `/projects/${projectUuid}/documents/${docUuid}`, {
+      body: { confirm: true },
+    }),
 
   // Sessions
   startSession: (projectUuid, documentUuid) =>
