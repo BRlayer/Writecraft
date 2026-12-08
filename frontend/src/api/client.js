@@ -98,6 +98,7 @@ export const api = {
     request('GET', `/stats/monthly?months=${months}`),
 
   // Gamification
+  getIp: () => request('GET', '/gamification/ip'),
   getGamificationState: () => request('GET', '/gamification/state'),
   patchGamificationState: (updates) =>
     request('PATCH', '/gamification/state', { body: updates }),
