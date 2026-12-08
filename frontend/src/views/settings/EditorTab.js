@@ -2,6 +2,7 @@ export function renderEditorTab(container) {
   const saveMode = localStorage.getItem('writecraft-save-mode') || 'hybrid'
   const saveInterval = localStorage.getItem('writecraft-save-interval') || '30'
   const readingWidth = localStorage.getItem('writecraft-reading-width') || 'normal'
+  const spellcheckEnabled = localStorage.getItem('writecraft-spellcheck') !== '0'
 
   container.innerHTML = `
     <h2>Editor</h2>
@@ -30,6 +31,17 @@ export function renderEditorTab(container) {
       </select>
     </div>
 
+    <div class="settings-field">
+      <label class="settings-toggle">
+        <input type="checkbox" id="spellcheck-toggle" ${spellcheckEnabled ? 'checked' : ''}>
+        <span>Spellcheck (Spanish)</span>
+      </label>
+      <p class="settings-hint">
+        Uses the browser's built-in spellchecker with Spanish dictionary.
+        Turn off if you write in another language or find it distracting.
+      </p>
+    </div>
+
     <p class="settings-hint">
       Save mode, interval and reading width are saved in your browser.
       In a future version they will move to a server-side settings file.
@@ -46,5 +58,13 @@ export function renderEditorTab(container) {
   })
   container.querySelector('#reading-width').addEventListener('change', (e) => {
     localStorage.setItem('writecraft-reading-width', e.target.value)
+  })
+
+  container.querySelector('#spellcheck-toggle').addEventListener('change', (e) => {
+    const enabled = e.target.checked
+    localStorage.setItem('writecraft-spellcheck', enabled ? '1' : '0')
+    window.dispatchEvent(
+      new CustomEvent('writecraft-spellcheck-changed', { detail: { enabled } }),
+    )
   })
 }

@@ -15,6 +15,7 @@ let saveButton = null
 let statusEl = null
 let onSavedCallback = null
 let onReloadRequestedCallback = null
+let spellcheckListenerRef = null
 
 export function mountWritingArea(container, { onSaved, onReloadRequested } = {}) {
   onSavedCallback = onSaved
@@ -50,6 +51,17 @@ export function mountWritingArea(container, { onSaved, onReloadRequested } = {})
       if (saveButton) saveButton.disabled = false
     },
   })
+
+  // Single, named listener so destroyWritingArea can remove it.
+  spellcheckListenerRef = (e) => {
+    const enabled = e.detail.enabled
+    const dom = editorInstance?.view?.dom
+    if (dom) {
+      dom.setAttribute('spellcheck', enabled ? 'true' : 'false')
+      dom.setAttribute('lang', 'es')
+    }
+  }
+  window.addEventListener('writecraft-spellcheck-changed', spellcheckListenerRef)
 
   toolbarController = renderToolbar(toolbarHost, () => editorInstance)
   editorInstance.on('selectionUpdate', () => toolbarController?.updateStates())
@@ -164,6 +176,11 @@ export function destroyWritingArea() {
   if (editorInstance) {
     editorInstance.destroy()
     editorInstance = null
+  }
+
+  if (spellcheckListenerRef) {
+    window.removeEventListener('writecraft-spellcheck-changed', spellcheckListenerRef)
+    spellcheckListenerRef = null
   }
   toolbarController = null
   currentContext = null

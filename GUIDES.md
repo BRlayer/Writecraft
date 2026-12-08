@@ -416,6 +416,37 @@ toggle. Or set `gamification_state.enabled = '0'` in the DB.
 
 ---
 
+## Spellcheck
+
+### Browser spellcheck (implemented)
+
+Writecraft enables the browser's built-in spellchecker with `lang="es"` (Spanish).
+Toggle it in Settings → Editor → Spellcheck.
+
+### LanguageTool (planned)
+
+For advanced grammar and style checking in Spanish, Writecraft will integrate
+[LanguageTool](https://languagetool.org/) running **locally** (no cloud, no data
+leaves your machine).
+
+This is not implemented yet. When it is, it will:
+
+1. Require Java 17+ and the LanguageTool server running on `http://localhost:8081`.
+2. Be opt-in via Settings → Editor → "Advanced spellcheck (LanguageTool)".
+3. Send only the current paragraph or selection to the local server.
+
+To install LanguageTool locally (for when the integration is ready):
+
+```bash
+# Download from https://languagetool.org/download/
+# Unpack, then run:
+java -jar languagetool-server.jar --port 8081
+```
+The integration will check GET `http://localhost:8081/v2/languages` to confirm
+the server is up, and fall back gracefully if not.
+
+---
+
 ## Running tests and contributing
 
 ### Run the test suite

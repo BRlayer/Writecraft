@@ -7,6 +7,8 @@ import { loadMarkdownIntoEditor } from './loader.js'
 import { FontSize } from './fontSizeMark.js'
 
 export function createEditor(element, markdown, { editable = true, onUpdate } = {}) {
+  const spellcheck = localStorage.getItem('writecraft-spellcheck') !== '0'
+
   const editor = new Editor({
     element,
     extensions: [
@@ -22,7 +24,8 @@ export function createEditor(element, markdown, { editable = true, onUpdate } = 
     editorProps: {
       attributes: {
         class: 'tiptap-editor',
-        spellcheck: 'true',
+        spellcheck: spellcheck ? 'true' : 'false',
+        lang: 'es',
       },
     },
     onUpdate: () => {
@@ -43,4 +46,13 @@ export function setEditorMarkdown(editor, markdown) {
 
 export function getEditorMarkdown(editor) {
   return serializeToMarkdown(editor.getJSON())
+}
+
+export function setSpellcheck(editor, enabled) {
+  if (!editor) return
+  const dom = editor.view.dom
+  if (!dom) return
+  dom.setAttribute('spellcheck', enabled ? 'true' : 'false')
+  dom.setAttribute('lang', 'es')
+  localStorage.setItem('writecraft-spellcheck', enabled ? '1' : '0')
 }
