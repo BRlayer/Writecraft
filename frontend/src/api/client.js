@@ -132,4 +132,12 @@ export const api = {
 
   getCompletedChallenges: (limit = 20) =>
     request('GET', `/gamification/challenges/completed?limit=${limit}`),
+
+
+  getTrash: () => request('GET', '/trash'),
+  trashProject: (uuid) => request('POST', `/projects/${uuid}/trash`),
+  detachProject: (uuid) => request('POST', `/projects/${uuid}/detach`),
+  restoreProject: (uuid) => request('POST', `/projects/${uuid}/restore`),
+  deleteProjectPermanently: (uuid) =>
+    request('DELETE', `/projects/${uuid}`, { body: { confirm: true } }),
 }

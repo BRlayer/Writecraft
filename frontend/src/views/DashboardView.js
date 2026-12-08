@@ -84,8 +84,14 @@ export async function renderDashboard(container) {
   })
 
   container.querySelector('#active-projects').addEventListener('click', (e) => {
-    const btn = e.target.closest('.project-card[data-uuid]')
-    if (btn) window.location.hash = `#/projects/${btn.dataset.uuid}`
+    const menuBtn = e.target.closest('.project-menu-btn')
+    if (menuBtn) {
+      e.stopPropagation()
+      openProjectMenu(container, menuBtn.dataset.menuUuid)
+      return
+    }
+    const card = e.target.closest('.project-card[data-uuid]')
+    if (card) window.location.hash = `#/projects/${card.dataset.uuid}`
   })
 
   container.querySelector('#recent-sessions').addEventListener('click', (e) => {
@@ -248,10 +254,13 @@ function renderActiveProjects(projects) {
       ${projects
         .map(
           (p) => `
-        <button class="card project-card" data-uuid="${p.uuid}">
-          <h3>${escapeHtml(p.name || '(invalid)')}</h3>
-          <div class="meta">${p.type} · ${p.status}</div>
-        </button>
+        <div class="project-card-wrapper" data-uuid="${p.uuid}">
+          <button class="card project-card" data-uuid="${p.uuid}">
+            <h3>${escapeHtml(p.name || '(invalid)')}</h3>
+            <div class="meta">${p.type} · ${p.status}</div>
+          </button>
+          <button type="button" class="project-menu-btn" data-menu-uuid="${p.uuid}" title="More options">⋯</button>
+        </div>
       `,
         )
         .join('')}
@@ -360,6 +369,93 @@ async function openNewProjectModal(container) {
 
   modal.element.querySelector('#np-name').focus()
 }
+
+function openProjectMenu(container, projectUuid) {
+  const existing = document.querySelector('.project-menu-popover')
+  if (existing) existing.remove()
+
+  const btn = document.querySelector(`.project-menu-btn[data-menu-uuid="${projectUuid}"]`)
+  if (!btn) return
+
+  const popover = document.createElement('div')
+  popover.className = 'project-menu-popover'
+  popover.innerHTML = `
+    <button type="button" class="project-menu-item" data-action="trash">Move to Trash</button>
+    <button type="button" class="project-menu-item" data-action="detach">Detach from Writecraft</button>
+  `
+  document.body.appendChild(popover)
+
+  const rect = btn.getBoundingClientRect()
+  popover.style.position = 'fixed'
+  popover.style.top = `${rect.bottom + 4}px`
+  popover.style.right = `${window.innerWidth - rect.right}px`
+  popover.style.zIndex = '9500'
+
+  function close() {
+    popover.remove()
+    document.removeEventListener('click', outside)
+  }
+  function outside(e) {
+    if (!popover.contains(e.target) && e.target !== btn) close()
+  }
+  setTimeout(() => document.addEventListener('click', outside), 0)
+
+  popover.querySelector('[data-action="trash"]').addEventListener('click', () => {
+    close()
+    confirmTrash(container, projectUuid)
+  })
+  popover.querySelector('[data-action="detach"]').addEventListener('click', () => {
+    close()
+    confirmDetach(container, projectUuid)
+  })
+}
+
+function confirmTrash(container, projectUuid) {
+  openModal({
+    title: 'Move to Trash?',
+    body: `<p class="modal-text">The project will be moved to the trash. You can restore it later from the Trash view.</p>`,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Move to Trash',
+        primary: true,
+        onClick: async ({ close }) => {
+          try {
+            await api.trashProject(projectUuid)
+            close()
+            await refresh(container)
+          } catch (err) {
+            window.alert('Could not move to trash: ' + (err.data?.detail || err.message))
+          }
+        },
+      },
+    ],
+  })
+}
+
+function confirmDetach(container, projectUuid) {
+  openModal({
+    title: 'Detach from Writecraft?',
+    body: `<p class="modal-text">The project files will stay on disk, but Writecraft will stop managing them. You can re-attach later by moving the folder back.</p>`,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Detach',
+        primary: true,
+        onClick: async ({ close }) => {
+          try {
+            await api.detachProject(projectUuid)
+            close()
+            await refresh(container)
+          } catch (err) {
+            window.alert('Could not detach: ' + (err.data?.detail || err.message))
+          }
+        },
+      },
+    ],
+  })
+}
+
 
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
