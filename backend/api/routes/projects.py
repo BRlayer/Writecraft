@@ -446,3 +446,17 @@ def list_folders(
     _load_project_or_404(uuid)
     project_dir = paths.get_projects_root() / uuid
     return [FolderInfo(path=p) for p in folders_mod.list_folders(project_dir)]
+
+@router.delete("/{uuid}/folders/{path:path}", response_model=FolderInfo)
+def delete_folder(
+    uuid: str,
+    path: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> FolderInfo:
+    _load_project_or_404(uuid)
+    project_dir = paths.get_projects_root() / uuid
+    try:
+        trash_path = folders_mod.delete_folder(project_dir, path)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return FolderInfo(path=trash_path)

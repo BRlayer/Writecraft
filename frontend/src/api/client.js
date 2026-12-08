@@ -142,4 +142,7 @@ export const api = {
   restoreProject: (uuid) => request('POST', `/projects/${uuid}/restore`),
   deleteProjectPermanently: (uuid) =>
     request('DELETE', `/projects/${uuid}`, { body: { confirm: true } }),
+
+  deleteFolder: (projectUuid, folderPath) =>
+    request('DELETE', `/projects/${projectUuid}/folders/${encodeURI(folderPath)}`),
 }

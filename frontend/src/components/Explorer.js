@@ -23,7 +23,16 @@ export function renderExplorer(
               .map(
                 ([folder, docs]) => `
             <div class="explorer-group">
-              <div class="explorer-folder">${escapeHtml(folder)}</div>
+              <div class="explorer-folder-wrapper">
+                <div class="explorer-folder">${escapeHtml(folder)}</div>
+                ${
+                  folder !== '(root)'
+                    ? `<button type="button" class="explorer-folder-menu"
+                               data-folder="${escapeAttr(folder)}"
+                               title="More options">⋯</button>`
+                    : ''
+                }
+              </div>
               ${
                 docs.length === 0
                   ? `<div class="empty-state small" style="padding-left: var(--space-3);">(empty)</div>`
@@ -61,19 +70,27 @@ export function renderExplorer(
     openNewFolderModal(projectUuid, onDocumentCreated)
   })
 
-  // Delegate: open menu on ⋯ click.
+  // Delegate: document menu + folder menu.
   container.addEventListener('click', (e) => {
-    const menuBtn = e.target.closest('.explorer-item-menu')
-    if (menuBtn) {
+    const docMenuBtn = e.target.closest('.explorer-item-menu')
+    if (docMenuBtn) {
       e.preventDefault()
       e.stopPropagation()
-      openDocumentMenu(projectUuid, menuBtn, onDocumentChanged)
+      openDocumentMenu(projectUuid, docMenuBtn, onDocumentChanged)
+      return
+    }
+    const folderMenuBtn = e.target.closest('.explorer-folder-menu')
+    if (folderMenuBtn) {
+      e.preventDefault()
+      e.stopPropagation()
+      openFolderMenu(projectUuid, folderMenuBtn, onDocumentChanged)
     }
   })
 }
 
+// ---------- Document menu ----------
+
 function openDocumentMenu(projectUuid, anchor, onDocumentChanged) {
-  // Close any existing menu.
   document.querySelectorAll('.doc-menu-popover').forEach((el) => el.remove())
 
   const docUuid = anchor.dataset.docUuid
@@ -86,21 +103,9 @@ function openDocumentMenu(projectUuid, anchor, onDocumentChanged) {
     <button type="button" class="doc-menu-item danger" data-action="delete">Delete</button>
   `
   document.body.appendChild(popover)
+  positionPopover(popover, anchor)
 
-  const rect = anchor.getBoundingClientRect()
-  popover.style.position = 'fixed'
-  popover.style.top = `${rect.bottom + 4}px`
-  popover.style.left = `${rect.left}px`
-  popover.style.zIndex = '9500'
-
-  function close() {
-    popover.remove()
-    document.removeEventListener('click', outside)
-  }
-  function outside(e) {
-    if (!popover.contains(e.target) && e.target !== anchor) close()
-  }
-  setTimeout(() => document.addEventListener('click', outside), 0)
+  const close = makeClose(popover, anchor)
 
   popover.querySelector('[data-action="rename"]').addEventListener('click', () => {
     close()
@@ -178,6 +183,78 @@ function confirmDeleteDocument(projectUuid, docUuid, docTitle, onDocumentChanged
   })
 }
 
+// ---------- Folder menu ----------
+
+function openFolderMenu(projectUuid, anchor, onDocumentChanged) {
+  document.querySelectorAll('.doc-menu-popover').forEach((el) => el.remove())
+
+  const folderPath = anchor.dataset.folder
+
+  const popover = document.createElement('div')
+  popover.className = 'doc-menu-popover'
+  popover.innerHTML = `
+    <button type="button" class="doc-menu-item danger" data-action="delete-folder">Delete folder</button>
+  `
+  document.body.appendChild(popover)
+  positionPopover(popover, anchor)
+
+  const close = makeClose(popover, anchor)
+
+  popover.querySelector('[data-action="delete-folder"]').addEventListener('click', () => {
+    close()
+    confirmDeleteFolder(projectUuid, folderPath, onDocumentChanged)
+  })
+}
+
+function confirmDeleteFolder(projectUuid, folderPath, onDocumentChanged) {
+  openModal({
+    title: 'Delete folder?',
+    body: `<p class="modal-text">"${escapeHtml(folderPath)}" and all its contents will be moved to <code>.writecraft/trash/</code>. You can recover them manually if needed.</p>`,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Delete folder',
+        primary: true,
+        onClick: async ({ close }) => {
+          try {
+            await api.deleteFolder(projectUuid, folderPath)
+            close()
+            if (onDocumentChanged) onDocumentChanged()
+          } catch (err) {
+            window.alert('Could not delete folder: ' + errorMessage(err))
+          }
+        },
+      },
+    ],
+  })
+}
+
+// ---------- Popover helpers ----------
+
+function positionPopover(popover, anchor) {
+  const rect = anchor.getBoundingClientRect()
+  popover.style.position = 'fixed'
+  popover.style.top = `${rect.bottom + 4}px`
+  popover.style.left = `${rect.left}px`
+  popover.style.zIndex = '9500'
+}
+
+function makeClose(popover, anchor) {
+  function outside(e) {
+    if (!popover.contains(e.target) && e.target !== anchor) {
+      popover.remove()
+      document.removeEventListener('click', outside)
+    }
+  }
+  setTimeout(() => document.addEventListener('click', outside), 0)
+  return () => {
+    popover.remove()
+    document.removeEventListener('click', outside)
+  }
+}
+
+// ---------- Grouping ----------
+
 function groupByFolder(documents, folders) {
   const groups = {}
   for (const f of folders) {
@@ -191,6 +268,8 @@ function groupByFolder(documents, folders) {
   }
   return groups
 }
+
+// ---------- Create modals ----------
 
 function openNewDocumentModal(projectUuid, folders, onDocumentCreated) {
   const folderOptions = folders
@@ -290,6 +369,8 @@ function openNewFolderModal(projectUuid, onDocumentCreated) {
 
   modal.element.querySelector('#nf-name').focus()
 }
+
+// ---------- Utilities ----------
 
 function errorMessage(err) {
   const d = err?.data?.detail

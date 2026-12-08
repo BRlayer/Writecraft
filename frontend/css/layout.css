@@ -1709,3 +1709,36 @@ body.focus-mode .writing-doc {
 .doc-menu-item.danger {
   color: var(--danger);
 }
+
+.explorer-folder-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2);
+}
+
+.explorer-folder-wrapper .explorer-folder {
+  padding: 0;
+}
+
+.explorer-folder-menu {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.explorer-folder-wrapper:hover .explorer-folder-menu {
+  opacity: 1;
+}
+
+.explorer-folder-menu:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}

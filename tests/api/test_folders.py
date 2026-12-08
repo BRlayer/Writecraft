@@ -59,3 +59,45 @@ def test_create_folder_inside_folder(client):
     )
     assert r.status_code == 201
     assert r.json()["path"] == "Drafts/Chapter1"
+
+def test_delete_folder(client):
+    pid = _setup(client)
+    client.post(f"/api/projects/{pid}/folders", json={"name": "Drafts"})
+    r = client.request("DELETE", f"/api/projects/{pid}/folders/Drafts")
+    assert r.status_code == 200
+    assert "Drafts" in r.json()["path"]
+
+    # No longer listed.
+    folders = client.get(f"/api/projects/{pid}/folders").json()
+    assert all(f["path"] != "Drafts" for f in folders)
+
+
+def test_delete_folder_with_contents(client):
+    pid = _setup(client)
+    client.post(f"/api/projects/{pid}/folders", json={"name": "Drafts"})
+    client.post(
+        f"/api/projects/{pid}/documents",
+        json={"title": "Chapter 1", "content": "x", "folder": "Drafts"},
+    )
+    r = client.request("DELETE", f"/api/projects/{pid}/folders/Drafts")
+    assert r.status_code == 200
+
+    # Documents are gone from the index.
+    docs = client.get(f"/api/projects/{pid}/documents").json()
+    assert all("Drafts" not in d["path"] for d in docs)
+
+
+def test_delete_standard_folder_allowed(client):
+    pid = _setup(client)
+    r = client.request("DELETE", f"/api/projects/{pid}/folders/Documents")
+    assert r.status_code == 200
+    assert "Documents" in r.json()["path"]
+
+    folders = client.get(f"/api/projects/{pid}/folders").json()
+    assert all(f["path"] != "Documents" for f in folders)
+
+
+def test_delete_nonexistent_folder(client):
+    pid = _setup(client)
+    r = client.request("DELETE", f"/api/projects/{pid}/folders/Nope")
+    assert r.status_code == 400
