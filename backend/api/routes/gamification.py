@@ -143,10 +143,15 @@ def get_achievements(
 ) -> AchievementsResponse:
     unlocked_rows = gam_repo.list_unlocked(conn)
     catalog = ach_mod.get_catalog_with_progress(conn)
+
+    # Map id -> title for resolving unlocked entries.
+    title_by_id = {c["id"]: c["title"] for c in catalog}
+
     return AchievementsResponse(
         unlocked=[
             AchievementUnlocked(
                 id=r["id"],
+                title=title_by_id.get(r["id"]),
                 unlocked_at=r["unlocked_at"],
                 ip_awarded=r["ip_awarded"],
             )

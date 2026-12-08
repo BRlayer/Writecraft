@@ -80,7 +80,7 @@ export async function refreshGamificationWidgets(container) {
     const titleEl = container.querySelector('#gach-title')
     const metaEl = container.querySelector('#gach-meta')
     if (recent && titleEl && metaEl) {
-      titleEl.textContent = recent.id
+      titleEl.textContent = recent.title || recent.id
       metaEl.textContent = `Unlocked ${new Date(recent.unlocked_at).toLocaleDateString()}`
     } else if (titleEl && metaEl) {
       titleEl.textContent = 'No achievements yet'

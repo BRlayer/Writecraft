@@ -36,6 +36,7 @@ class GoalPatchRequest(BaseModel):
 
 class AchievementUnlocked(BaseModel):
     id: str
+    title: str | None = None
     unlocked_at: str
     ip_awarded: int
 
