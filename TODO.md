@@ -87,10 +87,34 @@
 - **Pendiente para Etapa 5+:** notificaciones desktop, temas custom, comparación side-by-side de conflictos, file watcher, backup automático.
 
 ## Etapa Pre-Launch: Preparación para la primera versión pública
-- [ ] Implementar notificaciones de escritorio con recordatorio de tarea diaria (solo si no se ha completado el objetivo del día).
-- [ ] Crear `GUIDES.md` explicando cómo personalizar el proyecto (plantillas, apariencia, temas, acentos, y todo lo customizable).
-- [ ] Revisar y completar `README.md` con instrucciones probadas para Linux y Windows.
-- [ ] Crear scripts de instalación propios: `install.sh` (Linux) e `install.ps1` (Windows).
+- [x] Implementar notificaciones de escritorio con recordatorio de tarea diaria (solo si no se ha completado el objetivo del día).
+- [x] Crear `GUIDES.md` explicando cómo personalizar el proyecto (plantillas, apariencia, temas, acentos, y todo lo customizable).
+- [x] Revisar y completar `README.md` con instrucciones probadas para Linux y Windows.
+- [x] Crear scripts de instalación propios: `install.sh` (Linux) e `install.ps1` (Windows).
+
+## Etapa Corrección: Corrección ortográfica en español
+
+### COR.1 — Corrector del navegador (beta)
+- [x] Activar `spellcheck="true"` y `lang="es"` en el editor de Tiptap (`createEditor.js`).
+- [x] Añadir toggle en Settings → Editor: "Corrección ortográfica" (on/off).
+- [x] Persistir el toggle en `localStorage('writecraft-spellcheck')` (default: on).
+- [x] Al cambiar el toggle, aplicar/quitar `spellcheck` en el editor sin recargar.
+
+### COR.2 — LanguageTool local (post-beta, opcional)
+- [ ] Documentar en `GUIDES.md` cómo instalar LanguageTool local (Java + servidor).
+- [ ] Añadir toggle en Settings → Editor: "Corrección avanzada (LanguageTool)" (off por defecto).
+- [ ] Integrar LanguageTool como extensión de Tiptap (o como capa aparte) que consulte `http://localhost:8081/v2/check`.
+- [ ] Mostrar sugerencias en un panel lateral o inline (subrayado + tooltip).
+- [ ] Fallback claro si LanguageTool no está corriendo.
+
+
+
+## Etapa i18n: Internacionalización (inglés + español)
+- [ ] Montar el sistema base de i18n (`t()`, diccionarios `en.json`/`es.json`, persistencia, detección de idioma del navegador).
+- [ ] Añadir selector de idioma en Settings → Appearance y re-render al cambiar.
+- [ ] Extraer strings de todas las vistas y componentes del frontend (Dashboard, Progress, Editor, Settings, Trash, Achievements, Challenges, Sidebar, Explorer, modales, toasts, widgets).
+- [ ] Traducir los catálogos de logros (`achievements.json`) y retos (`challenges.json`) con campos `_es`.
+
 
 ## Etapa 5: Companion
 - [ ] Definir personalidad, diseño visual y sistema de estados de ánimo del Companion.
