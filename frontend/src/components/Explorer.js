@@ -3,7 +3,7 @@ import { api } from '../api/client.js'
 
 export function renderExplorer(
   container,
-  { projectUuid, documents, folders, activeDocUuid, onDocumentCreated },
+  { projectUuid, documents, folders, activeDocUuid, onDocumentCreated, onDocumentChanged },
 ) {
   const grouped = groupByFolder(documents, folders || [])
 
@@ -31,11 +31,15 @@ export function renderExplorer(
                       ${docs
                         .map(
                           (d) => `
-                        <li>
+                        <li class="explorer-item-wrapper">
                           <a href="#/projects/${projectUuid}/documents/${d.uuid}"
                              class="explorer-item ${d.uuid === activeDocUuid ? 'active' : ''}">
                             ${escapeHtml(d.title)}
                           </a>
+                          <button type="button" class="explorer-item-menu"
+                                  data-doc-uuid="${d.uuid}"
+                                  data-doc-title="${escapeAttr(d.title)}"
+                                  title="More options">⋯</button>
                         </li>
                       `,
                         )
@@ -56,23 +60,135 @@ export function renderExplorer(
   container.querySelector('#explorer-add-folder').addEventListener('click', () => {
     openNewFolderModal(projectUuid, onDocumentCreated)
   })
+
+  // Delegate: open menu on ⋯ click.
+  container.addEventListener('click', (e) => {
+    const menuBtn = e.target.closest('.explorer-item-menu')
+    if (menuBtn) {
+      e.preventDefault()
+      e.stopPropagation()
+      openDocumentMenu(projectUuid, menuBtn, onDocumentChanged)
+    }
+  })
+}
+
+function openDocumentMenu(projectUuid, anchor, onDocumentChanged) {
+  // Close any existing menu.
+  document.querySelectorAll('.doc-menu-popover').forEach((el) => el.remove())
+
+  const docUuid = anchor.dataset.docUuid
+  const docTitle = anchor.dataset.docTitle
+
+  const popover = document.createElement('div')
+  popover.className = 'doc-menu-popover'
+  popover.innerHTML = `
+    <button type="button" class="doc-menu-item" data-action="rename">Rename</button>
+    <button type="button" class="doc-menu-item danger" data-action="delete">Delete</button>
+  `
+  document.body.appendChild(popover)
+
+  const rect = anchor.getBoundingClientRect()
+  popover.style.position = 'fixed'
+  popover.style.top = `${rect.bottom + 4}px`
+  popover.style.left = `${rect.left}px`
+  popover.style.zIndex = '9500'
+
+  function close() {
+    popover.remove()
+    document.removeEventListener('click', outside)
+  }
+  function outside(e) {
+    if (!popover.contains(e.target) && e.target !== anchor) close()
+  }
+  setTimeout(() => document.addEventListener('click', outside), 0)
+
+  popover.querySelector('[data-action="rename"]').addEventListener('click', () => {
+    close()
+    openRenameModal(projectUuid, docUuid, docTitle, onDocumentChanged)
+  })
+  popover.querySelector('[data-action="delete"]').addEventListener('click', () => {
+    close()
+    confirmDeleteDocument(projectUuid, docUuid, docTitle, onDocumentChanged)
+  })
+}
+
+function openRenameModal(projectUuid, docUuid, currentTitle, onDocumentChanged) {
+  const body = `
+    <div class="form-field">
+      <label>New title</label>
+      <input type="text" id="rename-title" class="settings-input" value="${escapeAttr(currentTitle)}" autofocus>
+    </div>
+  `
+
+  const modal = openModal({
+    title: 'Rename document',
+    body,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Rename',
+        primary: true,
+        onClick: async ({ close }) => {
+          const title = modal.element.querySelector('#rename-title').value.trim()
+          if (!title) {
+            window.alert('Title is required.')
+            return
+          }
+          if (title === currentTitle) {
+            close()
+            return
+          }
+          try {
+            await api.renameDocument(projectUuid, docUuid, { title })
+            close()
+            if (onDocumentChanged) onDocumentChanged()
+          } catch (err) {
+            window.alert('Could not rename: ' + errorMessage(err))
+          }
+        },
+      },
+    ],
+  })
+
+  const input = modal.element.querySelector('#rename-title')
+  input.focus()
+  input.select()
+}
+
+function confirmDeleteDocument(projectUuid, docUuid, docTitle, onDocumentChanged) {
+  openModal({
+    title: 'Delete document?',
+    body: `<p class="modal-text">"${escapeHtml(docTitle)}" will be moved to <code>.writecraft/trash/</code>. You can recover it manually if needed.</p>`,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Delete',
+        primary: true,
+        onClick: async ({ close }) => {
+          try {
+            await api.deleteDocument(projectUuid, docUuid)
+            close()
+            if (onDocumentChanged) onDocumentChanged()
+          } catch (err) {
+            window.alert('Could not delete: ' + errorMessage(err))
+          }
+        },
+      },
+    ],
+  })
 }
 
 function groupByFolder(documents, folders) {
   const groups = {}
-
-  // Start with known folders (so empty ones show).
   for (const f of folders) {
     groups[f] = []
   }
-
   for (const d of documents) {
     const parts = d.path.split('/')
     const folder = parts.length > 1 ? parts.slice(0, -1).join('/') : '(root)'
     if (!groups[folder]) groups[folder] = []
     groups[folder].push(d)
   }
-
   return groups
 }
 
@@ -127,7 +243,7 @@ function openNewDocumentModal(projectUuid, folders, onDocumentCreated) {
             if (onDocumentCreated) onDocumentCreated(created)
             else window.location.hash = `#/projects/${projectUuid}/documents/${created.uuid}`
           } catch (err) {
-            window.alert('Could not create document: ' + (err.data?.detail || err.message))
+            window.alert('Could not create document: ' + errorMessage(err))
           }
         },
       },
@@ -163,9 +279,9 @@ function openNewFolderModal(projectUuid, onDocumentCreated) {
           try {
             await api.createFolder(projectUuid, { name })
             close()
-            if (onDocumentCreated) onDocumentCreated(null) // trigger reload
+            if (onDocumentCreated) onDocumentCreated(null)
           } catch (err) {
-            window.alert('Could not create folder: ' + (err.data?.detail || err.message))
+            window.alert('Could not create folder: ' + errorMessage(err))
           }
         },
       },
@@ -175,6 +291,18 @@ function openNewFolderModal(projectUuid, onDocumentCreated) {
   modal.element.querySelector('#nf-name').focus()
 }
 
+function errorMessage(err) {
+  const d = err?.data?.detail
+  if (typeof d === 'string') return d
+  if (Array.isArray(d)) return d.map((e) => e.msg || JSON.stringify(e)).join('; ')
+  if (d && typeof d === 'object') return JSON.stringify(d)
+  return err?.message || String(err)
+}
+
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g, '&quot;')
 }

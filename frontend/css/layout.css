@@ -1641,3 +1641,71 @@ body.focus-mode .writing-doc {
   max-width: none;
   margin: 0;
 }
+
+/* ---------- Explorer item with menu ---------- */
+
+.explorer-item-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.explorer-item-wrapper .explorer-item {
+  flex: 1;
+  padding-right: 32px;
+}
+
+.explorer-item-menu {
+  position: absolute;
+  right: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out),
+              background-color var(--duration-fast) var(--ease-out);
+}
+
+.explorer-item-wrapper:hover .explorer-item-menu {
+  opacity: 1;
+}
+
+.explorer-item-menu:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.doc-menu-popover {
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-menu-item {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.doc-menu-item:hover {
+  background: var(--bg-subtle);
+}
+
+.doc-menu-item.danger {
+  color: var(--danger);
+}

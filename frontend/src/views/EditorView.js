@@ -14,24 +14,7 @@ let lastDocUuid = null
 let currentSessionId = null
 
 export async function renderEditor(container, { projectUuid, docUuid }) {
-  const isSwitchingDoc =
-    (lastProjectUuid && lastProjectUuid !== projectUuid) ||
-    (lastProjectUuid === projectUuid && lastDocUuid !== docUuid)
-
-  if (isSwitchingDoc) {
-    try {
-      await flushPendingSave()
-    } catch (err) {
-      console.warn('Flush before navigation failed:', err)
-    }
-    // End the previous session.
-    await _endSession()
-  }
-
   destroyWritingArea()
-
-  lastProjectUuid = projectUuid
-  lastDocUuid = docUuid
 
   container.innerHTML = `
     <div class="editor-layout">
@@ -65,11 +48,24 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
       activeDocUuid: docUuid,
       onDocumentCreated: (created) => {
         if (created === null) {
-          // Folder created; reload the current view.
           renderEditor(container, { projectUuid, docUuid })
           return
         }
         window.location.hash = `#/projects/${projectUuid}/documents/${created.uuid}`
+      },
+      onDocumentChanged: async () => {
+        // If the active document was deleted, navigate to the project.
+        if (docUuid) {
+          try {
+            await api.getDocument(projectUuid, docUuid)
+            renderEditor(container, { projectUuid, docUuid })
+          } catch {
+            window.location.hash = `#/projects/${projectUuid}`
+            renderEditor(container, { projectUuid })
+          }
+        } else {
+          renderEditor(container, { projectUuid, docUuid })
+        }
       },
     })
 
@@ -79,7 +75,16 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
       return
     }
 
-    const doc = await api.getDocument(projectUuid, docUuid)
+    let doc
+    try {
+      doc = await api.getDocument(projectUuid, docUuid)
+    } catch (err) {
+      // Document no longer exists (e.g. it was deleted). Navigate to project.
+      window.location.hash = `#/projects/${projectUuid}`
+      renderEditor(container, { projectUuid })
+      return
+    }
+
     renderInspector(right, { document: doc })
     loadDocument({
       projectUuid,
@@ -89,7 +94,6 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
       contentHash: doc.content_hash,
     })
 
-    // Start a writing session for this document.
     await _startSession(projectUuid, docUuid)
   } catch (err) {
     left.innerHTML = ''
