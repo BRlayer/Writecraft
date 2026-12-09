@@ -1,8 +1,10 @@
 /**
- * Inspector panel: metadata for the current document.
- * No editing here; just information in Etapa 2.3.
+ * Inspector panel: metadata + text analysis.
  */
-export function renderInspector(container, { document: doc }) {
+
+const ANALYSIS_OPEN_KEY = 'writecraft-toolkit-analysis-open'
+
+export function renderInspector(container, { document: doc, analysis = null }) {
   if (!doc) {
     container.innerHTML = `
       <div class="panel-header"><span>Inspector</span></div>
@@ -12,6 +14,8 @@ export function renderInspector(container, { document: doc }) {
     `
     return
   }
+
+  const analysisOpen = localStorage.getItem(ANALYSIS_OPEN_KEY) !== '0'
 
   container.innerHTML = `
     <div class="panel-header"><span>Inspector</span></div>
@@ -24,10 +28,115 @@ export function renderInspector(container, { document: doc }) {
         <dt>Updated</dt><dd>${escapeHtml(doc.updated_at)}</dd>
         <dt>UUID</dt><dd><code>${escapeHtml(doc.uuid)}</code></dd>
       </dl>
+
+      <div class="analysis-panel" id="analysis-panel">
+        <button type="button" class="analysis-toggle" id="analysis-toggle" aria-expanded="${analysisOpen}">
+          <span>Text analysis</span>
+          <span class="analysis-toggle-icon">${analysisOpen ? '▾' : '▸'}</span>
+        </button>
+        <div class="analysis-content" id="analysis-content" ${analysisOpen ? '' : 'hidden'}>
+          <div class="empty-state small" id="analysis-empty">Loading…</div>
+          <div id="analysis-data" hidden></div>
+        </div>
+      </div>
+    </div>
+  `
+
+  const toggle = container.querySelector('#analysis-toggle')
+  const content = container.querySelector('#analysis-content')
+  toggle.addEventListener('click', () => {
+    const open = content.hidden
+    content.hidden = !open
+    toggle.setAttribute('aria-expanded', String(open))
+    toggle.querySelector('.analysis-toggle-icon').textContent = open ? '▾' : '▸'
+    localStorage.setItem(ANALYSIS_OPEN_KEY, open ? '1' : '0')
+  })
+
+  if (analysis) {
+    renderAnalysis(container, analysis)
+  }
+}
+
+export function renderAnalysis(container, analysis) {
+  const emptyEl = container.querySelector('#analysis-empty')
+  const dataEl = container.querySelector('#analysis-data')
+  if (!dataEl) return
+
+  if (emptyEl) emptyEl.hidden = true
+  dataEl.hidden = false
+
+  const { repetitions, adverbs, diversity, avgSentenceLength, longestSentences } = analysis
+
+  dataEl.innerHTML = `
+    <div class="analysis-block">
+      <div class="analysis-label">Lexical diversity</div>
+      <div class="analysis-value">
+        ${diversity.unique} unique / ${diversity.total} words
+        (${(diversity.ratio * 100).toFixed(1)}%)
+      </div>
+    </div>
+
+    <div class="analysis-block">
+      <div class="analysis-label">Average sentence length</div>
+      <div class="analysis-value">${avgSentenceLength.toFixed(1)} words</div>
+    </div>
+
+    <div class="analysis-block">
+      <div class="analysis-label">Repeated words (≥ 4)</div>
+      ${
+        repetitions.length === 0
+          ? `<div class="analysis-empty">None</div>`
+          : `<ul class="analysis-list">
+              ${repetitions
+                .slice(0, 10)
+                .map((r) => `<li><span>${escapeHtml(r.word)}</span><span class="analysis-count">${r.count}</span></li>`)
+                .join('')}
+            </ul>`
+      }
+    </div>
+
+    <div class="analysis-block">
+      <div class="analysis-label">Adverbs (-mente)</div>
+      ${
+        adverbs.length === 0
+          ? `<div class="analysis-empty">None</div>`
+          : `<ul class="analysis-list">
+              ${adverbs
+                .slice(0, 10)
+                .map((a) => `<li><span>${escapeHtml(a.word)}</span><span class="analysis-count">${a.count}</span></li>`)
+                .join('')}
+            </ul>`
+      }
+    </div>
+
+    <div class="analysis-block">
+      <div class="analysis-label">Longest sentences</div>
+      ${
+        longestSentences.length === 0
+          ? `<div class="analysis-empty">None</div>`
+          : `<ul class="analysis-list analysis-list-sentences">
+              ${longestSentences
+                .map(
+                  (s) => `<li title="${escapeAttr(s.text)}">
+                    <span class="analysis-sentence">${escapeHtml(truncate(s.text, 60))}</span>
+                    <span class="analysis-count">${s.words}w</span>
+                  </li>`,
+                )
+                .join('')}
+            </ul>`
+      }
     </div>
   `
 }
 
+function truncate(s, n) {
+  return s.length > n ? s.slice(0, n - 1) + '…' : s
+}
+
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g, '&quot;')
 }

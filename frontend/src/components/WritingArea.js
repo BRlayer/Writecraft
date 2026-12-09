@@ -6,6 +6,7 @@ import { showConflictModal } from './ConflictModal.js'
 import { api } from '../api/client.js'
 import { safeFilename, toMarkdownBlob, downloadBlob } from '../export/formats.js'
 import { initFocusMode, destroyFocusMode, toggle as toggleFocus } from './FocusMode.js'
+import { analyze } from '../toolkit/analysis.js'
 
 let editorInstance = null
 let toolbarController = null
@@ -16,8 +17,9 @@ let statusEl = null
 let onSavedCallback = null
 let onReloadRequestedCallback = null
 let spellcheckListenerRef = null
+let analysisTimer = null
 
-export function mountWritingArea(container, { onSaved, onReloadRequested } = {}) {
+export function mountWritingArea(container, { onSaved, onReloadRequested, onAnalysis } = {}) {
   onSavedCallback = onSaved
   onReloadRequestedCallback = onReloadRequested
   container.innerHTML = `
@@ -49,6 +51,24 @@ export function mountWritingArea(container, { onSaved, onReloadRequested } = {})
     onUpdate: () => {
       if (autosaver) autosaver.markDirty()
       if (saveButton) saveButton.disabled = false
+    },
+  })
+
+  let analysisTimer = null
+
+  editorInstance = createEditor(target, '', {
+    editable: true,
+    onUpdate: () => {
+      if (autosaver) autosaver.markDirty()
+      if (saveButton) saveButton.disabled = false
+
+      // Debounced analysis.
+      if (analysisTimer) clearTimeout(analysisTimer)
+      analysisTimer = setTimeout(() => {
+        const text = editorInstance?.getText() || ''
+        const result = analyze(text)
+        if (typeof onAnalysis === 'function') onAnalysis(result)
+      }, 500)
     },
   })
 
@@ -181,6 +201,11 @@ export function destroyWritingArea() {
   if (spellcheckListenerRef) {
     window.removeEventListener('writecraft-spellcheck-changed', spellcheckListenerRef)
     spellcheckListenerRef = null
+  }
+
+  if (analysisTimer) {
+    clearTimeout(analysisTimer)
+    analysisTimer = null
   }
   toolbarController = null
   currentContext = null
