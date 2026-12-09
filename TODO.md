@@ -125,9 +125,9 @@
 - [ ] Integrar opciones de configuración del Companion en Settings (visibilidad, animaciones, modo concentración).
 
 ## Etapa 6: Writer's Toolkit (Herramientas Básicas)
-- [ ] Implementar Language Tools básicas (Contador de palabras/caracteres, detector de repeticiones, detector de adverbios).
-- [ ] Implementar Creative Tools (Writing Prompts, Random Generator, Snippet Manager, Writing Exercises).
-- [ ] Evaluar e integrar diccionarios locales / herramientas de análisis lingüístico (garantizando privacidad y cero envío de datos a la nube).
+- [x] Implementar Language Tools básicas (Contador de palabras/caracteres, detector de repeticiones, detector de adverbios).
+- [x] Implementar Creative Tools (Writing Prompts, Random Generator, Snippet Manager, Writing Exercises).
+- [~] Evaluar e integrar diccionarios locales / herramientas de análisis lingüístico (garantizando privacidad y cero envío de datos a la nube).
 
 ## Etapa 7: Narrative & Poetry Tools (Writer's Toolkit Avanzado)
 - [ ] Implementar Character Manager y Relationship Map (representación visual).
