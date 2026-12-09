@@ -15,6 +15,7 @@ export function renderInspector(container, { document: doc, analysis = null }) {
     return
   }
 
+  const analysisEnabled = localStorage.getItem('writecraft-toolkit-analysis-enabled') !== '0'
   const analysisOpen = localStorage.getItem(ANALYSIS_OPEN_KEY) !== '0'
 
   container.innerHTML = `
@@ -29,31 +30,39 @@ export function renderInspector(container, { document: doc, analysis = null }) {
         <dt>UUID</dt><dd><code>${escapeHtml(doc.uuid)}</code></dd>
       </dl>
 
-      <div class="analysis-panel" id="analysis-panel">
-        <button type="button" class="analysis-toggle" id="analysis-toggle" aria-expanded="${analysisOpen}">
-          <span>Text analysis</span>
-          <span class="analysis-toggle-icon">${analysisOpen ? '▾' : '▸'}</span>
-        </button>
-        <div class="analysis-content" id="analysis-content" ${analysisOpen ? '' : 'hidden'}>
-          <div class="empty-state small" id="analysis-empty">Loading…</div>
-          <div id="analysis-data" hidden></div>
+      ${
+        analysisEnabled
+          ? `
+        <div class="analysis-panel" id="analysis-panel">
+          <button type="button" class="analysis-toggle" id="analysis-toggle" aria-expanded="${analysisOpen}">
+            <span>Text analysis</span>
+            <span class="analysis-toggle-icon">${analysisOpen ? '▾' : '▸'}</span>
+          </button>
+          <div class="analysis-content" id="analysis-content" ${analysisOpen ? '' : 'hidden'}>
+            <div class="empty-state small" id="analysis-empty">Loading…</div>
+            <div id="analysis-data" hidden></div>
+          </div>
         </div>
-      </div>
+      `
+          : ''
+      }
     </div>
   `
 
-  const toggle = container.querySelector('#analysis-toggle')
-  const content = container.querySelector('#analysis-content')
-  toggle.addEventListener('click', () => {
-    const open = content.hidden
-    content.hidden = !open
-    toggle.setAttribute('aria-expanded', String(open))
-    toggle.querySelector('.analysis-toggle-icon').textContent = open ? '▾' : '▸'
-    localStorage.setItem(ANALYSIS_OPEN_KEY, open ? '1' : '0')
-  })
+  if (analysisEnabled) {
+    const toggle = container.querySelector('#analysis-toggle')
+    const content = container.querySelector('#analysis-content')
+    toggle.addEventListener('click', () => {
+      const open = content.hidden
+      content.hidden = !open
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.querySelector('.analysis-toggle-icon').textContent = open ? '▾' : '▸'
+      localStorage.setItem(ANALYSIS_OPEN_KEY, open ? '1' : '0')
+    })
 
-  if (analysis) {
-    renderAnalysis(container, analysis)
+    if (analysis) {
+      renderAnalysis(container, analysis)
+    }
   }
 }
 

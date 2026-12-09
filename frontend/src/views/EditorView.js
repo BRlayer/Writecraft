@@ -7,6 +7,7 @@ import {
   clearDocument,
   destroyWritingArea,
   flushPendingSave,
+  getAnalysisOptions,
 } from '../components/WritingArea.js'
 import { analyze } from '../toolkit/analysis.js'
 
@@ -25,8 +26,6 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
   const center = document.getElementById('panel-center')
   const right = document.getElementById('panel-right')
 
-  // Track the currently loaded document so the analysis callback can
-  // re-render the inspector with the updated analysis.
   let currentDoc = null
 
   mountWritingArea(center, {
@@ -103,9 +102,9 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
       contentHash: doc.content_hash,
     })
 
-    // Initial analysis so the inspector shows metrics right after opening.
+    // Initial analysis with user options, so the inspector shows metrics right away.
     try {
-      const initialAnalysis = analyze(doc.content)
+      const initialAnalysis = analyze(doc.content, getAnalysisOptions())
       renderInspector(right, { document: doc, analysis: initialAnalysis })
     } catch (analysisErr) {
       console.warn('Initial analysis failed:', analysisErr)
@@ -120,18 +119,31 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
 }
 
 // ---------- Session helpers ----------
-// (these already exist in your file; keep them as they are)
+// (keep your existing implementation; the code below is a stub if missing)
 
 let lastProjectUuid = null
 let lastDocUuid = null
 let currentSessionId = null
 
 async function _startSession(projectUuid, docUuid) {
-  // ... (tu implementación actual)
+  // TODO: implement if not already present. Stub:
+  try {
+    const session = await api.startSession(projectUuid, docUuid)
+    currentSessionId = session.id
+  } catch (err) {
+    console.warn('Failed to start session:', err)
+  }
 }
 
 async function _endSession() {
-  // ... (tu implementación actual)
+  if (!currentSessionId) return
+  const id = currentSessionId
+  currentSessionId = null
+  try {
+    await api.endSession(id)
+  } catch (err) {
+    console.warn('Failed to end session:', err)
+  }
 }
 
 function escapeHtml(s) {

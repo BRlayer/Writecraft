@@ -16,12 +16,15 @@ let saveButton = null
 let statusEl = null
 let onSavedCallback = null
 let onReloadRequestedCallback = null
+let onAnalysisCallback = null
 let spellcheckListenerRef = null
 let analysisTimer = null
 
 export function mountWritingArea(container, { onSaved, onReloadRequested, onAnalysis } = {}) {
   onSavedCallback = onSaved
   onReloadRequestedCallback = onReloadRequested
+  onAnalysisCallback = onAnalysis
+
   container.innerHTML = `
     <div class="writing-shell">
       <div class="writing-topbar">
@@ -51,23 +54,13 @@ export function mountWritingArea(container, { onSaved, onReloadRequested, onAnal
     onUpdate: () => {
       if (autosaver) autosaver.markDirty()
       if (saveButton) saveButton.disabled = false
-    },
-  })
-
-  let analysisTimer = null
-
-  editorInstance = createEditor(target, '', {
-    editable: true,
-    onUpdate: () => {
-      if (autosaver) autosaver.markDirty()
-      if (saveButton) saveButton.disabled = false
 
       // Debounced analysis.
       if (analysisTimer) clearTimeout(analysisTimer)
       analysisTimer = setTimeout(() => {
         const text = editorInstance?.getText() || ''
-        const result = analyze(text)
-        if (typeof onAnalysis === 'function') onAnalysis(result)
+        const result = analyze(text, getAnalysisOptions())
+        if (typeof onAnalysisCallback === 'function') onAnalysisCallback(result)
       }, 500)
     },
   })
@@ -207,12 +200,14 @@ export function destroyWritingArea() {
     clearTimeout(analysisTimer)
     analysisTimer = null
   }
+
   toolbarController = null
   currentContext = null
   saveButton = null
   statusEl = null
   onSavedCallback = null
   onReloadRequestedCallback = null
+  onAnalysisCallback = null
 }
 
 /** Called by EditorView before navigating away. */
@@ -225,4 +220,15 @@ export async function flushPendingSave() {
 
 function updateStatus(text) {
   if (statusEl) statusEl.textContent = text
+}
+
+export function getAnalysisOptions() {
+  return {
+    repetitions: {
+      useStopwords: localStorage.getItem('writecraft-toolkit-analysis-ignore-stopwords') !== '0',
+      minLength: Number(localStorage.getItem('writecraft-toolkit-analysis-min-word-length') || 4),
+      minCount: Number(localStorage.getItem('writecraft-toolkit-analysis-min-count') || 4),
+    },
+    topLongest: Number(localStorage.getItem('writecraft-toolkit-analysis-top-longest') || 5),
+  }
 }

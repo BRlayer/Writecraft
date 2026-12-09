@@ -3,10 +3,12 @@ import { renderEditorTab } from './settings/EditorTab.js'
 import { renderStorageTab } from './settings/StorageTab.js'
 import { renderGamificationTab } from './settings/GamificationTab.js'
 import { renderDangerZoneTab } from './settings/DangerZoneTab.js'
+import { renderToolkitTab } from './settings/ToolkitTab.js'
 
 const TABS = [
   { id: 'appearance', label: 'Appearance', render: renderAppearanceTab },
   { id: 'editor', label: 'Editor', render: renderEditorTab },
+  { id: 'toolkit', label: "Writer's Toolkit", render: renderToolkitTab },
   { id: 'storage', label: 'Storage', render: renderStorageTab },
   { id: 'gamification', label: 'Gamification', render: renderGamificationTab },
   { id: 'danger', label: 'Danger Zone', render: renderDangerZoneTab, danger: true },

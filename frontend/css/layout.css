@@ -1830,3 +1830,18 @@ body.focus-mode .writing-doc {
   white-space: nowrap;
   max-width: 180px;
 }
+
+.settings-section {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-section:last-child {
+  border-bottom: none;
+}
+
+.settings-section h3 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-4);
+}
