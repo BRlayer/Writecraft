@@ -207,3 +207,22 @@ def test_delete_document_moves_to_trash(client):
     # List of documents no longer includes it.
     docs = client.get(f"/api/projects/{pid}/documents").json()
     assert all(d["uuid"] != doc["uuid"] for d in docs)
+
+def test_delete_document_twice_preserves_both_in_trash(client, tmp_path):
+    pid = _create_project(client)
+
+    # Create and delete a doc.
+    doc1 = _create_doc(client, pid, title="test")
+    client.request("DELETE", f"/api/projects/{pid}/documents/{doc1['uuid']}", json={"confirm": True})
+
+    # Create another doc with the same name and delete it.
+    doc2 = _create_doc(client, pid, title="test")
+    r = client.request("DELETE", f"/api/projects/{pid}/documents/{doc2['uuid']}", json={"confirm": True})
+    assert r.status_code == 200
+
+    # Both versions should be in the trash folder (different names).
+    from backend.storage import paths
+    project_dir = paths.get_projects_root() / pid
+    trash_dir = project_dir / ".writecraft" / "trash"
+    md_files = list(trash_dir.glob("test*.md"))
+    assert len(md_files) >= 2

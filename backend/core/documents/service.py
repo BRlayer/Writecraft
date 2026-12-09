@@ -193,10 +193,23 @@ def delete_document(
     target_md = trash_dir / loc.path.name
     target_sc = trash_dir / (loc.path.name + sidecar.SIDECAR_SUFFIX)
 
+    # If a file with the same name already exists in the trash, suffix it with
+    # a timestamp so both versions are preserved.
     if target_md.exists() or target_sc.exists():
-        raise FileExistsError(
-            f"Trash already contains {loc.path.name!r}; refusing to overwrite"
-        )
+        from datetime import UTC, datetime
+        timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+        stem = loc.path.stem
+        suffix = loc.path.suffix
+        n = 0
+        while True:
+            candidate_stem = f"{stem}-{timestamp}" if n == 0 else f"{stem}-{timestamp}-{n}"
+            candidate_md = trash_dir / f"{candidate_stem}{suffix}"
+            candidate_sc = trash_dir / f"{candidate_stem}{suffix}{sidecar.SIDECAR_SUFFIX}"
+            if not candidate_md.exists() and not candidate_sc.exists():
+                target_md = candidate_md
+                target_sc = candidate_sc
+                break
+            n += 1
 
     loc.path.rename(target_md)
     sc_path = sidecar.sidecar_path_for(loc.path)
