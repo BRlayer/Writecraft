@@ -1,8 +1,9 @@
 /**
- * Inspector panel: metadata + text analysis.
+ * Inspector panel: metadata + text analysis + adverb highlight toggle.
  */
 
 const ANALYSIS_OPEN_KEY = 'writecraft-toolkit-analysis-open'
+const ADVERB_HIGHLIGHT_KEY = 'writecraft-toolkit-highlight-adverbs'
 
 export function renderInspector(container, { document: doc, analysis = null }) {
   if (!doc) {
@@ -17,6 +18,7 @@ export function renderInspector(container, { document: doc, analysis = null }) {
 
   const analysisEnabled = localStorage.getItem('writecraft-toolkit-analysis-enabled') !== '0'
   const analysisOpen = localStorage.getItem(ANALYSIS_OPEN_KEY) !== '0'
+  const adverbHighlight = localStorage.getItem(ADVERB_HIGHLIGHT_KEY) === '1'
 
   container.innerHTML = `
     <div class="panel-header"><span>Inspector</span></div>
@@ -29,6 +31,14 @@ export function renderInspector(container, { document: doc, analysis = null }) {
         <dt>Updated</dt><dd>${escapeHtml(doc.updated_at)}</dd>
         <dt>UUID</dt><dd><code>${escapeHtml(doc.uuid)}</code></dd>
       </dl>
+
+      <div class="inspector-toolbar">
+        <label class="inspector-toggle">
+          <input type="checkbox" id="highlight-adverbs-toggle" ${adverbHighlight ? 'checked' : ''}>
+          <span>Highlight adverbs (-mente)</span>
+        </label>
+        <button type="button" class="inspector-clear-btn" id="clear-adverb-highlights" title="Remove highlights">✕</button>
+      </div>
 
       ${
         analysisEnabled
@@ -49,6 +59,27 @@ export function renderInspector(container, { document: doc, analysis = null }) {
     </div>
   `
 
+  // Adverb highlight toggle.
+  const adverbToggle = container.querySelector('#highlight-adverbs-toggle')
+  const clearBtn = container.querySelector('#clear-adverb-highlights')
+
+  adverbToggle.addEventListener('change', (e) => {
+    const enabled = e.target.checked
+    localStorage.setItem(ADVERB_HIGHLIGHT_KEY, enabled ? '1' : '0')
+    window.dispatchEvent(
+      new CustomEvent('writecraft-adverb-highlight-changed', { detail: { enabled } }),
+    )
+  })
+
+  clearBtn.addEventListener('click', () => {
+    adverbToggle.checked = false
+    localStorage.setItem(ADVERB_HIGHLIGHT_KEY, '0')
+    window.dispatchEvent(
+      new CustomEvent('writecraft-adverb-highlight-changed', { detail: { enabled: false } }),
+    )
+  })
+
+  // Analysis panel toggle.
   if (analysisEnabled) {
     const toggle = container.querySelector('#analysis-toggle')
     const content = container.querySelector('#analysis-content')

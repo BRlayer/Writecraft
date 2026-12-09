@@ -5,6 +5,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import { serializeToMarkdown } from './serializer.js'
 import { loadMarkdownIntoEditor } from './loader.js'
 import { FontSize } from './fontSizeMark.js'
+import { AdverbHighlight } from './adverbHighlight.js'
 
 export function createEditor(element, markdown, { editable = true, onUpdate } = {}) {
   const spellcheck = localStorage.getItem('writecraft-spellcheck') !== '0'
@@ -18,6 +19,9 @@ export function createEditor(element, markdown, { editable = true, onUpdate } = 
         types: ['heading', 'paragraph'],
       }),
       FontSize,
+      AdverbHighlight.configure({
+        enabled: localStorage.getItem('writecraft-toolkit-highlight-adverbs') === '1',
+      }),
     ],
     content: '',
     editable,

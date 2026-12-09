@@ -19,6 +19,7 @@ let onReloadRequestedCallback = null
 let onAnalysisCallback = null
 let spellcheckListenerRef = null
 let analysisTimer = null
+let adverbHighlightListenerRef = null
 
 export function mountWritingArea(container, { onSaved, onReloadRequested, onAnalysis } = {}) {
   onSavedCallback = onSaved
@@ -75,6 +76,20 @@ export function mountWritingArea(container, { onSaved, onReloadRequested, onAnal
     }
   }
   window.addEventListener('writecraft-spellcheck-changed', spellcheckListenerRef)
+
+  adverbHighlightListenerRef = (e) => {
+    const enabled = e.detail.enabled
+    const extension = editorInstance?.extensionManager?.extensions?.find(
+      (ext) => ext.name === 'adverbHighlight',
+    )
+    if (extension) {
+      extension.options.enabled = enabled
+      // Force a re-render of decorations.
+      editorInstance.view.dispatch(editorInstance.state.tr)
+      }
+    }
+  window.addEventListener('writecraft-adverb-highlight-changed', adverbHighlightListenerRef)
+
 
   toolbarController = renderToolbar(toolbarHost, () => editorInstance)
   editorInstance.on('selectionUpdate', () => toolbarController?.updateStates())
@@ -199,6 +214,11 @@ export function destroyWritingArea() {
   if (analysisTimer) {
     clearTimeout(analysisTimer)
     analysisTimer = null
+  }
+
+  if (adverbHighlightListenerRef) {
+    window.removeEventListener('writecraft-adverb-highlight-changed', adverbHighlightListenerRef)
+    adverbHighlightListenerRef = null
   }
 
   toolbarController = null
