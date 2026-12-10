@@ -16,6 +16,7 @@ This README covers installation and first-run for the **public beta**.
 - [Install on Linux (Fedora / RHEL-based)](#install-on-linux-fedora--rhel-based)
 - [Install on Windows](#install-on-windows)
 - [Run](#run)
+- [Updating](#updating)
 - [Where your data lives](#where-your-data-lives)
 - [Configuration](#configuration)
 - [Customization](#customization)
@@ -29,19 +30,49 @@ This README covers installation and first-run for the **public beta**.
 
 ## Features
 
+### Writing
+
 - **Projects:** organize writing into projects with their own folder structure and manifest.
 - **Templates:** start from a template (novel, short story, poetry collection, article, academic paper, journal, or empty).
 - **Rich editor:** 10 formats (bold, italic, strikethrough, H1–H3, lists, quotes, separators, links, inline code, code blocks) plus text alignment and font size, persisted in Markdown.
 - **Autosave:** manual save + safety save every 30s + recovery files for crash protection.
 - **Conflict detection:** if the file changed on disk, Writecraft asks before overwriting.
-- **Export:** `.md`, `.html` (Google Docs), `.docx`, `.zip` (with `.md` + `.html` + `.pdf`).
 - **Focus mode:** hides side panels, centers the text, optional word counter, 3 reading widths.
+- **Spanish spellcheck:** built-in browser spellchecker with a toggle in Settings → Editor.
+- **Export:** `.md`, `.html` (Google Docs), `.zip` (with `.md` + `.html`).
+
+### Organization
+
 - **Dashboard:** today's words, streak, personal record, all-time words, weekly chart, recent documents, active projects.
 - **Progress:** detailed stats with weekly, monthly and yearly charts, plus averages and records.
+- **Idea Vault:** capture ideas, phrases, fragments and concepts. Categorize, tag, filter, and convert any idea into a document inside a project.
+- **Writer's Toolkit → Characters:** manage characters with role, description, age, appearance, motivation, background and notes.
+- **Writer's Toolkit → Relationships:** define relationships between characters (family, friend, enemy, romantic, mentor, rival, other) and see them in an interactive map with directional arrows.
+- **Writer's Toolkit → Text analysis:** live word/character counts, lexical diversity, repeated words, adverbs (`-mente`), and longest sentences in the editor's inspector.
+- **Adverb highlighting:** highlight adverbs ending in `-mente` in the editor, with a toggle and a clear button.
+
+### Progress and motivation
+
 - **Gamification (configurable):** Ink Points, achievements (20), daily/weekly challenges, streaks, daily/weekly goals, in-app notifications.
+- **Achievements page:** all achievements grouped by category with progress and unlock state.
+- **Challenges page:** active daily/weekly challenges with progress, reroll, and completed history.
 - **Desktop notifications:** optional reminder if you haven't reached your daily goal.
-- **Settings:** Appearance (themes, accents), Editor (save mode, reading width), Storage (read-only), Gamification (toggles, goals), Danger Zone (reset).
+- **Ink Points economy:** earn IP by reaching goals, completing challenges, unlocking achievements, maintaining streaks, and finishing projects. Spend IP to reroll challenges or recover a broken streak.
+
+### Customization and settings
+
+- **Settings → Appearance:** themes (Paper, Ivory, Sage, Midnight), accent colors (5), and live preview.
+- **Settings → Editor:** save mode, reading width, spellcheck toggle.
+- **Settings → Writer's Toolkit:** analysis toggles (repetitions, stopwords, thresholds) and adverb highlight.
+- **Settings → Gamification:** toggles for every gamification component, daily/weekly goal values, desktop notifications.
+- **Settings → Danger Zone:** reset gamification progress (keeps projects) and factory reset (deletes everything).
+
+### Data and portability
+
 - **Local-first:** plain `.md` files, JSON sidecars, a rebuildable SQLite index. Portable across machines.
+- **Folders:** create, rename and delete folders inside a project. Documents can live in any folder.
+- **Safe deletion:** projects and documents go to a trash folder, recoverable manually.
+- **Multi-device ready:** copy the `data/` folder to another machine and open it there — paths are relative and the index rebuilds itself.
 
 ---
 
@@ -290,6 +321,80 @@ npm run dev
 Open <http://127.0.0.1:5173/>. Vite proxies `/api` to the backend on port 8000.
 
 > **Do not open `:8000` in development mode** — it serves source files without Vite, so CSS/JS won't load. Use `:5173`.
+
+---
+
+## Updating
+
+Writecraft is distributed as source code. To update to the latest version:
+
+```bash
+cd ~/Writecraft            # or wherever you cloned the repo
+git pull                   # fetch the latest changes
+uv sync                    # update Python dependencies
+cd frontend
+npm install                # update frontend dependencies
+npm run build              # rebuild the frontend
+cd ..
+```
+
+Then restart the server (Ctrl+C and uv run uvicorn main:app ... again).
+Before updating
+
+Back up your data/ folder. Migrations run automatically on startup and are non-destructive, but a backup is cheap insurance:
+bash
+
+```bash
+tar czf writecraft-backup-$(date +%F).tar.gz data/
+```
+
+What happens to your data
+
+> Projects and documents are untouched. They live in data/projects/ and are never modified by updates.
+
+> The SQLite index (data/writecraft.db) is migrated automatically. New columns/tables are added; existing rows are preserved.
+
+> Gamification, sessions and stats live in the database and are migrated with it.
+
+> Local preferences (theme, sidebar state, focus mode) live in your browser's localStorage and are not affected by updates.
+
+If something goes wrong
+
+If the app doesn't start after an update:
+
+> Check the terminal for migration errors.
+
+> Restore the backup: tar xzf writecraft-backup-YYYY-MM-DD.tar.gz (overwrites data/).
+
+> If only the index is broken, delete data/writecraft.db and restart — it rebuilds from your files.
+
+Staying on a stable version
+
+If you don't want every change, pin to a release tag:
+
+```bash
+git fetch --tags
+git checkout v0.2.0       # replace with the desired tag
+uv sync
+cd frontend && npm install && npm run build && cd ..
+```
+
+To go back to the latest development version: 
+```bash
+git checkout main && git pull.
+```
+
+### Development updates (if you're coding)
+
+If you're running in development mode (npm run dev), you only need:
+
+```bash
+git pull
+uv sync                    # if pyproject.toml changed
+cd frontend && npm install && cd ..   # if package.json changed
+```
+
+Vite hot-reloads the frontend automatically. Restart uvicorn if backend files changed (though --reload usually handles it).
 
 ---
 
