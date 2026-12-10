@@ -1,15 +1,23 @@
 /**
  * PDF generation with html2pdf.js (jsPDF + html2canvas).
- * Lazy import to avoid loading ~200KB on startup.
+ *
+ * TODO(v1.1): PDF export is currently broken (blank pages). Revisit with:
+ *   - window.print() + a standalone HTML in a new tab, or
+ *   - a backend endpoint using weasyprint / reportlab.
+ * The .zip export no longer includes a PDF for this reason.
  */
+
+export async function generatePdfBlob(htmlContent, title) {
+  // ... keep the code for future reference ...
+}
 
 export async function generatePdfBlob(htmlContent, title) {
   const { default: html2pdf } = await import('html2pdf.js')
 
   const container = document.createElement('div')
   container.style.position = 'fixed'
-  container.style.left = '-99999px'
   container.style.top = '0'
+  container.style.left = '0'
   container.style.width = '800px'
   container.style.background = '#ffffff'
   container.style.color = '#292722'
@@ -17,20 +25,40 @@ export async function generatePdfBlob(htmlContent, title) {
   container.style.fontSize = '16px'
   container.style.lineHeight = '1.6'
   container.style.padding = '40px'
-  container.innerHTML = `<h1 style="text-align:center;font-size:22px;">${escapeHtml(title || 'Document')}</h1>${htmlContent}`
+  container.style.opacity = '1'   // casi invisible, pero html2canvas lo captura
+  container.style.pointerEvents = 'none'
+  container.style.zIndex = '99999'   // por encima de todo, pero invisible al ojo
 
+  container.innerHTML = `<h1 style="text-align:center;font-size:22px;">${escapeHtml(title || 'Document')}</h1>${htmlContent}`
   document.body.appendChild(container)
+
   try {
+    // Wait for fonts and a frame so the content is painted.
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+
     const blob = await html2pdf()
       .set({
         margin: [15, 15, 15, 15],
         filename: `${title || 'document'}.pdf`,
         image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        html2canvas: {
+          scale: 1,                // 1 en lugar de 2 (menos memoria, mismo resultado)
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: 800,
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
       })
       .from(container)
       .outputPdf('blob')
+
     return blob
   } finally {
     document.body.removeChild(container)

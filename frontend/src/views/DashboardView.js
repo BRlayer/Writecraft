@@ -380,7 +380,6 @@ function openProjectMenu(container, projectUuid) {
   const popover = document.createElement('div')
   popover.className = 'project-menu-popover'
   popover.innerHTML = `
-    <button type="button" class="project-menu-item" data-action="export-pdf">Export as PDF</button>
     <button type="button" class="project-menu-item" data-action="trash">Move to Trash</button>
     <button type="button" class="project-menu-item" data-action="detach">Detach from Writecraft</button>
   `
@@ -400,11 +399,6 @@ function openProjectMenu(container, projectUuid) {
     if (!popover.contains(e.target) && e.target !== btn) close()
   }
   setTimeout(() => document.addEventListener('click', outside), 0)
-
-  popover.querySelector('[data-action="export-pdf"]').addEventListener('click', () => {
-    close()
-    exportProjectAsPdf(projectUuid)
-  })
 
   popover.querySelector('[data-action="trash"]').addEventListener('click', () => {
     close()

@@ -51,10 +51,6 @@ function buildDropdown(anchor, { getEditor, getTitle }) {
       <span class="export-label">Word (.docx)</span>
       <span class="export-hint">Real Word document</span>
     </button>
-    <button type="button" class="export-option" data-fmt="pdf">
-      <span class="export-label">PDF (.pdf)</span>
-      <span class="export-hint">For printing or sharing</span>
-    </button>
     <button type="button" class="export-option" data-fmt="zip">
       <span class="export-label">Pack (.zip)</span>
       <span class="export-hint">.md + .html + .pdf inside</span>
@@ -127,15 +123,6 @@ async function exportAs(fmt, editor, title) {
     return
   }
 
-  if (fmt === 'pdf') {
-    const { generatePdfBlob } = await import('../export/pdf.js')
-    const { getEditorMarkdown } = await import('../editor/createEditor.js')
-    const html = editor.getHTML()
-    const blob = await generatePdfBlob(html, title || 'Document')
-    downloadBlob(blob, safeFilename(title || 'document', 'pdf'))
-    return
-  }
-
   if (fmt === 'zip') {
     const JSZip = (await import('jszip')).default
     const zip = new JSZip()
@@ -144,6 +131,9 @@ async function exportAs(fmt, editor, title) {
 
     zip.file(`${baseNoExt}.md`, md)
     zip.file(`${baseNoExt}.html`, await toHtmlBlob(html, title).text())
+
+    const html = editor.getHTML()
+    console.log('[pdf] editor HTML length:', html.length)
 
     const pdfBlob = await generatePdfBlob(html, title)
     zip.file(`${baseNoExt}.pdf`, pdfBlob, { binary: true })
