@@ -8,10 +8,6 @@
  */
 
 export async function generatePdfBlob(htmlContent, title) {
-  // ... keep the code for future reference ...
-}
-
-export async function generatePdfBlob(htmlContent, title) {
   const { default: html2pdf } = await import('html2pdf.js')
 
   const container = document.createElement('div')

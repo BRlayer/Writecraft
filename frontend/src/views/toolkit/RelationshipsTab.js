@@ -1,0 +1,249 @@
+import { api } from '../../api/client.js'
+import { openModal } from '../../components/Modal.js'
+
+const KINDS = [
+  { value: 'family', label: 'Family', color: '#5e6b7f' },
+  { value: 'friend', label: 'Friend', color: '#4f7a4a' },
+  { value: 'enemy', label: 'Enemy', color: '#a8443a' },
+  { value: 'romantic', label: 'Romantic', color: '#7f5e7a' },
+  { value: 'mentor', label: 'Mentor', color: '#9a6b2f' },
+  { value: 'rival', label: 'Rival', color: '#b5654a' },
+  { value: 'other', label: 'Other', color: '#77736b' },
+]
+
+const KIND_LABELS = Object.fromEntries(KINDS.map((k) => [k.value, k.label]))
+const KIND_COLORS = Object.fromEntries(KINDS.map((k) => [k.value, k.color]))
+
+export async function renderRelationshipsTab(container, { projectUuid }) {
+  if (!projectUuid) {
+    container.innerHTML = `<div class="empty-state small">Select a project to manage relationships.</div>`
+    return
+  }
+
+  container.innerHTML = `
+    <div class="toolkit-tab-header">
+      <button type="button" class="btn btn-primary" id="new-relationship-btn">+ New relationship</button>
+    </div>
+    <div class="relationships-layout">
+      <div class="relationships-list" id="relationships-list"><div class="empty-state small">Loading…</div></div>
+      <div class="relationships-map" id="relationships-map"></div>
+    </div>
+  `
+
+  container.querySelector('#new-relationship-btn').addEventListener('click', async () => {
+    const [characters, relationships] = await Promise.all([
+      api.listCharacters(projectUuid),
+      api.listRelationships(projectUuid),
+    ])
+    if (characters.length < 2) {
+      window.alert('Create at least 2 characters first.')
+      return
+    }
+    openRelationshipModal(projectUuid, characters, null, () => refresh(container, projectUuid))
+  })
+
+  await refresh(container, projectUuid)
+}
+
+async function refresh(container, projectUuid) {
+  const list = container.querySelector('#relationships-list')
+  const map = container.querySelector('#relationships-map')
+
+  try {
+    const [characters, relationships] = await Promise.all([
+      api.listCharacters(projectUuid),
+      api.listRelationships(projectUuid),
+    ])
+    const charsById = Object.fromEntries(characters.map((c) => [c.id, c]))
+
+    if (relationships.length === 0) {
+      list.innerHTML = `<div class="empty-state small">No relationships yet.</div>`
+      map.innerHTML = `<div class="empty-state small">The map will appear here once you add relationships.</div>`
+      return
+    }
+
+    list.innerHTML = relationships
+      .map((r) => {
+        const from = charsById[r.from_character_id]?.name || '?'
+        const to = charsById[r.to_character_id]?.name || '?'
+        const arrow = r.bidirectional ? '↔' : '→'
+        return `
+        <div class="relationship-row">
+          <div class="relationship-names">
+            <strong>${escapeHtml(from)}</strong>
+            <span class="relationship-arrow">${arrow}</span>
+            <strong>${escapeHtml(to)}</strong>
+          </div>
+          <span class="relationship-kind" style="color:${KIND_COLORS[r.kind] || '#77736b'}">${KIND_LABELS[r.kind] || r.kind}</span>
+          ${r.description ? `<div class="relationship-desc">${escapeHtml(r.description)}</div>` : ''}
+          <div class="relationship-actions">
+            <button type="button" class="btn btn-ghost btn-sm" data-delete="${r.id}" style="color:var(--danger);">Delete</button>
+          </div>
+        </div>
+      `
+      })
+      .join('')
+
+    list.querySelectorAll('[data-delete]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!window.confirm('Delete this relationship?')) return
+        try {
+          await api.deleteRelationship(projectUuid, btn.dataset.delete)
+          await refresh(container, projectUuid)
+        } catch (err) {
+          window.alert('Could not delete: ' + errorMessage(err))
+        }
+      })
+    })
+
+    map.innerHTML = renderMapSvg(characters, relationships)
+  } catch (err) {
+    list.innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+    map.innerHTML = ''
+  }
+}
+
+function renderMapSvg(characters, relationships) {
+  if (characters.length === 0) {
+    return `<div class="empty-state small">No characters to map.</div>`
+  }
+
+  const width = 600
+  const height = 500
+  const cx = width / 2
+  const cy = height / 2
+  const radius = Math.min(width, height) / 2 - 60
+
+  const positions = {}
+  characters.forEach((c, i) => {
+    const angle = (2 * Math.PI * i) / characters.length - Math.PI / 2
+    positions[c.id] = {
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle),
+    }
+  })
+
+  const edges = relationships
+    .map((r) => {
+      const from = positions[r.from_character_id]
+      const to = positions[r.to_character_id]
+      if (!from || !to) return ''
+      const color = KIND_COLORS[r.kind] || '#77736b'
+      const dash = r.bidirectional ? '' : 'stroke-dasharray="6 4"'
+      return `
+        <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"
+              stroke="${color}" stroke-width="2" ${dash} opacity="0.7"/>
+        <text x="${(from.x + to.x) / 2}" y="${(from.y + to.y) / 2 - 4}"
+              font-size="10" fill="${color}" text-anchor="middle">
+          ${KIND_LABELS[r.kind] || r.kind}
+        </text>
+      `
+    })
+    .join('')
+
+  const nodes = characters
+    .map((c) => {
+      const p = positions[c.id]
+      return `
+        <circle cx="${p.x}" cy="${p.y}" r="26" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="${p.x}" y="${p.y + 4}" font-size="11" fill="var(--text)" text-anchor="middle">
+          ${escapeHtml(truncate(c.name, 10))}
+        </text>
+      `
+    })
+    .join('')
+
+  return `
+    <svg viewBox="0 0 ${width} ${height}" class="relationships-svg">
+      ${edges}
+      ${nodes}
+    </svg>
+  `
+}
+
+function openRelationshipModal(projectUuid, characters, relationship, onSaved) {
+  const charOptions = characters
+    .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+    .join('')
+
+  const body = `
+    <div class="form-field">
+      <label>From</label>
+      <select id="rel-from" class="settings-select">${charOptions}</select>
+    </div>
+    <div class="form-field">
+      <label>To</label>
+      <select id="rel-to" class="settings-select">${charOptions}</select>
+    </div>
+    <div class="form-field">
+      <label>Kind</label>
+      <select id="rel-kind" class="settings-select">
+        ${KINDS.map((k) => `<option value="${k.value}">${k.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Description (optional)</label>
+      <textarea id="rel-desc" class="settings-input" rows="2"></textarea>
+    </div>
+    <div class="form-field">
+      <label class="settings-toggle">
+        <input type="checkbox" id="rel-bidir">
+        <span>Bidirectional (mutual relationship)</span>
+      </label>
+    </div>
+  `
+
+  const modal = openModal({
+    title: 'New relationship',
+    body,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Create',
+        primary: true,
+        onClick: async ({ close }) => {
+          const from = modal.element.querySelector('#rel-from').value
+          const to = modal.element.querySelector('#rel-to').value
+          const kind = modal.element.querySelector('#rel-kind').value
+          const description = modal.element.querySelector('#rel-desc').value
+          const bidirectional = modal.element.querySelector('#rel-bidir').checked
+
+          if (from === to) {
+            window.alert('From and To must be different characters.')
+            return
+          }
+
+          try {
+            await api.createRelationship(projectUuid, {
+              from_character_id: from,
+              to_character_id: to,
+              kind,
+              description,
+              bidirectional,
+            })
+            close()
+            onSaved()
+          } catch (err) {
+            window.alert('Could not create: ' + errorMessage(err))
+          }
+        },
+      },
+    ],
+  })
+}
+
+function truncate(s, n) {
+  return s.length > n ? s.slice(0, n - 1) + '…' : s
+}
+
+function errorMessage(err) {
+  const d = err?.data?.detail
+  if (typeof d === 'string') return d
+  if (Array.isArray(d)) return d.map((e) => e.msg || JSON.stringify(e)).join('; ')
+  if (d && typeof d === 'object') return JSON.stringify(d)
+  return err?.message || String(err)
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}

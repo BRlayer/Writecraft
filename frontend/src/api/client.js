@@ -171,4 +171,13 @@ export const api = {
     request('PATCH', `/projects/${projectUuid}/characters/${id}`, { body }),
   deleteCharacter: (projectUuid, id) =>
     request('DELETE', `/projects/${projectUuid}/characters/${id}`),
+
+  listRelationships: (projectUuid) =>
+    request('GET', `/projects/${projectUuid}/relationships`),
+  createRelationship: (projectUuid, body) =>
+    request('POST', `/projects/${projectUuid}/relationships`, { body }),
+  updateRelationship: (projectUuid, id, body) =>
+    request('PATCH', `/projects/${projectUuid}/relationships/${id}`, { body }),
+  deleteRelationship: (projectUuid, id) =>
+    request('DELETE', `/projects/${projectUuid}/relationships/${id}`),
 }
