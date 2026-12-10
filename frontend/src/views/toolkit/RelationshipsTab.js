@@ -23,6 +23,7 @@ export async function renderRelationshipsTab(container, { projectUuid }) {
   container.innerHTML = `
     <div class="toolkit-tab-header">
       <button type="button" class="btn btn-primary" id="new-relationship-btn">+ New relationship</button>
+      <button type="button" class="btn btn-secondary" id="expand-map-btn" title="Expand map">⛶ Expand map</button>
     </div>
     <div class="relationships-layout">
       <div class="relationships-list" id="relationships-list"><div class="empty-state small">Loading…</div></div>
@@ -41,6 +42,14 @@ export async function renderRelationshipsTab(container, { projectUuid }) {
     }
     openRelationshipModal(projectUuid, characters, null, () => refresh(container, projectUuid))
   })
+
+  container.querySelector('#expand-map-btn').addEventListener('click', async () => {
+    const [characters, relationships] = await Promise.all([
+        api.listCharacters(projectUuid),
+        api.listRelationships(projectUuid),
+    ])
+    openExpandedMapModal(characters, relationships)
+    })
 
   await refresh(container, projectUuid)
 }
@@ -113,6 +122,7 @@ function renderMapSvg(characters, relationships) {
   const cx = width / 2
   const cy = height / 2
   const radius = Math.min(width, height) / 2 - 60
+  const nodeRadius = 26
 
   const positions = {}
   characters.forEach((c, i) => {
@@ -123,18 +133,57 @@ function renderMapSvg(characters, relationships) {
     }
   })
 
+  // Arrow markers, one per relationship color.
+  const colors = [...new Set(relationships.map((r) => KIND_COLORS[r.kind] || '#77736b'))]
+  const markers = colors
+    .map((color, i) => {
+      const id = `arrow-${i}`
+      return `
+        <marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="${color}"/>
+        </marker>
+      `
+    })
+    .join('')
+
+  // Build a color -> marker id map.
+  const markerByColor = Object.fromEntries(
+    colors.map((c, i) => [c, `arrow-${i}`]),
+  )
+
   const edges = relationships
     .map((r) => {
       const from = positions[r.from_character_id]
       const to = positions[r.to_character_id]
       if (!from || !to) return ''
+
       const color = KIND_COLORS[r.kind] || '#77736b'
-      const dash = r.bidirectional ? '' : 'stroke-dasharray="6 4"'
+      const dx = to.x - from.x
+      const dy = to.y - from.y
+      const len = Math.sqrt(dx * dx + dy * dy) || 1
+
+      // Shorten both ends so the line goes from the edge of one circle to the
+      // edge of the other.
+      const x1 = from.x + (dx / len) * nodeRadius
+      const y1 = from.y + (dy / len) * nodeRadius
+      const x2 = to.x - (dx / len) * nodeRadius
+      const y2 = to.y - (dy / len) * nodeRadius
+
+      const isBidirectional = r.bidirectional === 1
+      const dash = isBidirectional ? '' : 'stroke-dasharray="0"'
+      const markerEnd = isBidirectional ? '' : `marker-end="url(#${markerByColor[color]})"`
+
+      // Label at the midpoint of the shortened line.
+      const labelX = (x1 + x2) / 2
+      const labelY = (y1 + y2) / 2 - 4
+
       return `
-        <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"
-              stroke="${color}" stroke-width="2" ${dash} opacity="0.7"/>
-        <text x="${(from.x + to.x) / 2}" y="${(from.y + to.y) / 2 - 4}"
-              font-size="10" fill="${color}" text-anchor="middle">
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+              stroke="${color}" stroke-width="2" ${dash} ${markerEnd} opacity="0.85"/>
+        <text x="${labelX}" y="${labelY}"
+              font-size="10" fill="${color}" text-anchor="middle"
+              paint-order="stroke" stroke="var(--surface)" stroke-width="3">
           ${KIND_LABELS[r.kind] || r.kind}
         </text>
       `
@@ -145,7 +194,7 @@ function renderMapSvg(characters, relationships) {
     .map((c) => {
       const p = positions[c.id]
       return `
-        <circle cx="${p.x}" cy="${p.y}" r="26" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="${p.x}" cy="${p.y}" r="${nodeRadius}" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
         <text x="${p.x}" y="${p.y + 4}" font-size="11" fill="var(--text)" text-anchor="middle">
           ${escapeHtml(truncate(c.name, 10))}
         </text>
@@ -154,7 +203,8 @@ function renderMapSvg(characters, relationships) {
     .join('')
 
   return `
-    <svg viewBox="0 0 ${width} ${height}" class="relationships-svg">
+    <svg viewBox="0 0 ${width} ${height}" class="relationships-svg" id="relationships-svg">
+      <defs>${markers}</defs>
       ${edges}
       ${nodes}
     </svg>
@@ -246,4 +296,39 @@ function errorMessage(err) {
 
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function openExpandedMapModal(characters, relationships) {
+  const overlay = document.createElement('div')
+  overlay.className = 'modal-overlay'
+
+  const svgHtml = renderMapSvg(characters, relationships)
+
+  overlay.innerHTML = `
+    <div class="expanded-map-modal" role="dialog" aria-modal="true">
+      <div class="expanded-map-header">
+        <h2>Relationship map</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-expanded-map">✕ Close</button>
+      </div>
+      <div class="expanded-map-body">
+        ${svgHtml}
+      </div>
+    </div>
+  `
+
+  document.body.appendChild(overlay)
+
+  function close() {
+    overlay.remove()
+    document.removeEventListener('keydown', onKey)
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') close()
+  }
+  document.addEventListener('keydown', onKey)
+
+  overlay.querySelector('#close-expanded-map').addEventListener('click', close)
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close()
+  })
 }

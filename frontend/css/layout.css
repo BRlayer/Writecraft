@@ -2230,3 +2230,47 @@ body.focus-mode .writing-doc {
   height: auto;
   max-height: 520px;
 }
+
+/* ---------- Expanded relationship map modal ---------- */
+
+.expanded-map-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 95vw;
+  max-width: 1200px;
+  height: 95vh;
+  max-height: 900px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+}
+
+.expanded-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.expanded-map-header h2 {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.expanded-map-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.expanded-map-body .relationships-svg {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
