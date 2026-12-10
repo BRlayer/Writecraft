@@ -2027,3 +2027,131 @@ body.focus-mode .writing-doc {
   padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
+
+/* ---------- Toolkit view ---------- */
+
+.toolkit-view {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.toolkit-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.toolkit-tab {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  transition: color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+}
+
+.toolkit-tab:hover {
+  color: var(--text);
+}
+
+.toolkit-tab.active {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent);
+}
+
+.toolkit-project-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.toolkit-project-picker label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.toolkit-project-picker select {
+  max-width: 320px;
+}
+
+.toolkit-tab-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* ---------- Characters ---------- */
+
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.character-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.character-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.character-role {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.character-role-protagonist {
+  background: var(--accent-subtle);
+  color: var(--accent-strong);
+}
+
+.character-role-antagonist {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+.character-name {
+  font-size: var(--text-lg);
+  margin: 0;
+}
+
+.character-description {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+  max-width: none;
+}
+
+.character-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.character-actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}

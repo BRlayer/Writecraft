@@ -158,4 +158,17 @@ export const api = {
   deleteIdea: (id) => request('DELETE', `/ideas/${id}`),
   getIdeasSummary: () => request('GET', '/ideas/summary'),
   convertIdea: (id, body) => request('POST', `/ideas/${id}/convert`, { body }),
+
+  listCharacters: (projectUuid, role = null) => {
+    const qs = role ? `?role=${encodeURIComponent(role)}` : ''
+    return request('GET', `/projects/${projectUuid}/characters${qs}`)
+  },
+  getCharacter: (projectUuid, id) =>
+    request('GET', `/projects/${projectUuid}/characters/${id}`),
+  createCharacter: (projectUuid, body) =>
+    request('POST', `/projects/${projectUuid}/characters`, { body }),
+  updateCharacter: (projectUuid, id, body) =>
+    request('PATCH', `/projects/${projectUuid}/characters/${id}`, { body }),
+  deleteCharacter: (projectUuid, id) =>
+    request('DELETE', `/projects/${projectUuid}/characters/${id}`),
 }

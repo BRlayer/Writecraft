@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { label: 'Dashboard', path: '/', icon: homeIcon() },
   { label: 'Progress', path: '/progress', icon: progressIcon() },
   { label: 'Ideas', path: '/ideas', icon: ideasIcon() },
+  { label: 'Toolkit', path: '/toolkit', icon: toolkitIcon() },
   { label: 'Achievements', path: '/achievements', icon: trophyIcon() },
   { label: 'Challenges', path: '/challenges', icon: targetIcon() },
   { label: 'Trash', path: '/trash', icon: trashIcon() },
@@ -137,4 +138,8 @@ function targetIcon() {
 }
 function ideasIcon() {
   return `<svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>`
+}
+
+function toolkitIcon() {
+  return `<svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
 }

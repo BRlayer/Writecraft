@@ -10,6 +10,8 @@ import { renderAchievements } from './views/AchievementsView.js'
 import { renderChallenges } from './views/ChallengesView.js'
 import { initDailyReminder } from './services/dailyReminder.js'
 import { renderIdeas } from './views/IdeasView.js'
+import { renderToolkit } from './views/ToolkitView.js'
+
 
 const app = document.getElementById('app')
 
@@ -27,6 +29,7 @@ const router = new Router({
   '/': () => renderDashboard(document.getElementById('main')),
   '/progress': () => renderProgress(document.getElementById('main')),
   '/ideas': () => renderIdeas(document.getElementById('main')),
+  '/toolkit': () => renderToolkit(document.getElementById('main')),
   '/achievements': () => renderAchievements(document.getElementById('main')),
   '/challenges': () => renderChallenges(document.getElementById('main')),
   '/trash': () => renderTrash(document.getElementById('main')),
