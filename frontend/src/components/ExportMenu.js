@@ -51,6 +51,10 @@ function buildDropdown(anchor, { getEditor, getTitle }) {
       <span class="export-label">Word (.docx)</span>
       <span class="export-hint">Real Word document</span>
     </button>
+    <button type="button" class="export-option" data-fmt="pdf">
+      <span class="export-label">PDF (.pdf)</span>
+      <span class="export-hint">For printing or sharing</span>
+    </button>
     <button type="button" class="export-option" data-fmt="zip">
       <span class="export-label">Pack (.zip)</span>
       <span class="export-hint">.md + .html + .pdf inside</span>
@@ -120,6 +124,15 @@ async function exportAs(fmt, editor, title) {
   if (fmt === 'docx') {
     const blob = await toDocxBlob(editor.getJSON(), title)
     downloadBlob(blob, safeFilename(title, 'docx'))
+    return
+  }
+
+  if (fmt === 'pdf') {
+    const { generatePdfBlob } = await import('../export/pdf.js')
+    const { getEditorMarkdown } = await import('../editor/createEditor.js')
+    const html = editor.getHTML()
+    const blob = await generatePdfBlob(html, title || 'Document')
+    downloadBlob(blob, safeFilename(title || 'document', 'pdf'))
     return
   }
 

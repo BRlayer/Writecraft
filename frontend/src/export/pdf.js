@@ -1,12 +1,11 @@
 /**
- * Generate a PDF from an HTML string using html2pdf.js (jsPDF + html2canvas).
- * html2pdf is imported lazily to avoid loading ~200KB on app startup.
+ * PDF generation with html2pdf.js (jsPDF + html2canvas).
+ * Lazy import to avoid loading ~200KB on startup.
  */
 
 export async function generatePdfBlob(htmlContent, title) {
   const { default: html2pdf } = await import('html2pdf.js')
 
-  // Render the HTML in a hidden container so html2canvas can measure it.
   const container = document.createElement('div')
   container.style.position = 'fixed'
   container.style.left = '-99999px'
@@ -38,9 +37,66 @@ export async function generatePdfBlob(htmlContent, title) {
   }
 }
 
+/**
+ * Generate a PDF for a whole project: all documents concatenated with page breaks.
+ */
+export async function generateProjectPdf(projectName, documents) {
+  // documents: [{ title, content }]
+  const sections = documents
+    .map((doc, idx) => {
+      const html = markdownToHtml(doc.content || '')
+      const pageBreak = idx < documents.length - 1 ? '<div style="page-break-after: always;"></div>' : ''
+      return `<h2 style="font-size:20px;margin-top:0;">${escapeHtml(doc.title || 'Untitled')}</h2>${html}${pageBreak}`
+    })
+    .join('')
+
+  return generatePdfBlob(sections, projectName || 'Project')
+}
+
+/**
+ * Minimal Markdown → HTML for the 10 formats of §5.2 + inline HTML.
+ * Not a full Markdown parser; good enough for project export.
+ */
+function markdownToHtml(md) {
+  if (!md) return ''
+  let html = md
+    // Code blocks first (fenced).
+    .replace(/```(\w*)\n([\s\S]*?)```/g, (_m, _lang, code) =>
+      `<pre><code>${escapeHtml(code)}</code></pre>`,
+    )
+    // Headings.
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    // Horizontal rule.
+    .replace(/^---$/gm, '<hr>')
+    // Blockquotes.
+    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+    // Inline code.
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    // Bold, italic, strike.
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+    // Links.
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+    // Lists (simple).
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+    // Paragraphs: split on blank lines, wrap non-block lines in <p>.
+    .split(/\n{2,}/)
+    .map((block) => {
+      const trimmed = block.trim()
+      if (!trimmed) return ''
+      if (/^<(h[1-6]|pre|blockquote|hr|ul|ol)/.test(trimmed)) return trimmed
+      if (/^<li>/.test(trimmed)) return `<ul>${trimmed}</ul>`
+      return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`
+    })
+    .join('\n')
+
+  return html
+}
+
 function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }

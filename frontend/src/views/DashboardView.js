@@ -380,6 +380,7 @@ function openProjectMenu(container, projectUuid) {
   const popover = document.createElement('div')
   popover.className = 'project-menu-popover'
   popover.innerHTML = `
+    <button type="button" class="project-menu-item" data-action="export-pdf">Export as PDF</button>
     <button type="button" class="project-menu-item" data-action="trash">Move to Trash</button>
     <button type="button" class="project-menu-item" data-action="detach">Detach from Writecraft</button>
   `
@@ -399,6 +400,11 @@ function openProjectMenu(container, projectUuid) {
     if (!popover.contains(e.target) && e.target !== btn) close()
   }
   setTimeout(() => document.addEventListener('click', outside), 0)
+
+  popover.querySelector('[data-action="export-pdf"]').addEventListener('click', () => {
+    close()
+    exportProjectAsPdf(projectUuid)
+  })
 
   popover.querySelector('[data-action="trash"]').addEventListener('click', () => {
     close()
@@ -459,4 +465,33 @@ function confirmDetach(container, projectUuid) {
 
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+async function exportProjectAsPdf(projectUuid) {
+  try {
+    const project = await api.getProject(projectUuid)
+    const docs = await api.listProjectDocuments(projectUuid)
+    if (!docs || docs.length === 0) {
+      window.alert('This project has no documents.')
+      return
+    }
+
+    // Fetch each document's content.
+    const documents = []
+    for (const d of docs) {
+      try {
+        const full = await api.getDocument(projectUuid, d.uuid)
+        documents.push({ title: full.title, content: full.content })
+      } catch (err) {
+        console.warn(`Could not load document ${d.uuid}:`, err)
+      }
+    }
+
+    const { generateProjectPdf } = await import('../export/pdf.js')
+    const blob = await generateProjectPdf(project.name || 'Project', documents)
+    const { downloadBlob, safeFilename } = await import('../export/formats.js')
+    downloadBlob(blob, safeFilename(project.name || 'project', 'pdf'))
+  } catch (err) {
+    window.alert('Could not export project: ' + (err.message || String(err)))
+  }
 }
