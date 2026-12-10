@@ -31,7 +31,14 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
   mountWritingArea(center, {
     onSaved: (saved) => {
       currentDoc = saved
-      renderInspector(right, { document: saved })
+      // Recompute analysis with the saved content, so the panel doesn't get stuck.
+      let analysis = null
+      try {
+        analysis = analyze(saved.content || '', getAnalysisOptions())
+      } catch (err) {
+        console.warn('Analysis after save failed:', err)
+      }
+      renderInspector(right, { document: saved, analysis })
     },
     onReloadRequested: () => {
       renderEditor(container, { projectUuid, docUuid })
