@@ -12,12 +12,18 @@ from backend.api.dependencies import get_db
 from backend.api.schemas.idea import (
     CATEGORIES,
     STATUSES,
+    ConvertIdeaRequest,
+    ConvertIdeaResponse,
     IdeaCreateRequest,
     IdeaResponse,
     IdeasSummary,
     IdeaUpdateRequest,
 )
+from backend.core.documents import service as doc_service
+from backend.core.projects import project as project_mod
 from backend.database.repositories import ideas as ideas_repo
+from backend.services import indexing
+from backend.storage import paths
 
 router = APIRouter(prefix="/ideas", tags=["ideas"])
 
@@ -160,3 +166,66 @@ def delete_idea(
     if row is None:
         raise HTTPException(status_code=404, detail=f"Idea {idea_id} not found")
     ideas_repo.delete(conn, idea_id)
+
+
+@router.post("/{idea_id}/convert", response_model=ConvertIdeaResponse)
+def convert_idea(
+    idea_id: str,
+    body: ConvertIdeaRequest,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> ConvertIdeaResponse:
+    """Convert an idea into a Markdown document inside a project."""
+    idea = ideas_repo.get(conn, idea_id)
+    if idea is None:
+        raise HTTPException(status_code=404, detail=f"Idea {idea_id} not found")
+
+    # Resolve project.
+    project_dir = paths.get_projects_root() / body.project_uuid
+    if not project_dir.is_dir():
+        raise HTTPException(
+            status_code=404, detail=f"Project {body.project_uuid} not found"
+        )
+    proj = project_mod.read_project(project_dir)
+    if not proj.is_valid:
+        raise HTTPException(status_code=409, detail="Project has an invalid manifest")
+
+    # Build the document content: title as H1, then the idea content as paragraphs.
+    doc_title = (body.title or idea["title"] or "Untitled").strip()
+    paragraphs = idea["content"].strip().split("\n\n")
+    md_content = f"# {doc_title}\n\n" + "\n\n".join(paragraphs) + "\n"
+
+    try:
+        created = doc_service.create_document(
+            conn,
+            body.project_uuid,
+            title=doc_title,
+            content=md_content,
+            folder=body.folder,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    # Reindex so the new document appears.
+    indexing.index_project(conn, proj)
+
+    # Update the idea: developed + references.
+    sc = created.sidecar
+    assert sc is not None
+    rel_path = str(created.path.relative_to(project_dir)).replace("\\", "/")
+    ideas_repo.update(
+        conn,
+        idea_id,
+        status="developed",
+        project_uuid=body.project_uuid,
+        document_uuid=sc.id,
+        updated_at=_now_iso(),
+    )
+
+    return ConvertIdeaResponse(
+        idea_id=idea_id,
+        document_uuid=sc.id,
+        document_path=rel_path,
+        project_uuid=body.project_uuid,
+    )

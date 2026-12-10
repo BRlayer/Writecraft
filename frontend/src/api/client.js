@@ -157,4 +157,5 @@ export const api = {
   updateIdea: (id, body) => request('PATCH', `/ideas/${id}`, { body }),
   deleteIdea: (id) => request('DELETE', `/ideas/${id}`),
   getIdeasSummary: () => request('GET', '/ideas/summary'),
+  convertIdea: (id, body) => request('POST', `/ideas/${id}/convert`, { body }),
 }

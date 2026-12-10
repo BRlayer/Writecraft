@@ -122,6 +122,7 @@ function renderList(container, ideas) {
               : ''
           }
           <div class="idea-actions">
+            <button type="button" class="btn btn-ghost btn-sm" data-convert="${idea.id}">Convert</button>
             <button type="button" class="btn btn-ghost btn-sm" data-edit="${idea.id}">Edit</button>
             <button type="button" class="btn btn-ghost btn-sm" data-archive="${idea.id}">${idea.status === 'archived' ? 'Unarchive' : 'Archive'}</button>
             <button type="button" class="btn btn-ghost btn-sm" data-delete="${idea.id}" style="color:var(--danger);">Delete</button>
@@ -163,6 +164,12 @@ function renderList(container, ideas) {
           window.alert('Could not delete idea: ' + errorMessage(err))
         }
       }
+    }
+    const convertBtn = e.target.closest('[data-convert]')
+    if (convertBtn) {
+    const idea = ideas.find((i) => i.id === convertBtn.dataset.convert)
+    if (idea) openConvertModal(idea, container)
+    return
     }
   })
 }
@@ -258,4 +265,95 @@ function escapeHtml(s) {
 
 function escapeAttr(s) {
   return String(s).replace(/"/g, '&quot;')
+}
+
+async function openConvertModal(idea, container) {
+  let projects = []
+  try {
+    projects = await api.listProjects()
+    projects = projects.filter((p) => p.valid && p.status === 'active')
+  } catch (err) {
+    window.alert('Could not load projects: ' + errorMessage(err))
+    return
+  }
+
+  if (projects.length === 0) {
+    window.alert('No active projects. Create a project first.')
+    return
+  }
+
+  const projectOptions = projects
+    .map((p) => `<option value="${p.uuid}">${escapeHtml(p.name || '(unnamed)')}</option>`)
+    .join('')
+
+  const body = `
+    <div class="form-field">
+      <label>Project</label>
+      <select id="convert-project" class="settings-select">${projectOptions}</select>
+    </div>
+    <div class="form-field">
+      <label>Folder</label>
+      <select id="convert-folder" class="settings-select">
+        <option value="Documents">Documents</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Document title</label>
+      <input type="text" id="convert-title" class="settings-input" value="${escapeAttr(idea.title || 'Untitled')}">
+    </div>
+  `
+
+  const modal = openModal({
+    title: 'Convert idea to document',
+    body,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: 'Convert',
+        primary: true,
+        onClick: async ({ close }) => {
+          const projectUuid = modal.element.querySelector('#convert-project').value
+          const folder = modal.element.querySelector('#convert-folder').value
+          const title = modal.element.querySelector('#convert-title').value.trim() || 'Untitled'
+
+          try {
+            const result = await api.convertIdea(idea.id, {
+              project_uuid: projectUuid,
+              folder,
+              title,
+            })
+            close()
+            await refresh(container)
+            window.location.hash = `#/projects/${result.project_uuid}/documents/${result.document_uuid}`
+          } catch (err) {
+            window.alert('Could not convert idea: ' + errorMessage(err))
+          }
+        },
+      },
+    ],
+  })
+
+  // Load folders when project changes.
+  const projectSelect = modal.element.querySelector('#convert-project')
+  const folderSelect = modal.element.querySelector('#convert-folder')
+
+  async function loadFolders() {
+    const pid = projectSelect.value
+    folderSelect.innerHTML = `<option value="Documents">Documents</option>`
+    if (!pid) return
+    try {
+      const folders = await api.listFolders(pid)
+      for (const f of folders || []) {
+        if (f.path.startsWith('.')) continue
+        const opt = document.createElement('option')
+        opt.value = f.path
+        opt.textContent = f.path
+        folderSelect.appendChild(opt)
+      }
+    } catch (err) {
+      console.warn('Could not load folders:', err)
+    }
+  }
+  projectSelect.addEventListener('change', loadFolders)
+  loadFolders()
 }

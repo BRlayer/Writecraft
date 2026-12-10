@@ -117,3 +117,55 @@ def test_summary(client):
     assert data["developed"] == 1
     assert data["archived"] == 1
     assert data["total"] == 3
+
+def test_convert_idea_to_document(client):
+    # Create a project.
+    pid = client.post(
+        "/api/projects", json={"name": "P", "type": "narrative"}
+    ).json()["uuid"]
+
+    # Create an idea.
+    idea = client.post(
+        "/api/ideas",
+        json={"title": "Opening", "content": "The city was quiet.\n\nThen it wasn't."},
+    ).json()
+
+    # Convert.
+    r = client.post(
+        f"/api/ideas/{idea['id']}/convert",
+        json={"project_uuid": pid, "folder": "Documents", "title": "Chapter 0"},
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["idea_id"] == idea["id"]
+    assert data["document_uuid"]
+    assert data["project_uuid"] == pid
+
+    # The document exists and has the content.
+    doc = client.get(f"/api/projects/{pid}/documents/{data['document_uuid']}")
+    assert doc.status_code == 200
+    assert "The city was quiet." in doc.json()["content"]
+    assert "# Chapter 0" in doc.json()["content"]
+
+    # The idea is now developed and references the document.
+    updated = client.get(f"/api/ideas/{idea['id']}").json()
+    assert updated["status"] == "developed"
+    assert updated["project_uuid"] == pid
+    assert updated["document_uuid"] == data["document_uuid"]
+
+
+def test_convert_idea_missing_project(client):
+    idea = client.post("/api/ideas", json={"content": "x"}).json()
+    r = client.post(
+        f"/api/ideas/{idea['id']}/convert",
+        json={"project_uuid": "does-not-exist"},
+    )
+    assert r.status_code == 404
+
+
+def test_convert_idea_missing_idea(client):
+    r = client.post(
+        "/api/ideas/does-not-exist/convert",
+        json={"project_uuid": "x"},
+    )
+    assert r.status_code == 404

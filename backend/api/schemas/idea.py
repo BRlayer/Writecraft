@@ -50,3 +50,17 @@ class IdeasSummary(BaseModel):
     developed: int = 0
     archived: int = 0
     total: int = 0
+
+class ConvertIdeaRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    project_uuid: str
+    folder: str = "Documents"
+    title: str | None = None  # if None, uses the idea's title
+
+
+class ConvertIdeaResponse(BaseModel):
+    idea_id: str
+    document_uuid: str
+    document_path: str
+    project_uuid: str
