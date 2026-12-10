@@ -5,6 +5,7 @@ const LS_KEY = 'writecraft-sidebar-expanded'
 const NAV_ITEMS = [
   { label: 'Dashboard', path: '/', icon: homeIcon() },
   { label: 'Progress', path: '/progress', icon: progressIcon() },
+  { label: 'Ideas', path: '/ideas', icon: ideasIcon() },
   { label: 'Achievements', path: '/achievements', icon: trophyIcon() },
   { label: 'Challenges', path: '/challenges', icon: targetIcon() },
   { label: 'Trash', path: '/trash', icon: trashIcon() },
@@ -133,4 +134,7 @@ function trophyIcon() {
 
 function targetIcon() {
   return `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`
+}
+function ideasIcon() {
+  return `<svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>`
 }

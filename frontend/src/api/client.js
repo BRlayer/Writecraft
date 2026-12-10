@@ -146,4 +146,15 @@ export const api = {
 
   deleteFolder: (projectUuid, folderPath) =>
     request('DELETE', `/projects/${projectUuid}/folders/${encodeURI(folderPath)}`),
+
+
+  listIdeas: (params = {}) => {
+    const qs = new URLSearchParams(params).toString()
+    return request('GET', `/ideas${qs ? '?' + qs : ''}`)
+  },
+  getIdea: (id) => request('GET', `/ideas/${id}`),
+  createIdea: (body) => request('POST', '/ideas', { body }),
+  updateIdea: (id, body) => request('PATCH', `/ideas/${id}`, { body }),
+  deleteIdea: (id) => request('DELETE', `/ideas/${id}`),
+  getIdeasSummary: () => request('GET', '/ideas/summary'),
 }

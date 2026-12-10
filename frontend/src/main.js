@@ -9,6 +9,7 @@ import { initToasts } from './components/Toasts.js'
 import { renderAchievements } from './views/AchievementsView.js'
 import { renderChallenges } from './views/ChallengesView.js'
 import { initDailyReminder } from './services/dailyReminder.js'
+import { renderIdeas } from './views/IdeasView.js'
 
 const app = document.getElementById('app')
 
@@ -25,6 +26,7 @@ function renderShell() {
 const router = new Router({
   '/': () => renderDashboard(document.getElementById('main')),
   '/progress': () => renderProgress(document.getElementById('main')),
+  '/ideas': () => renderIdeas(document.getElementById('main')),
   '/achievements': () => renderAchievements(document.getElementById('main')),
   '/challenges': () => renderChallenges(document.getElementById('main')),
   '/trash': () => renderTrash(document.getElementById('main')),
@@ -42,6 +44,9 @@ const router = new Router({
   },
 })
 
+
+
+
 // Apply persisted theme on startup.
 const savedTheme = localStorage.getItem('writecraft-theme')
 if (savedTheme) {
@@ -58,3 +63,18 @@ initDailyReminder()
 
 renderShell()
 router.start()
+
+// Global shortcut: Ctrl+Shift+I opens a new idea anywhere.
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'i') {
+    e.preventDefault()
+    if (window.location.hash === '#/ideas') {
+      // Already on the ideas view; trigger the new-idea button.
+      document.querySelector('#new-idea-btn')?.click()
+    } else {
+      window.location.hash = '#/ideas'
+      // After navigation, click the new-idea button.
+      setTimeout(() => document.querySelector('#new-idea-btn')?.click(), 200)
+    }
+  }
+})
