@@ -137,10 +137,10 @@
 - [ ] Implementar Meter Analyzer ajustado a la métrica española (sinalefa, hiato, acento de la última palabra, ajustes métricos).
 
 ## Etapa 8: Idea Vault, Exportaciones e Integraciones
-- [ ] Implementar "Idea Vault" (captura rápida, categorías, etiquetas, estados, asociación a proyectos).
-- [ ] Implementar la conversión de Ideas en Documentos dentro de un proyecto.
+- [x] Implementar "Idea Vault" (captura rápida, categorías, etiquetas, estados, asociación a proyectos).
+- [x] Implementar la conversión de Ideas en Documentos dentro de un proyecto.
 - [ ] Implementar exportación a PDF y otros formatos.
-- [ ] Definir, probar y documentar el comportamiento al mover proyectos entre dispositivos.
+- [~] Definir, probar y documentar el comportamiento al mover proyectos entre dispositivos.
 
 ## Etapa 9: Pruebas, Optimización y Empaquetado
 - [ ] Realizar pruebas exhaustivas de integridad de almacenamiento (reconstrucción de SQLite, sidecars huérfanos, IDs duplicados).
