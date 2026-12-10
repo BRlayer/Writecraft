@@ -136,7 +136,7 @@ def save_document(
         ) from exc
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-
+    
     # Heartbeat the active session for this document (best-effort).
     from backend.core.sessions import service as sessions_service
     active = sessions_service.get_active_for_document(conn, doc_uuid)
@@ -144,7 +144,15 @@ def save_document(
         try:
             sessions_service.heartbeat(conn, active.id)
         except Exception:
-            pass  # heartbeat is best-effort; don't fail the save
+            pass
+
+    # Evaluate active challenges (best-effort; never fail the save).
+    try:
+        from backend.core.gamification import challenges as ch_mod
+        ch_mod.evaluate_active(conn)
+    except Exception:
+        pass
+
 
     loc = doc_service.resolve_document(conn, project_uuid, doc_uuid)
     return _to_response(project_uuid, loc.rel_path, doc)

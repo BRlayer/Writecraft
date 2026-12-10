@@ -143,7 +143,8 @@ async function refresh(container) {
     }
 
     if (today.status === 'fulfilled') {
-      _setField(container, 'card-today', 'net_words', today.value.net_words)
+      const netWords = Math.max(0, today.value.net_words || 0)
+      _setField(container, 'card-today', 'net_words', netWords)
       _setField(container, 'card-today', 'active_seconds', _fmtDuration(today.value.active_seconds))
     } else {
       console.error('[dashboard] today failed:', today.reason)
