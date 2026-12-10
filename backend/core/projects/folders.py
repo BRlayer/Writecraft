@@ -6,12 +6,11 @@ inside them; empty folders are listed via list_folders().
 
 from __future__ import annotations
 
+import shutil
+from datetime import UTC, datetime
 from pathlib import Path
 
 from backend.storage.paths import sanitize_filename
-
-import shutil
-from datetime import UTC, datetime
 
 
 def create_folder(project_dir: Path, name: str, parent: str | None = None) -> str:

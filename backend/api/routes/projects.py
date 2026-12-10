@@ -453,10 +453,14 @@ def delete_folder(
     path: str,
     conn: sqlite3.Connection = Depends(get_db),
 ) -> FolderInfo:
-    _load_project_or_404(uuid)
+    proj = _load_project_or_404(uuid)
     project_dir = paths.get_projects_root() / uuid
     try:
         trash_path = folders_mod.delete_folder(project_dir, path)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # Reindex so documents inside the deleted folder are removed from the index.
+    indexing.index_project(conn, proj)
+
     return FolderInfo(path=trash_path)
