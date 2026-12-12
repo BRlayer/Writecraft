@@ -9,6 +9,9 @@ __pycache__/
 
 frontend/dist/
 
+ejecutar_dev.txt
+
+
 # Writecraft runtime (datos locales del usuario, no van al repo)
 *.writecraft.json
 .writecraft/
