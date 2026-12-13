@@ -1,0 +1,179 @@
+import { api } from '../../api/client.js'
+import { openModal } from '../../components/Modal.js'
+
+export async function renderChaptersTab(container, { projectUuid }) {
+  if (!projectUuid) {
+    container.innerHTML = `<div class="empty-state small">Select a project to plan chapters.</div>`
+    return
+  }
+
+  container.innerHTML = `
+    <div class="toolkit-tab-header">
+      <button type="button" class="btn btn-primary" id="new-chapter-btn">+ New chapter</button>
+    </div>
+    <div id="chapters-list"><div class="empty-state small">Loading…</div></div>
+  `
+
+  container.querySelector('#new-chapter-btn').addEventListener('click', async () => {
+    const [chapters, documents] = await Promise.all([
+      api.listChapters(projectUuid),
+      api.listProjectDocuments(projectUuid),
+    ])
+    openChapterModal(projectUuid, documents, null, () => refresh(container, projectUuid))
+  })
+
+  await refresh(container, projectUuid)
+}
+
+async function refresh(container, projectUuid) {
+  const list = container.querySelector('#chapters-list')
+  try {
+    const [chapters, documents] = await Promise.all([
+      api.listChapters(projectUuid),
+      api.listProjectDocuments(projectUuid),
+    ])
+    const docsById = Object.fromEntries(documents.map((d) => [d.uuid, d]))
+
+    if (!chapters || chapters.length === 0) {
+      list.innerHTML = `<div class="empty-state small">No chapters yet.</div>`
+      return
+    }
+
+    list.innerHTML = `
+      <div class="chapters-list">
+        ${chapters
+          .map(
+            (c) => `
+          <div class="chapter-row">
+            <div class="chapter-order">${c.order_index}</div>
+            <div class="chapter-info">
+              <h3 class="chapter-title">${escapeHtml(c.title)}</h3>
+              ${c.summary ? `<p class="chapter-summary">${escapeHtml(truncate(c.summary, 200))}</p>` : ''}
+              ${c.document_uuid && docsById[c.document_uuid] ? `<a class="chapter-doc-link" href="#/projects/${projectUuid}/documents/${c.document_uuid}">→ ${escapeHtml(docsById[c.document_uuid].title)}</a>` : ''}
+            </div>
+            <div class="chapter-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-edit="${c.id}">Edit</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-delete="${c.id}" style="color:var(--danger);">Delete</button>
+            </div>
+          </div>
+        `,
+          )
+          .join('')}
+      </div>
+    `
+
+    list.querySelectorAll('[data-edit]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const ch = chapters.find((x) => x.id === b.dataset.edit)
+        if (ch) openChapterModal(projectUuid, documents, ch, () => refresh(container, projectUuid))
+      })
+    })
+    list.querySelectorAll('[data-delete]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!window.confirm('Delete this chapter?')) return
+        try {
+          await api.deleteChapter(projectUuid, b.dataset.delete)
+          await refresh(container, projectUuid)
+        } catch (err) {
+          window.alert('Could not delete: ' + errorMessage(err))
+        }
+      })
+    })
+  } catch (err) {
+    list.innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+  }
+}
+
+function openChapterModal(projectUuid, documents, chapter, onSaved) {
+  const isEdit = !!chapter
+
+  const docOptions = `
+    <option value="">— No document —</option>
+    ${documents
+      .map(
+        (d) =>
+          `<option value="${d.uuid}" ${isEdit && chapter.document_uuid === d.uuid ? 'selected' : ''}>${escapeHtml(d.title)}</option>`
+      )
+      .join('')}
+  `
+
+  const body = `
+    <div class="form-field">
+      <label>Title</label>
+      <input type="text" id="ch-title" class="settings-input" value="${isEdit ? escapeAttr(chapter.title) : ''}" autofocus>
+    </div>
+    <div class="form-field">
+      <label>Order</label>
+      <input type="number" id="ch-order" class="settings-input" value="${isEdit ? chapter.order_index : 0}">
+    </div>
+    <div class="form-field">
+      <label>Linked document (optional)</label>
+      <select id="ch-doc" class="settings-select">${docOptions}</select>
+    </div>
+    <div class="form-field">
+      <label>Summary</label>
+      <textarea id="ch-summary" class="settings-input" rows="4">${isEdit ? escapeHtml(chapter.summary || '') : ''}</textarea>
+    </div>
+  `
+
+  const modal = openModal({
+    title: isEdit ? 'Edit chapter' : 'New chapter',
+    body,
+    width: 640,
+    actions: [
+      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      {
+        label: isEdit ? 'Save' : 'Create',
+        primary: true,
+        onClick: async ({ close }) => {
+          const title = modal.element.querySelector('#ch-title').value.trim()
+          if (!title) {
+            window.alert('Title is required.')
+            return
+          }
+          const docUuid = modal.element.querySelector('#ch-doc').value || null
+          const payload = {
+            title,
+            summary: modal.element.querySelector('#ch-summary').value,
+            order_index: Number(modal.element.querySelector('#ch-order').value) || 0,
+            document_uuid: docUuid,
+          }
+          try {
+            if (isEdit) {
+              if (!docUuid && chapter.document_uuid) payload.clear_document = true
+              await api.updateChapter(projectUuid, chapter.id, payload)
+            } else {
+              await api.createChapter(projectUuid, payload)
+            }
+            close()
+            onSaved()
+          } catch (err) {
+            window.alert('Could not save: ' + errorMessage(err))
+          }
+        },
+      },
+    ],
+  })
+
+  modal.element.querySelector('#ch-title').focus()
+}
+
+function truncate(s, n) {
+  return s.length > n ? s.slice(0, n - 1) + '…' : s
+}
+
+function errorMessage(err) {
+  const d = err?.data?.detail
+  if (typeof d === 'string') return d
+  if (Array.isArray(d)) return d.map((e) => e.msg || JSON.stringify(e)).join('; ')
+  if (d && typeof d === 'object') return JSON.stringify(d)
+  return err?.message || String(err)
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g, '&quot;')
+}

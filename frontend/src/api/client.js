@@ -206,4 +206,12 @@ export const api = {
     request('PATCH', `/projects/${projectUuid}/plots/${id}`, { body }),
   deletePlot: (projectUuid, id) =>
     request('DELETE', `/projects/${projectUuid}/plots/${id}`),
+
+  listChapters: (projectUuid) => request('GET', `/projects/${projectUuid}/chapters`),
+  createChapter: (projectUuid, body) =>
+    request('POST', `/projects/${projectUuid}/chapters`, { body }),
+  updateChapter: (projectUuid, id, body) =>
+    request('PATCH', `/projects/${projectUuid}/chapters/${id}`, { body }),
+  deleteChapter: (projectUuid, id) =>
+    request('DELETE', `/projects/${projectUuid}/chapters/${id}`),
 }
