@@ -189,4 +189,13 @@ export const api = {
     request('PATCH', `/projects/${projectUuid}/timeline/${id}`, { body }),
   deleteTimelineEvent: (projectUuid, id) =>
     request('DELETE', `/projects/${projectUuid}/timeline/${id}`),
+
+  listLocations: (projectUuid) =>
+    request('GET', `/projects/${projectUuid}/locations`),
+  createLocation: (projectUuid, body) =>
+    request('POST', `/projects/${projectUuid}/locations`, { body }),
+  updateLocation: (projectUuid, id, body) =>
+    request('PATCH', `/projects/${projectUuid}/locations/${id}`, { body }),
+  deleteLocation: (projectUuid, id) =>
+    request('DELETE', `/projects/${projectUuid}/locations/${id}`),
 }

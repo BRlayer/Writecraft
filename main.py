@@ -14,6 +14,7 @@ from backend.api.routes import (
     gamification,
     health,
     ideas,
+    locations,
     projects,
     relationships,
     sessions,
@@ -62,6 +63,7 @@ app.include_router(ideas.router, prefix="/api")
 app.include_router(characters.router, prefix="/api")
 app.include_router(relationships.router, prefix="/api")
 app.include_router(timeline.router, prefix="/api")
+app.include_router(locations.router, prefix="/api")
 
 def _frontend_dir() -> Path:
     dist = Path("frontend") / "dist"

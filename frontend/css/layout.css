@@ -2338,3 +2338,60 @@ body.focus-mode .writing-doc {
   display: flex;
   gap: var(--space-1);
 }
+
+/* ---------- Locations ---------- */
+
+.location-node {
+  border-left: 2px solid var(--border);
+  margin-left: calc(var(--depth, 0) * var(--space-4));
+  padding-left: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.location-node-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.location-kind-badge {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.location-kind-world { background: var(--accent-subtle); color: var(--accent-strong); }
+.location-kind-region { background: var(--warning-subtle, #f2e8d8); color: var(--warning, #9a6b2f); }
+.location-kind-city { background: var(--success-subtle, #e4ede2); color: var(--success, #4f7a4a); }
+.location-kind-building { background: var(--bg-subtle); color: var(--text-muted); }
+
+.location-name {
+  font-weight: var(--weight-medium);
+  flex: 1;
+}
+
+.location-node-actions {
+  display: flex;
+  gap: var(--space-1);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.location-node:hover .location-node-actions {
+  opacity: 1;
+}
+
+.location-desc {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.location-children {
+  margin-top: var(--space-1);
+}

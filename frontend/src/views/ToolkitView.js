@@ -2,12 +2,13 @@ import { renderCharactersTab } from './toolkit/CharactersTab.js'
 import { renderRelationshipsTab } from './toolkit/RelationshipsTab.js'
 import { renderTimelineTab } from './toolkit/TimelineTab.js'
 import { api } from '../api/client.js'
+import { renderLocationsTab } from './toolkit/LocationsTab.js'
 
 const TABS = [
   { id: 'characters', label: 'Characters', render: renderCharactersTab },
   { id: 'relationships', label: 'Relationships', render: renderRelationshipsTab },
+  { id: 'locations', label: 'Locations', render: renderLocationsTab },
   { id: 'timeline', label: 'Timeline', render: renderTimelineTab },
-  // Aquí se añadirán: Locations, Timeline, Poetry
 ]
 
 const ACTIVE_TAB_KEY = 'writecraft-toolkit-tab'
