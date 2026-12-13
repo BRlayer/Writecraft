@@ -1,10 +1,12 @@
 import { renderCharactersTab } from './toolkit/CharactersTab.js'
 import { renderRelationshipsTab } from './toolkit/RelationshipsTab.js'
+import { renderTimelineTab } from './toolkit/TimelineTab.js'
 import { api } from '../api/client.js'
 
 const TABS = [
   { id: 'characters', label: 'Characters', render: renderCharactersTab },
   { id: 'relationships', label: 'Relationships', render: renderRelationshipsTab },
+  { id: 'timeline', label: 'Timeline', render: renderTimelineTab },
   // Aquí se añadirán: Locations, Timeline, Poetry
 ]
 

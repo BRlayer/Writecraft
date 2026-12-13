@@ -19,6 +19,7 @@ from backend.api.routes import (
     sessions,
     stats,
     templates,
+    timeline,
     trash,
 )
 from backend.core.sessions import service as sessions_service
@@ -60,6 +61,7 @@ app.include_router(admin.router, prefix="/api")
 app.include_router(ideas.router, prefix="/api")
 app.include_router(characters.router, prefix="/api")
 app.include_router(relationships.router, prefix="/api")
+app.include_router(timeline.router, prefix="/api")
 
 def _frontend_dir() -> Path:
     dist = Path("frontend") / "dist"

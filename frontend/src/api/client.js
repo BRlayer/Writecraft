@@ -180,4 +180,13 @@ export const api = {
     request('PATCH', `/projects/${projectUuid}/relationships/${id}`, { body }),
   deleteRelationship: (projectUuid, id) =>
     request('DELETE', `/projects/${projectUuid}/relationships/${id}`),
+
+  listTimeline: (projectUuid) =>
+    request('GET', `/projects/${projectUuid}/timeline`),
+  createTimelineEvent: (projectUuid, body) =>
+    request('POST', `/projects/${projectUuid}/timeline`, { body }),
+  updateTimelineEvent: (projectUuid, id, body) =>
+    request('PATCH', `/projects/${projectUuid}/timeline/${id}`, { body }),
+  deleteTimelineEvent: (projectUuid, id) =>
+    request('DELETE', `/projects/${projectUuid}/timeline/${id}`),
 }
