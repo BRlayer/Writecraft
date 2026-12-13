@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.api.routes import (
     admin,
+    chapters,
     characters,
     documents,
     gamification,
@@ -66,6 +67,7 @@ app.include_router(relationships.router, prefix="/api")
 app.include_router(timeline.router, prefix="/api")
 app.include_router(locations.router, prefix="/api")
 app.include_router(plots.router, prefix="/api")
+app.include_router(chapters.router, prefix="/api")
 
 def _frontend_dir() -> Path:
     dist = Path("frontend") / "dist"
