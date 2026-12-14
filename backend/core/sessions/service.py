@@ -227,3 +227,21 @@ def get_active_for_document(
 ) -> SessionView | None:
     row = sessions_repo.get_active_for_document(conn, document_uuid)
     return _to_view(row) if row else None
+
+def update_active_session_progress(
+    conn: sqlite3.Connection, document_uuid: str
+) -> None:
+    """Update words_after of the active session for a document (without closing it)."""
+    session = sessions_repo.get_active_for_document(conn, document_uuid)
+    if session is None:
+        return
+    doc = docs_repo.get(conn, document_uuid)
+    if doc is None:
+        return
+    words_after = doc["word_count"] or 0
+    sessions_repo.update_progress(
+        conn,
+        session["id"],
+        words_after=words_after,
+        net_words=words_after - (session["words_before"] or 0),
+    )

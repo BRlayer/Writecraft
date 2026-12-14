@@ -153,6 +153,13 @@ def save_document(
     except Exception:
         pass
 
+    # Update the active session's progress so Today reflects live word count.
+    try:
+        from backend.core.sessions import service as sessions_service
+        sessions_service.update_active_session_progress(conn, doc_uuid)
+    except Exception:
+        pass
+
 
     loc = doc_service.resolve_document(conn, project_uuid, doc_uuid)
     return _to_response(project_uuid, loc.rel_path, doc)

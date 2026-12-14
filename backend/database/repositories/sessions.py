@@ -122,3 +122,16 @@ def avg_net_words(conn: sqlite3.Connection) -> float:
         "FROM writing_sessions WHERE ended_at IS NOT NULL"
     ).fetchone()
     return float(row["a"]) if row else 0.0
+
+def update_progress(
+    conn: sqlite3.Connection,
+    session_id: int,
+    *,
+    words_after: int,
+    net_words: int,
+) -> None:
+    conn.execute(
+        "UPDATE writing_sessions SET words_after = ?, net_words = ? "
+        "WHERE id = ? AND ended_at IS NULL",
+        (words_after, net_words, session_id),
+    )

@@ -122,15 +122,26 @@ def recent_sessions(
 def today(conn: sqlite3.Connection = Depends(get_db)) -> TodayResponse:
     key = date.today().isoformat()
     row = activity_repo.get(conn, key)
-    if row is None:
-        return TodayResponse(
-            date=key, net_words=0, active_seconds=0, sessions_count=0
-        )
+    base_net = row["net_words"] if row else 0
+    base_active = row["active_seconds"] if row else 0
+    base_sessions = row["sessions_count"] if row else 0
+
+    # Add the progress of any active session today.
+    active_sessions = conn.execute(
+        "SELECT net_words, active_seconds FROM writing_sessions "
+        "WHERE ended_at IS NULL AND started_at LIKE ?",
+        (f"{key}%",),
+    ).fetchall()
+    for s in active_sessions:
+        base_net += s["net_words"] or 0
+        base_active += s["active_seconds"] or 0
+        base_sessions += 1
+
     return TodayResponse(
         date=key,
-        net_words=row["net_words"],
-        active_seconds=row["active_seconds"],
-        sessions_count=row["sessions_count"],
+        net_words=base_net,
+        active_seconds=base_active,
+        sessions_count=base_sessions,
     )
 
 @router.get("/recent-documents", response_model=list[RecentDocument])
