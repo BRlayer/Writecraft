@@ -130,9 +130,9 @@
 - [~] Evaluar e integrar diccionarios locales / herramientas de análisis lingüístico (garantizando privacidad y cero envío de datos a la nube).
 
 ## Etapa 7: Narrative & Poetry Tools (Writer's Toolkit Avanzado)
-- [ ] Implementar Character Manager y Relationship Map (representación visual).
-- [ ] Implementar Worldbuilding y Location Manager.
-- [ ] Implementar Timeline, Plot Manager y Chapter Planner.
+- [x] Implementar Character Manager y Relationship Map (representación visual).
+- [x] Implementar Worldbuilding y Location Manager.
+- [x] Implementar Timeline, Plot Manager y Chapter Planner.
 - [ ] Implementar Poetry Tools: Syllable Counter, Rhyme Finder, Rhyme Scheme.
 - [ ] Implementar Meter Analyzer ajustado a la métrica española (sinalefa, hiato, acento de la última palabra, ajustes métricos).
 
