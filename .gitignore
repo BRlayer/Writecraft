@@ -36,3 +36,7 @@ htmlcov/
 
 # Ruff
 .ruff_cache/
+
+# Re-include toolkit data (rhymes dict is a source asset)
+!frontend/src/toolkit/data/
+!frontend/src/toolkit/data/rhymes.json
