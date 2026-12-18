@@ -1,9 +1,12 @@
 /**
- * Inspector panel: metadata + text analysis + adverb highlight toggle.
+ * Inspector panel: metadata + text analysis + poetry tools.
  */
+
+import { renderPoetryPanel } from '../views/toolkit/PoetryPanel.js'
 
 const ANALYSIS_OPEN_KEY = 'writecraft-toolkit-analysis-open'
 const ADVERB_HIGHLIGHT_KEY = 'writecraft-toolkit-highlight-adverbs'
+const INSPECTOR_TAB_KEY = 'writecraft-inspector-tab'
 
 export function renderInspector(container, { document: doc, analysis = null }) {
   if (!doc) {
@@ -16,50 +19,81 @@ export function renderInspector(container, { document: doc, analysis = null }) {
     return
   }
 
+  const activeTab = localStorage.getItem(INSPECTOR_TAB_KEY) || 'info'
+
+  container.innerHTML = `
+    <div class="panel-header"><span>Inspector</span></div>
+    <div class="inspector-tabs">
+      <button type="button" class="inspector-tab ${activeTab === 'info' ? 'active' : ''}" data-tab="info">Info</button>
+      <button type="button" class="inspector-tab ${activeTab === 'poetry' ? 'active' : ''}" data-tab="poetry">Poetry</button>
+    </div>
+    <div class="panel-body inspector-tab-content" id="inspector-tab-content"></div>
+  `
+
+  const tabsEl = container.querySelector('.inspector-tabs')
+  const contentEl = container.querySelector('#inspector-tab-content')
+
+  function showTab(tabId) {
+    localStorage.setItem(INSPECTOR_TAB_KEY, tabId)
+    tabsEl.querySelectorAll('.inspector-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tabId)
+    })
+    contentEl.innerHTML = ''
+    if (tabId === 'poetry') {
+      renderPoetryPanel(contentEl)
+    } else {
+      renderInfoTab(contentEl, { doc, analysis })
+    }
+  }
+
+  tabsEl.querySelectorAll('.inspector-tab').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab))
+  })
+
+  showTab(activeTab)
+}
+
+function renderInfoTab(container, { doc, analysis }) {
   const analysisEnabled = localStorage.getItem('writecraft-toolkit-analysis-enabled') !== '0'
   const analysisOpen = localStorage.getItem(ANALYSIS_OPEN_KEY) !== '0'
   const adverbHighlight = localStorage.getItem(ADVERB_HIGHLIGHT_KEY) === '1'
 
   container.innerHTML = `
-    <div class="panel-header"><span>Inspector</span></div>
-    <div class="panel-body">
-      <dl class="inspector-list">
-        <dt>Title</dt><dd>${escapeHtml(doc.title)}</dd>
-        <dt>Path</dt><dd><code>${escapeHtml(doc.path)}</code></dd>
-        <dt>Words</dt><dd>${doc.word_count}</dd>
-        <dt>Format</dt><dd>${escapeHtml(doc.format)}</dd>
-        <dt>Updated</dt><dd>${escapeHtml(doc.updated_at)}</dd>
-        <dt>UUID</dt><dd><code>${escapeHtml(doc.uuid)}</code></dd>
-      </dl>
+    <dl class="inspector-list">
+      <dt>Title</dt><dd>${escapeHtml(doc.title)}</dd>
+      <dt>Path</dt><dd><code>${escapeHtml(doc.path)}</code></dd>
+      <dt>Words</dt><dd>${doc.word_count}</dd>
+      <dt>Format</dt><dd>${escapeHtml(doc.format)}</dd>
+      <dt>Updated</dt><dd>${escapeHtml(doc.updated_at)}</dd>
+      <dt>UUID</dt><dd><code>${escapeHtml(doc.uuid)}</code></dd>
+    </dl>
 
-      <div class="inspector-toolbar">
-        <label class="inspector-toggle">
-          <input type="checkbox" id="highlight-adverbs-toggle" ${adverbHighlight ? 'checked' : ''}>
-          <span>Highlight adverbs (-mente)</span>
-        </label>
-        <button type="button" class="inspector-clear-btn" id="clear-adverb-highlights" title="Remove highlights">✕</button>
-      </div>
-
-      ${
-        analysisEnabled
-          ? `
-        <div class="analysis-panel" id="analysis-panel">
-          <button type="button" class="analysis-toggle" id="analysis-toggle" aria-expanded="${analysisOpen}">
-            <span>Text analysis</span>
-            <span class="analysis-toggle-icon">${analysisOpen ? '▾' : '▸'}</span>
-          </button>
-          <div class="analysis-content" id="analysis-content" ${analysisOpen ? '' : 'hidden'}>
-            <div class="empty-state small" id="analysis-empty">Loading…</div>
-            <div id="analysis-data" hidden></div>
-          </div>
-        </div>
-      `
-          : ''
-      }
+    <div class="inspector-toolbar">
+      <label class="inspector-toggle">
+        <input type="checkbox" id="highlight-adverbs-toggle" ${adverbHighlight ? 'checked' : ''}>
+        <span>Highlight adverbs (-mente)</span>
+      </label>
+      <button type="button" class="inspector-clear-btn" id="clear-adverb-highlights" title="Remove highlights">✕</button>
     </div>
+
+    ${
+      analysisEnabled
+        ? `
+      <div class="analysis-panel" id="analysis-panel">
+        <button type="button" class="analysis-toggle" id="analysis-toggle" aria-expanded="${analysisOpen}">
+          <span>Text analysis</span>
+          <span class="analysis-toggle-icon">${analysisOpen ? '▾' : '▸'}</span>
+        </button>
+        <div class="analysis-content" id="analysis-content" ${analysisOpen ? '' : 'hidden'}>
+          <div class="empty-state small" id="analysis-empty">Loading…</div>
+          <div id="analysis-data" hidden></div>
+        </div>
+      </div>
+    `
+        : ''
+    }
   `
 
-  // Adverb highlight toggle.
   const adverbToggle = container.querySelector('#highlight-adverbs-toggle')
   const clearBtn = container.querySelector('#clear-adverb-highlights')
 
@@ -70,7 +104,6 @@ export function renderInspector(container, { document: doc, analysis = null }) {
       new CustomEvent('writecraft-adverb-highlight-changed', { detail: { enabled } }),
     )
   })
-
   clearBtn.addEventListener('click', () => {
     adverbToggle.checked = false
     localStorage.setItem(ADVERB_HIGHLIGHT_KEY, '0')
@@ -79,7 +112,6 @@ export function renderInspector(container, { document: doc, analysis = null }) {
     )
   })
 
-  // Analysis panel toggle.
   if (analysisEnabled) {
     const toggle = container.querySelector('#analysis-toggle')
     const content = container.querySelector('#analysis-content')
@@ -90,7 +122,6 @@ export function renderInspector(container, { document: doc, analysis = null }) {
       toggle.querySelector('.analysis-toggle-icon').textContent = open ? '▾' : '▸'
       localStorage.setItem(ANALYSIS_OPEN_KEY, open ? '1' : '0')
     })
-
     if (analysis) {
       renderAnalysis(container, analysis)
     }

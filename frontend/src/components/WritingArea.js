@@ -66,6 +66,8 @@ export function mountWritingArea(container, { onSaved, onReloadRequested, onAnal
     },
   })
 
+  window.__writecraftEditor = editorInstance
+
   // Single, named listener so destroyWritingArea can remove it.
   spellcheckListenerRef = (e) => {
     const enabled = e.detail.enabled
@@ -221,6 +223,7 @@ export function destroyWritingArea() {
     adverbHighlightListenerRef = null
   }
 
+  window.__writecraftEditor = null
   toolbarController = null
   currentContext = null
   saveButton = null

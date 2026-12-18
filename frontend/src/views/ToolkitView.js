@@ -5,6 +5,7 @@ import { api } from '../api/client.js'
 import { renderLocationsTab } from './toolkit/LocationsTab.js'
 import { renderPlotsTab } from './toolkit/PlotsTab.js'
 import { renderChaptersTab } from './toolkit/ChaptersTab.js'
+import { renderPoetryTab } from './toolkit/PoetryTab.js'
 
 const TABS = [
   { id: 'characters', label: 'Characters', render: renderCharactersTab },
@@ -13,6 +14,7 @@ const TABS = [
   { id: 'timeline', label: 'Timeline', render: renderTimelineTab },
   { id: 'plots', label: 'Plots', render: renderPlotsTab },
   { id: 'chapters', label: 'Chapters', render: renderChaptersTab },
+  { id: 'poetry', label: 'Poetry', render: renderPoetryTab },
 ]
 
 const ACTIVE_TAB_KEY = 'writecraft-toolkit-tab'
