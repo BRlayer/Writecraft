@@ -1,19 +1,20 @@
 import { api } from '../../api/client.js'
+import { t } from '../../i18n/index.js'
 
 const TOGGLES = [
-  { key: 'enabled', label: 'Gamification enabled' },
-  { key: 'streaks_enabled', label: 'Streaks' },
-  { key: 'achievements_enabled', label: 'Achievements' },
-  { key: 'challenges_enabled', label: 'Challenges' },
-  { key: 'ip_enabled', label: 'Ink Points' },
-  { key: 'daily_goal_enabled', label: 'Daily goal' },
-  { key: 'weekly_goal_enabled', label: 'Weekly goal' },
-  { key: 'notifications_in_app', label: 'In-app notifications' },
-  { key: 'notifications_desktop', label: 'Desktop notifications (off by default)' },
+  { key: 'enabled', label: () => t('settings.gamification.toggleEnabled') },
+  { key: 'streaks_enabled', label: () => t('settings.gamification.toggleStreaks') },
+  { key: 'achievements_enabled', label: () => t('settings.gamification.toggleAchievements') },
+  { key: 'challenges_enabled', label: () => t('settings.gamification.toggleChallenges') },
+  { key: 'ip_enabled', label: () => t('settings.gamification.toggleIp') },
+  { key: 'daily_goal_enabled', label: () => t('settings.gamification.toggleDailyGoal') },
+  { key: 'weekly_goal_enabled', label: () => t('settings.gamification.toggleWeeklyGoal') },
+  { key: 'notifications_in_app', label: () => t('settings.gamification.toggleNotificationsInApp') },
+  { key: 'notifications_desktop', label: () => t('settings.gamification.toggleNotificationsDesktop') },
 ]
 
 export async function renderGamificationTab(container) {
-  container.innerHTML = `<div class="empty-state small">Loading…</div>`
+  container.innerHTML = `<div class="empty-state small">${t('settings.loading')}</div>`
 
   try {
     const state = await api.getGamificationState()
@@ -21,22 +22,21 @@ export async function renderGamificationTab(container) {
     const goals = state.goals
 
     container.innerHTML = `
-      <h2>Gamification</h2>
+      <h2>${t('settings.gamification.title')}</h2>
 
       <div class="settings-field">
-        <label class="settings-label">Components</label>
+        <label class="settings-label">${t('settings.gamification.components')}</label>
         <div class="settings-toggles">
           ${TOGGLES.map(
-            (t) => `
+            (tog) => `
             <label class="settings-toggle">
-              <input type="checkbox" data-toggle="${t.key}" ${s[t.key] === '1' ? 'checked' : ''}>
-              <span>${t.label}</span>
+              <input type="checkbox" data-toggle="${tog.key}" ${s[tog.key] === '1' ? 'checked' : ''}>
+              <span>${tog.label()}</span>
             </label>
             ${
-              t.key === 'notifications_desktop'
+              tog.key === 'notifications_desktop'
                 ? `<p class="settings-hint" style="margin-left: calc(var(--space-2) + 18px); margin-bottom: var(--space-2);">
-                     You'll get a reminder if you haven't reached your daily goal by the end of the day.
-                     Requires browser permission.
+                     ${t('settings.gamification.desktopHint')}
                    </p>`
                 : ''
             }
@@ -46,20 +46,18 @@ export async function renderGamificationTab(container) {
       </div>
 
       <div class="settings-field">
-        <label class="settings-label">Daily goal (words)</label>
+        <label class="settings-label">${t('settings.gamification.dailyGoal')}</label>
         <input type="number" class="settings-input" id="daily-goal"
                min="1" max="100000" value="${goals.daily_words?.target ?? 300}">
       </div>
 
       <div class="settings-field">
-        <label class="settings-label">Weekly goal (words)</label>
+        <label class="settings-label">${t('settings.gamification.weeklyGoal')}</label>
         <input type="number" class="settings-input" id="weekly-goal"
                min="1" max="1000000" value="${goals.weekly_words?.target ?? 2000}">
       </div>
 
-      <p class="settings-hint">
-        Gamification can be disabled entirely. It never blocks writing.
-      </p>
+      <p class="settings-hint">${t('settings.gamification.footerHint')}</p>
     `
 
     container.querySelectorAll('[data-toggle]').forEach((el) => {
@@ -69,7 +67,7 @@ export async function renderGamificationTab(container) {
 
         if (key === 'notifications_desktop' && checked) {
           if (!('Notification' in window)) {
-            window.alert('This browser does not support desktop notifications.')
+            window.alert(t('settings.gamification.noNotificationSupport'))
             el.checked = false
             return
           }
@@ -77,12 +75,12 @@ export async function renderGamificationTab(container) {
             const perm = await Notification.requestPermission()
             if (perm !== 'granted') {
               window.alert(
-                'Permission not granted. You can enable notifications later in your browser settings.',
+                window.alert(t('settings.gamification.permissionDenied'))
               )
             }
           } else if (Notification.permission === 'denied') {
             window.alert(
-              'Desktop notifications are blocked in your browser. Enable them in browser settings to receive reminders.',
+              window.alert(t('settings.gamification.permissionBlocked'))
             )
           }
         }
@@ -103,6 +101,6 @@ export async function renderGamificationTab(container) {
     dailyInput.addEventListener('change', () => saveGoal(dailyInput, 'daily_words'))
     weeklyInput.addEventListener('change', () => saveGoal(weeklyInput, 'weekly_words'))
   } catch (err) {
-    container.innerHTML = `<div class="empty-state small">Error: ${String(err)}</div>`
+    container.innerHTML = `<div class="empty-state small">${t('settings.error', { detail: String(err) })}</div>`
   }
 }

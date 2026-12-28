@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.js'
+
 const LS_PREFIX = 'writecraft-toolkit-'
 
 function getSetting(key, defaultValue) {
@@ -22,63 +24,53 @@ export function renderToolkitTab(container) {
   const topLongest = getSetting('analysis-top-longest', 5)
 
   container.innerHTML = `
-    <h2>Writer's Toolkit</h2>
+    <h2>${t('settings.toolkit.title')}</h2>
 
     <section class="settings-section">
-      <h3>Text analysis</h3>
+      <h3>${t('settings.toolkit.textAnalysis')}</h3>
 
       <div class="settings-field">
         <label class="settings-toggle">
           <input type="checkbox" id="tk-analysis-enabled" ${showAnalysis ? 'checked' : ''}>
-          <span>Show text analysis panel in the editor inspector</span>
+          <span>${t('settings.toolkit.showPanel')}</span>
         </label>
-        <p class="settings-hint">
-          When enabled, the inspector shows lexical diversity, repeated words,
-          adverbs, and longest sentences for the open document.
-        </p>
+        <p class="settings-hint">${t('settings.toolkit.showPanelHint')}</p>
       </div>
 
       <div class="settings-field">
         <label class="settings-toggle">
           <input type="checkbox" id="tk-ignore-stopwords" ${ignoreStopwords ? 'checked' : ''}>
-          <span>Ignore common words in repetitions</span>
+          <span>${t('settings.toolkit.ignoreStopwords')}</span>
         </label>
-        <p class="settings-hint">
-          Skips words like "que", "de", "la", "el", etc. when detecting repetitions.
-        </p>
+        <p class="settings-hint">${t('settings.toolkit.ignoreStopwordsHint')}</p>
       </div>
 
       <div class="settings-field">
-        <label class="settings-label">Minimum word length for repetitions</label>
+        <label class="settings-label">${t('settings.toolkit.minWordLength')}</label>
         <input type="number" class="settings-input" id="tk-min-word-length"
                min="1" max="20" value="${minWordLength}">
-        <p class="settings-hint">Words shorter than this are not considered repetitions.</p>
+        <p class="settings-hint">${t('settings.toolkit.minWordLengthHint')}</p>
       </div>
 
       <div class="settings-field">
-        <label class="settings-label">Minimum count for repetitions</label>
+        <label class="settings-label">${t('settings.toolkit.minCount')}</label>
         <input type="number" class="settings-input" id="tk-min-count"
                min="2" max="50" value="${minCount}">
-        <p class="settings-hint">A word must appear at least this many times to be listed.</p>
+        <p class="settings-hint">${t('settings.toolkit.minCountHint')}</p>
       </div>
 
       <div class="settings-field">
-        <label class="settings-label">Longest sentences to show</label>
+        <label class="settings-label">${t('settings.toolkit.topLongest')}</label>
         <input type="number" class="settings-input" id="tk-top-longest"
                min="1" max="20" value="${topLongest}">
-        <p class="settings-hint">How many of the longest sentences to list.</p>
+        <p class="settings-hint">${t('settings.toolkit.topLongestHint')}</p>
       </div>
     </section>
 
     <section class="settings-section">
-      <h3>Other tools</h3>
-      <p class="settings-hint">
-        Writing prompts, random generator, snippets and exercises are available
-        from the Writer's Toolkit page (coming soon).
-      </p>
-      <p class="settings-hint">
-        A local dictionary for advanced spellcheck is planned for a future version.
-      </p>
+      <h3>${t('settings.toolkit.otherTools')}</h3>
+      <p class="settings-hint">${t('settings.toolkit.otherToolsHint1')}</p>
+      <p class="settings-hint">${t('settings.toolkit.otherToolsHint2')}</p>
     </section>
   `
 

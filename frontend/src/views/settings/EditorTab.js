@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.js'
+
 export function renderEditorTab(container) {
   const saveMode = localStorage.getItem('writecraft-save-mode') || 'hybrid'
   const saveInterval = localStorage.getItem('writecraft-save-interval') || '30'
@@ -5,47 +7,41 @@ export function renderEditorTab(container) {
   const spellcheckEnabled = localStorage.getItem('writecraft-spellcheck') !== '0'
 
   container.innerHTML = `
-    <h2>Editor</h2>
+    <h2>${t('settings.editor.title')}</h2>
 
     <div class="settings-field">
-      <label class="settings-label">Save mode</label>
+      <label class="settings-label">${t('settings.editor.saveMode')}</label>
       <select class="settings-select" id="save-mode">
-        <option value="manual" ${saveMode === 'manual' ? 'selected' : ''}>Manual</option>
-        <option value="auto" ${saveMode === 'auto' ? 'selected' : ''}>Automatic</option>
-        <option value="hybrid" ${saveMode === 'hybrid' ? 'selected' : ''}>Hybrid (recommended)</option>
+        <option value="manual" ${saveMode === 'manual' ? 'selected' : ''}>${t('settings.editor.saveModeManual')}</option>
+        <option value="auto" ${saveMode === 'auto' ? 'selected' : ''}>${t('settings.editor.saveModeAuto')}</option>
+        <option value="hybrid" ${saveMode === 'hybrid' ? 'selected' : ''}>${t('settings.editor.saveModeHybrid')}</option>
       </select>
-      <p class="settings-hint">Hybrid: manual save + safety save every N seconds.</p>
+      <p class="settings-hint">${t('settings.editor.saveModeHint')}</p>
     </div>
 
     <div class="settings-field">
-      <label class="settings-label">Safety save interval (seconds)</label>
+      <label class="settings-label">${t('settings.editor.saveInterval')}</label>
       <input type="number" class="settings-input" id="save-interval" min="10" max="300" value="${saveInterval}">
     </div>
 
     <div class="settings-field">
-      <label class="settings-label">Reading width</label>
+      <label class="settings-label">${t('settings.editor.readingWidth')}</label>
       <select class="settings-select" id="reading-width">
-        <option value="narrow" ${readingWidth === 'narrow' ? 'selected' : ''}>Narrow (60ch)</option>
-        <option value="normal" ${readingWidth === 'normal' ? 'selected' : ''}>Normal (68ch)</option>
-        <option value="wide" ${readingWidth === 'wide' ? 'selected' : ''}>Wide (80ch)</option>
+        <option value="narrow" ${readingWidth === 'narrow' ? 'selected' : ''}>${t('settings.editor.readingWidthNarrow')}</option>
+        <option value="normal" ${readingWidth === 'normal' ? 'selected' : ''}>${t('settings.editor.readingWidthNormal')}</option>
+        <option value="wide" ${readingWidth === 'wide' ? 'selected' : ''}>${t('settings.editor.readingWidthWide')}</option>
       </select>
     </div>
 
     <div class="settings-field">
       <label class="settings-toggle">
         <input type="checkbox" id="spellcheck-toggle" ${spellcheckEnabled ? 'checked' : ''}>
-        <span>Spellcheck (Spanish)</span>
+        <span>${t('settings.editor.spellcheck')}</span>
       </label>
-      <p class="settings-hint">
-        Uses the browser's built-in spellchecker with Spanish dictionary.
-        Turn off if you write in another language or find it distracting.
-      </p>
+      <p class="settings-hint">${t('settings.editor.spellcheckHint')}</p>
     </div>
 
-    <p class="settings-hint">
-      Save mode, interval and reading width are saved in your browser.
-      In a future version they will move to a server-side settings file.
-    </p>
+    <p class="settings-hint">${t('settings.editor.storageHint')}</p>
   `
 
   container.querySelector('#save-mode').addEventListener('change', (e) => {

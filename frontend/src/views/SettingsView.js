@@ -4,14 +4,15 @@ import { renderStorageTab } from './settings/StorageTab.js'
 import { renderGamificationTab } from './settings/GamificationTab.js'
 import { renderDangerZoneTab } from './settings/DangerZoneTab.js'
 import { renderToolkitTab } from './settings/ToolkitTab.js'
+import { t } from '../i18n/index.js'
 
 const TABS = [
-  { id: 'appearance', label: 'Appearance', render: renderAppearanceTab },
-  { id: 'editor', label: 'Editor', render: renderEditorTab },
-  { id: 'toolkit', label: "Writer's Toolkit", render: renderToolkitTab },
-  { id: 'storage', label: 'Storage', render: renderStorageTab },
-  { id: 'gamification', label: 'Gamification', render: renderGamificationTab },
-  { id: 'danger', label: 'Danger Zone', render: renderDangerZoneTab, danger: true },
+  { id: 'appearance', label: () => t('settings.tab.appearance'), render: renderAppearanceTab },
+  { id: 'editor', label: () => t('settings.tab.editor'), render: renderEditorTab },
+  { id: 'toolkit', label: () => t('settings.tab.toolkit'), render: renderToolkitTab },
+  { id: 'storage', label: () => t('settings.tab.storage'), render: renderStorageTab },
+  { id: 'gamification', label: () => t('settings.tab.gamification'), render: renderGamificationTab },
+  { id: 'danger', label: () => t('settings.tab.danger'), render: renderDangerZoneTab, danger: true },
 ]
 
 const ACTIVE_TAB_KEY = 'writecraft-settings-tab'
@@ -24,10 +25,10 @@ export async function renderSettings(container) {
       <div class="settings-layout">
         <aside class="settings-tabs" id="settings-tabs">
           ${TABS.map(
-            (t) => `
-            <button type="button" class="settings-tab ${t.danger ? 'danger' : ''} ${t.id === activeId ? 'active' : ''}"
-                    data-tab="${t.id}">
-              ${t.label}
+            (tab) => `
+            <button type="button" class="settings-tab ${tab.danger ? 'danger' : ''} ${tab.id === activeId ? 'active' : ''}"
+                    data-tab="${tab.id}">
+              ${tab.label()}
             </button>
           `,
           ).join('')}
@@ -41,16 +42,16 @@ export async function renderSettings(container) {
   const contentEl = container.querySelector('#settings-content')
 
   async function showTab(id) {
-    const tab = TABS.find((t) => t.id === id) || TABS[0]
+    const tab = TABS.find((x) => x.id === id) || TABS[0]
     localStorage.setItem(ACTIVE_TAB_KEY, tab.id)
     tabsEl.querySelectorAll('.settings-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab.id)
     })
-    contentEl.innerHTML = `<div class="empty-state small">Loading…</div>`
+    contentEl.innerHTML = `<div class="empty-state small">${t('settings.loading')}</div>`
     try {
       await tab.render(contentEl, { onNavigate: showTab })
     } catch (err) {
-      contentEl.innerHTML = `<div class="empty-state small">Error: ${String(err)}</div>`
+      contentEl.innerHTML = `<div class="empty-state small">${t('settings.error', { detail: String(err) })}</div>`
     }
   }
 
