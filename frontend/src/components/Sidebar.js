@@ -1,16 +1,17 @@
 import { api } from '../api/client.js'
+import { t } from '../i18n/index.js'
 
 const LS_KEY = 'writecraft-sidebar-expanded'
 
 const NAV_ITEMS = [
-  { label: 'Dashboard', path: '/', icon: homeIcon() },
-  { label: 'Progress', path: '/progress', icon: progressIcon() },
-  { label: 'Ideas', path: '/ideas', icon: ideasIcon() },
-  { label: 'Toolkit', path: '/toolkit', icon: toolkitIcon() },
-  { label: 'Achievements', path: '/achievements', icon: trophyIcon() },
-  { label: 'Challenges', path: '/challenges', icon: targetIcon() },
-  { label: 'Trash', path: '/trash', icon: trashIcon() },
-  { label: 'Settings', path: '/settings', icon: settingsIcon() },
+  { label: () => t('nav.dashboard'), path: '/', icon: homeIcon() },
+  { label: () => t('nav.progress'), path: '/progress', icon: progressIcon() },
+  { label: () => t('nav.ideas'), path: '/ideas', icon: ideasIcon() },
+  { label: () => t('nav.toolkit'), path: '/toolkit', icon: toolkitIcon() },
+  { label: () => t('nav.achievements'), path: '/achievements', icon: trophyIcon() },
+  { label: () => t('nav.challenges'), path: '/challenges', icon: targetIcon() },
+  { label: () => t('nav.trash'), path: '/trash', icon: trashIcon() },
+  { label: () => t('nav.settings'), path: '/settings', icon: settingsIcon() },
 ]
 
 let currentRecentDocuments = []
@@ -24,25 +25,25 @@ export function renderSidebar(container) {
   container.innerHTML = `
     <div class="sidebar-header">
       <span class="sidebar-logo">Writecraft</span>
-      <button type="button" class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar">
+      <button type="button" class="sidebar-toggle" id="sidebar-toggle" title="${t('nav.toggleSidebar')}">
         ${expanded ? collapseIcon() : expandIcon()}
       </button>
     </div>
     <nav>
       ${NAV_ITEMS.map(
         (item) => `
-        <a href="#${item.path}" data-nav="${item.path}" data-tooltip="${item.label}"
+        <a href="#${item.path}" data-nav="${item.path}" data-tooltip="${item.label()}"
           ${isActive(current, item.path) ? 'aria-current="page"' : ''}>
           ${item.icon}
-          <span class="sidebar-label">${item.label}</span>
+          <span class="sidebar-label">${item.label()}</span>
         </a>
       `,
       ).join('')}
     </nav>
     <div class="sidebar-recent" id="sidebar-recent">
-      <div class="sidebar-recent-title">Recent</div>
+      <div class="sidebar-recent-title">${t('nav.recent')}</div>
       <ul class="sidebar-recent-list" id="sidebar-recent-list">
-        <li><span class="sidebar-label" style="padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted);">Loading…</span></li>
+        <li><span class="sidebar-label" style="padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted);">${t('common.loading')}</span></li>
       </ul>
     </div>
   `
@@ -64,7 +65,7 @@ async function loadRecentDocuments() {
     const list = document.getElementById('sidebar-recent-list')
     if (!list) return
     if (currentRecentDocuments.length === 0) {
-      list.innerHTML = `<li><span class="sidebar-label" style="padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted);">No recent documents</span></li>`
+      list.innerHTML = `<li><span class="sidebar-label" style="padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted);">${t('nav.recentError')}</span></li>`
       return
     }
     list.innerHTML = currentRecentDocuments

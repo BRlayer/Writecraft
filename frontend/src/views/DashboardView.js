@@ -3,6 +3,8 @@ import { openModal } from '../components/Modal.js'
 import { renderWeeklyChart } from '../components/charts/WeeklyChart.js'
 import { renderGamificationSection, refreshGamificationWidgets } from '../components/GamificationWidgets.js'
 import { toastNewNotifications } from '../components/Toasts.js'
+import { t } from '../i18n/index.js'
+
 
 const POLL_MS = 30_000
 
@@ -13,7 +15,7 @@ export async function renderDashboard(container) {
 
   const now = new Date()
   const hour = now.getHours()
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const greeting = hour < 12 ? t('dashboard.greetingMorning') : hour < 18 ? t('dashboard.greetingAfternoon') : t('dashboard.greetingEvening')
   const dateStr = now.toLocaleDateString(undefined, {
     weekday: 'long',
     year: 'numeric',
@@ -29,28 +31,28 @@ export async function renderDashboard(container) {
             <h1>${greeting}</h1>
             <p class="dashboard-date">${dateStr}</p>
           </div>
-          <button type="button" class="btn btn-primary" id="new-project-btn">+ New project</button>
+          <button type="button" class="btn btn-primary" id="new-project-btn">${t('dashboard.newProject')}</button>
         </div>
       </header>
 
       <section class="dashboard-grid">
         <div class="dash-card" id="card-today">
-          <div class="dash-card-label">Today</div>
+          <div class="dash-card-label">${t('dashboard.today')}</div>
           <div class="dash-card-value" data-field="net_words">—</div>
           <div class="dash-card-sub" data-field="active_seconds">—</div>
         </div>
         <div class="dash-card" id="card-streak">
-          <div class="dash-card-label">Streak</div>
+          <div class="dash-card-label">${t('dashboard.streak')}</div>
           <div class="dash-card-value" data-field="current_streak">—</div>
-          <div class="dash-card-sub">days in a row</div>
+          <div class="dash-card-sub">${t('dashboard.streakSub')}</div>
         </div>
         <div class="dash-card" id="card-record">
-          <div class="dash-card-label">Personal record</div>
+          <div class="dash-card-label">${t('dashboard.record')}</div>
           <div class="dash-card-value" data-field="record_words_in_a_day">—</div>
-          <div class="dash-card-sub">words in a day</div>
+          <div class="dash-card-sub">${t('dashboard.recordSub')}</div>
         </div>
         <div class="dash-card" id="card-total">
-          <div class="dash-card-label">All-time words</div>
+          <div class="dash-card-label">${t('dashboard.allTimeWords')}</div>
           <div class="dash-card-value" data-field="total_words_written">—</div>
           <div class="dash-card-sub" data-field="total_active_seconds">—</div>
         </div>
@@ -58,23 +60,23 @@ export async function renderDashboard(container) {
 
       <section class="dashboard-row">
         <div class="dashboard-block">
-          <h2>This week</h2>
+          <h2>${t('dashboard.thisWeek')}</h2>
           <div class="weekly-chart" id="weekly-chart"></div>
         </div>
         <div class="dashboard-block">
-          <h2>Recent documents</h2>
-          <div id="recent-sessions"><div class="empty-state small">Loading…</div></div>
+          <h2>${t('dashboard.recentDocuments')}</h2>
+          <div id="recent-sessions"><div class="empty-state small">${t('dashboard.loading')}</div></div>
         </div>
       </section>
 
       <section class="dashboard-block">
-        <h2>Gamification</h2>
+        <h2>${t('dashboard.gamification')}</h2>
         <div id="gamification-section"></div>
       </section>
 
       <section class="dashboard-block">
-        <h2>Active projects</h2>
-        <div id="active-projects"><div class="empty-state small">Loading…</div></div>
+        <h2>${t('dashboard.activeProjects')}</h2>
+        <div id="active-projects"><div class="empty-state small">${t('dashboard.loading')}</div></div>
       </section>
     </div>
   `
@@ -121,7 +123,7 @@ async function refresh(container) {
     if (header) {
       const hour = new Date().getHours()
       header.textContent =
-        hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+        hour < 12 ? t('dashboard.greetingMorning') : hour < 18 ? t('dashboard.greetingAfternoon') : t('dashboard.greetingEvening')
     }
 
     const [overview, today, weekly, recent, projects] = await Promise.allSettled([
@@ -156,7 +158,7 @@ async function refresh(container) {
         chart.innerHTML = renderWeeklyChart(weekly.value.days)
       } else {
         console.error('[dashboard] weekly failed:', weekly.reason)
-        chart.innerHTML = `<div class="empty-state small">Could not load weekly activity.</div>`
+        chart.innerHTML = `<div class="empty-state small">${t('dashboard.weeklyError')}</div>`
       }
     }
 
@@ -166,7 +168,7 @@ async function refresh(container) {
         rec.innerHTML = renderRecentDocuments(recent.value)
       } else {
         console.error('[dashboard] recent documents failed:', recent.reason)
-        rec.innerHTML = `<div class="empty-state small">Could not load documents: ${escapeHtml(String(recent.reason))}</div>`
+        rec.innerHTML = `<div class="empty-state small">${t('dashboard.documentsError', { reason: escapeHtml(String(recent.reason)) })}</div>`
       }
     }
 
@@ -178,7 +180,7 @@ async function refresh(container) {
         )
       } else {
         console.error('[dashboard] projects failed:', projects.reason)
-        projs.innerHTML = `<div class="empty-state small">Could not load projects: ${escapeHtml(String(projects.reason))}</div>`
+        projs.innerHTML = `<div class="empty-state small">${t('dashboard.projectsError', { reason: escapeHtml(String(projects.reason)) })}</div>`
       }
     }
 
@@ -204,7 +206,7 @@ async function refresh(container) {
     console.error('[dashboard] refresh failed:', err)
     container.querySelectorAll('.empty-state').forEach((el) => {
       if (el.textContent.includes('Loading')) {
-        el.textContent = 'Error loading dashboard data. See console.'
+        el.textContent = t('dashboard.dashboardError')
       }
     })
   }
@@ -226,7 +228,7 @@ function _fmtDuration(seconds) {
 
 function renderRecentDocuments(docs) {
   if (!docs || docs.length === 0) {
-    return `<div class="empty-state small">No documents edited yet.</div>`
+    return `<div class="empty-state small">${t('dashboard.noDocuments')}</div>`
   }
   return `
     <ul class="session-list">
@@ -236,7 +238,7 @@ function renderRecentDocuments(docs) {
         <li class="session-item recent-doc-item" data-project="${d.project_uuid}" data-doc="${d.uuid}">
           <div class="session-title">${escapeHtml(d.title)}</div>
           <div class="session-meta">
-            ${escapeHtml(d.project_name || '(unknown project)')} · ${d.word_count} words
+            ${escapeHtml(d.project_name || t('dashboard.unknownProject'))} · ${t('dashboard.wordsCount', { count: d.word_count })}
           </div>
         </li>
       `,
@@ -248,7 +250,7 @@ function renderRecentDocuments(docs) {
 
 function renderActiveProjects(projects) {
   if (!projects || projects.length === 0) {
-    return `<div class="empty-state small">No active projects. Click "New project" to get started.</div>`
+    return `<div class="empty-state small">${t('dashboard.noActiveProjects')}</div>`
   }
   return `
     <div class="project-list">
@@ -257,10 +259,10 @@ function renderActiveProjects(projects) {
           (p) => `
         <div class="project-card-wrapper" data-uuid="${p.uuid}">
           <button class="card project-card" data-uuid="${p.uuid}">
-            <h3>${escapeHtml(p.name || '(invalid)')}</h3>
+            <h3>${escapeHtml(p.name || t('dashboard.invalidProject'))}</h3>
             <div class="meta">${p.type} · ${p.status}</div>
           </button>
-          <button type="button" class="project-menu-btn" data-menu-uuid="${p.uuid}" title="More options">⋯</button>
+          <button type="button" class="project-menu-btn" data-menu-uuid="${p.uuid}" title="${t('dashboard.moreOptions')}">⋯</button>
         </div>
       `,
         )
@@ -278,51 +280,51 @@ async function openNewProjectModal(container) {
   }
 
   const types = [
-    { value: 'narrative', label: 'Narrative' },
-    { value: 'poetry', label: 'Poetry' },
-    { value: 'essay', label: 'Essay' },
-    { value: 'academic', label: 'Academic' },
-    { value: 'personal', label: 'Personal' },
-    { value: 'custom', label: 'Custom' },
+    { value: 'narrative', label: t('dashboard.projectTypeNarrative') },
+    { value: 'poetry', label: t('dashboard.projectTypePoetry') },
+    { value: 'essay', label: t('dashboard.projectTypeEssay') },
+    { value: 'academic', label: t('dashboard.projectTypeAcademic') },
+    { value: 'personal', label: t('dashboard.projectTypePersonal') },
+    { value: 'custom', label: t('dashboard.projectTypeCustom') },
   ]
 
   const body = `
     <div class="form-field">
-      <label>Name</label>
-      <input type="text" id="np-name" class="settings-input" placeholder="My Novel" autofocus>
+      <label>${t('dashboard.projectName')}</label>
+      <input type="text" id="np-name" class="settings-input" placeholder="${t('dashboard.projectNamePlaceholder')}" autofocus>
     </div>
     <div class="form-field">
-      <label>Type</label>
+      <label>${t('dashboard.projectType')}</label>
       <select id="np-type" class="settings-select">
-        ${types.map((t) => `<option value="${t.value}">${t.label}</option>`).join('')}
+        ${types.map((tp) => `<option value="${tp.value}">${tp.label}</option>`).join('')}
       </select>
     </div>
     <div class="form-field">
-      <label>Template (optional)</label>
+      <label>${t('dashboard.projectTemplate')}</label>
       <select id="np-template" class="settings-select">
-        <option value="">— None —</option>
+        <option value="">${t('dashboard.projectTemplateNone')}</option>
         ${templates
           .map(
-            (t) =>
-              `<option value="${t.id}" data-type="${t.project_type}">${t.name} (${t.project_type})</option>`,
+            (tp) =>
+              `<option value="${tp.id}" data-type="${tp.project_type}">${tp.name} (${tp.project_type})</option>`,
           )
           .join('')}
       </select>
     </div>
     <div class="form-field">
-      <label>Description (optional)</label>
+      <label>${t('dashboard.projectDescription')}</label>
       <input type="text" id="np-description" class="settings-input">
     </div>
   `
 
   const modal = openModal({
-    title: 'New project',
+    title: t('dashboard.projectNewTitle'),
     body,
     width: 640,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('dashboard.projectCancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Create',
+        label: t('dashboard.projectCreate'),
         primary: true,
         onClick: async ({ close }) => {
           const name = modal.element.querySelector('#np-name').value.trim()
@@ -331,7 +333,7 @@ async function openNewProjectModal(container) {
           const description = modal.element.querySelector('#np-description').value
 
           if (!name) {
-            window.alert('Name is required.')
+            window.alert(t('dashboard.projectNameRequired'))
             return
           }
 
@@ -345,7 +347,7 @@ async function openNewProjectModal(container) {
             close()
             window.location.hash = `#/projects/${created.uuid}`
           } catch (err) {
-            window.alert('Could not create project: ' + (err.data?.detail || err.message))
+            window.alert(t('dashboard.projectCreateError', { detail: err.data?.detail || err.message }))
           }
         },
       },
@@ -381,8 +383,8 @@ function openProjectMenu(container, projectUuid) {
   const popover = document.createElement('div')
   popover.className = 'project-menu-popover'
   popover.innerHTML = `
-    <button type="button" class="project-menu-item" data-action="trash">Move to Trash</button>
-    <button type="button" class="project-menu-item" data-action="detach">Detach from Writecraft</button>
+    <button type="button" class="project-menu-item" data-action="trash">${t('dashboard.moveToTrash')}</button>
+    <button type="button" class="project-menu-item" data-action="detach">${t('dashboard.detach')}</button>
   `
   document.body.appendChild(popover)
 
@@ -413,12 +415,12 @@ function openProjectMenu(container, projectUuid) {
 
 function confirmTrash(container, projectUuid) {
   openModal({
-    title: 'Move to Trash?',
-    body: `<p class="modal-text">The project will be moved to the trash. You can restore it later from the Trash view.</p>`,
+    title: t('dashboard.trashTitle'),
+    body: `<p class="modal-text">${t('dashboard.trashBody')}</p>`,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Move to Trash',
+        label: t('dashboard.trashAction'),
         primary: true,
         onClick: async ({ close }) => {
           try {
@@ -426,7 +428,7 @@ function confirmTrash(container, projectUuid) {
             close()
             await refresh(container)
           } catch (err) {
-            window.alert('Could not move to trash: ' + (err.data?.detail || err.message))
+            window.alert(t('dashboard.trashError', { detail: err.data?.detail || err.message }))
           }
         },
       },
@@ -436,12 +438,12 @@ function confirmTrash(container, projectUuid) {
 
 function confirmDetach(container, projectUuid) {
   openModal({
-    title: 'Detach from Writecraft?',
-    body: `<p class="modal-text">The project files will stay on disk, but Writecraft will stop managing them. You can re-attach later by moving the folder back.</p>`,
+    title: t('dashboard.detachTitle'),
+    body: `<p class="modal-text">${t('dashboard.detachBody')}</p>`,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Detach',
+        label: t('dashboard.detachAction'),
         primary: true,
         onClick: async ({ close }) => {
           try {
@@ -449,7 +451,7 @@ function confirmDetach(container, projectUuid) {
             close()
             await refresh(container)
           } catch (err) {
-            window.alert('Could not detach: ' + (err.data?.detail || err.message))
+            window.alert(t('dashboard.detachError', { detail: err.data?.detail || err.message }))
           }
         },
       },
@@ -467,7 +469,7 @@ async function exportProjectAsPdf(projectUuid) {
     const project = await api.getProject(projectUuid)
     const docs = await api.listProjectDocuments(projectUuid)
     if (!docs || docs.length === 0) {
-      window.alert('This project has no documents.')
+      window.alert(t('dashboard.noDocumentsToExport'))
       return
     }
 
@@ -478,7 +480,7 @@ async function exportProjectAsPdf(projectUuid) {
         const full = await api.getDocument(projectUuid, d.uuid)
         documents.push({ title: full.title, content: full.content })
       } catch (err) {
-        console.warn(`Could not load document ${d.uuid}:`, err)
+        window.alert(t('dashboard.exportError', { detail: err.message || String(err) }))
       }
     }
 
