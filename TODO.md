@@ -133,7 +133,7 @@
 - [x] Implementar Character Manager y Relationship Map (representación visual).
 - [x] Implementar Worldbuilding y Location Manager.
 - [x] Implementar Timeline, Plot Manager y Chapter Planner.
-- [ ] Implementar Poetry Tools: Syllable Counter, Rhyme Finder, Rhyme Scheme.
+- [x] Implementar Poetry Tools: Syllable Counter, Rhyme Finder, Rhyme Scheme.
 - [ ] Implementar Meter Analyzer ajustado a la métrica española (sinalefa, hiato, acento de la última palabra, ajustes métricos).
 
 ## Etapa 8: Idea Vault, Exportaciones e Integraciones
@@ -148,6 +148,9 @@
 - [ ] Definir sistema de empaquetado, instalación y actualizaciones (compatibilidad multi-OS).
 - [ ] Revisión final de UI/UX, animaciones, espaciado y consistencia visual entre módulos.
 - [ ] Preparar y lanzar versión estable (v1.0).
+
+## Extras:
+- [ ] Escribir en GUIDES.md como editar los tipos de personajes, plantillas, rulestab, y todo eso
 
 ---
 ### ⚠️ Reglas de Desarrollo (Recordatorio)
