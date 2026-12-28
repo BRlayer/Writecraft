@@ -1,25 +1,30 @@
 import { api } from '../../api/client.js'
 import { openModal } from '../../components/Modal.js'
+import { t } from '../../i18n/index.js'
 
 const STATUSES = [
-  { value: 'planned', label: 'Planned' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'done', label: 'Done' },
+  { value: 'planned', label: () => t('plots.status.planned') },
+  { value: 'in_progress', label: () => t('plots.status.in_progress') },
+  { value: 'done', label: () => t('plots.status.done') },
 ]
 
-const STATUS_LABELS = Object.fromEntries(STATUSES.map((s) => [s.value, s.label]))
+const STATUS_LABELS = {
+  planned: () => t('plots.status.planned'),
+  in_progress: () => t('plots.status.in_progress'),
+  done: () => t('plots.status.done'),
+}
 
 export async function renderPlotsTab(container, { projectUuid }) {
   if (!projectUuid) {
-    container.innerHTML = `<div class="empty-state small">Select a project to manage plots.</div>`
+    container.innerHTML = `<div class="empty-state small">${t('plots.selectProject')}</div>`
     return
   }
 
   container.innerHTML = `
     <div class="toolkit-tab-header">
-      <button type="button" class="btn btn-primary" id="new-plot-btn">+ New plot</button>
+      <button type="button" class="btn btn-primary" id="new-plot-btn">${t('plots.newButton')}</button>
     </div>
-    <div id="plots-list"><div class="empty-state small">Loading…</div></div>
+    <div id="plots-list"><div class="empty-state small">${t('plots.loading')}</div></div>
   `
 
   container.querySelector('#new-plot-btn').addEventListener('click', () => {
@@ -34,7 +39,7 @@ async function refresh(container, projectUuid) {
   try {
     const plots = await api.listPlots(projectUuid)
     if (!plots || plots.length === 0) {
-      list.innerHTML = `<div class="empty-state small">No plots yet.</div>`
+      list.innerHTML = `<div class="empty-state small">${t('plots.empty')}</div>`
       return
     }
 
@@ -45,13 +50,13 @@ async function refresh(container, projectUuid) {
             (p) => `
           <div class="plot-card">
             <div class="plot-card-header">
-              <span class="plot-status plot-status-${p.status}">${STATUS_LABELS[p.status] || p.status}</span>
+              <span class="plot-status plot-status-${p.status}">${STATUS_LABELS[p.status]?.() || p.status}</span>
             </div>
             <h3 class="plot-title">${escapeHtml(p.title)}</h3>
             ${p.description ? `<p class="plot-desc">${escapeHtml(truncate(p.description, 200))}</p>` : ''}
             <div class="plot-actions">
-              <button type="button" class="btn btn-ghost btn-sm" data-edit="${p.id}">Edit</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-delete="${p.id}" style="color:var(--danger);">Delete</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-edit="${p.id}">${t('plots.edit')}</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-delete="${p.id}" style="color:var(--danger);">${t('plots.delete')}</button>
             </div>
           </div>
         `,
@@ -68,17 +73,17 @@ async function refresh(container, projectUuid) {
     })
     list.querySelectorAll('[data-delete]').forEach((b) => {
       b.addEventListener('click', async () => {
-        if (!window.confirm('Delete this plot?')) return
+        if (!window.confirm(t('plots.deleteConfirm'))) return
         try {
           await api.deletePlot(projectUuid, b.dataset.delete)
           await refresh(container, projectUuid)
         } catch (err) {
-          window.alert('Could not delete: ' + errorMessage(err))
+          window.alert(t('plots.deleteError', { detail: errorMessage(err) }))
         }
       })
     })
   } catch (err) {
-    list.innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+    list.innerHTML = `<div class="empty-state small">${t('plots.error', { detail: escapeHtml(String(err)) })}</div>`
   }
 }
 
@@ -90,36 +95,36 @@ function openPlotModal(projectUuid, plot, onSaved) {
 
   const body = `
     <div class="form-field">
-      <label>Title</label>
+      <label>${t('plots.field.title')}</label>
       <input type="text" id="plot-title" class="settings-input" value="${isEdit ? escapeAttr(plot.title) : ''}" autofocus>
     </div>
     <div class="form-field">
-      <label>Status</label>
+      <label>${t('plots.field.status')}</label>
       <select id="plot-status" class="settings-select">${statusOptions}</select>
     </div>
     <div class="form-field">
-      <label>Order</label>
+      <label>${t('plots.field.order')}</label>
       <input type="number" id="plot-order" class="settings-input" value="${isEdit ? plot.order_index : 0}">
     </div>
     <div class="form-field">
-      <label>Description</label>
+      <label>${t('plots.field.description')}</label>
       <textarea id="plot-desc" class="settings-input" rows="4">${isEdit ? escapeHtml(plot.description || '') : ''}</textarea>
     </div>
   `
 
   const modal = openModal({
-    title: isEdit ? 'Edit plot' : 'New plot',
+    title: isEdit ? t('plots.modal.editTitle') : t('plots.modal.newTitle'),
     body,
     width: 640,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: isEdit ? 'Save' : 'Create',
+        label: isEdit ? t('common.save') : t('common.create'),
         primary: true,
         onClick: async ({ close }) => {
           const title = modal.element.querySelector('#plot-title').value.trim()
           if (!title) {
-            window.alert('Title is required.')
+            window.alert(t('plots.titleRequired'))
             return
           }
           const payload = {
@@ -134,7 +139,7 @@ function openPlotModal(projectUuid, plot, onSaved) {
             close()
             onSaved()
           } catch (err) {
-            window.alert('Could not save: ' + errorMessage(err))
+            window.alert(t('plots.saveError', { detail: errorMessage(err) }))
           }
         },
       },

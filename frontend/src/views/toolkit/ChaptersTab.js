@@ -1,17 +1,18 @@
 import { api } from '../../api/client.js'
+import { t } from '../../i18n/index.js'
 import { openModal } from '../../components/Modal.js'
 
 export async function renderChaptersTab(container, { projectUuid }) {
   if (!projectUuid) {
-    container.innerHTML = `<div class="empty-state small">Select a project to plan chapters.</div>`
+    container.innerHTML = `<div class="empty-state small">${t('chapters.selectProject')}</div>`
     return
   }
 
   container.innerHTML = `
     <div class="toolkit-tab-header">
-      <button type="button" class="btn btn-primary" id="new-chapter-btn">+ New chapter</button>
+      <button type="button" class="btn btn-primary" id="new-chapter-btn">${t('chapters.newButton')}</button>
     </div>
-    <div id="chapters-list"><div class="empty-state small">Loading…</div></div>
+    <div id="chapters-list"><div class="empty-state small">${t('chapters.loading')}</div></div>
   `
 
   container.querySelector('#new-chapter-btn').addEventListener('click', async () => {
@@ -35,7 +36,7 @@ async function refresh(container, projectUuid) {
     const docsById = Object.fromEntries(documents.map((d) => [d.uuid, d]))
 
     if (!chapters || chapters.length === 0) {
-      list.innerHTML = `<div class="empty-state small">No chapters yet.</div>`
+      list.innerHTML = `<div class="empty-state small">${t('chapters.empty')}</div>`
       return
     }
 
@@ -52,8 +53,8 @@ async function refresh(container, projectUuid) {
               ${c.document_uuid && docsById[c.document_uuid] ? `<a class="chapter-doc-link" href="#/projects/${projectUuid}/documents/${c.document_uuid}">→ ${escapeHtml(docsById[c.document_uuid].title)}</a>` : ''}
             </div>
             <div class="chapter-actions">
-              <button type="button" class="btn btn-ghost btn-sm" data-edit="${c.id}">Edit</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-delete="${c.id}" style="color:var(--danger);">Delete</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-edit="${c.id}">${t('chapters.edit')}</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-delete="${c.id}" style="color:var(--danger);">${t('chapters.delete')}</button>
             </div>
           </div>
         `,
@@ -70,17 +71,17 @@ async function refresh(container, projectUuid) {
     })
     list.querySelectorAll('[data-delete]').forEach((b) => {
       b.addEventListener('click', async () => {
-        if (!window.confirm('Delete this chapter?')) return
+        if (!window.confirm(t('chapters.deleteConfirm'))) return
         try {
           await api.deleteChapter(projectUuid, b.dataset.delete)
           await refresh(container, projectUuid)
         } catch (err) {
-          window.alert('Could not delete: ' + errorMessage(err))
+          window.alert(t('chapters.deleteError', { detail: errorMessage(err) }))
         }
       })
     })
   } catch (err) {
-    list.innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+    list.innerHTML = `<div class="empty-state small">${t('chapters.error', { detail: escapeHtml(String(err)) })}</div>`
   }
 }
 
@@ -99,36 +100,36 @@ function openChapterModal(projectUuid, documents, chapter, onSaved) {
 
   const body = `
     <div class="form-field">
-      <label>Title</label>
+      <label>${t('chapters.field.title')}</label>
       <input type="text" id="ch-title" class="settings-input" value="${isEdit ? escapeAttr(chapter.title) : ''}" autofocus>
     </div>
     <div class="form-field">
-      <label>Order</label>
+      <label>${t('chapters.field.order')}</label>
       <input type="number" id="ch-order" class="settings-input" value="${isEdit ? chapter.order_index : 0}">
     </div>
     <div class="form-field">
-      <label>Linked document (optional)</label>
+      <label>${t('chapters.field.document')}</label>
       <select id="ch-doc" class="settings-select">${docOptions}</select>
     </div>
     <div class="form-field">
-      <label>Summary</label>
+      <label>${t('chapters.field.summary')}</label>
       <textarea id="ch-summary" class="settings-input" rows="4">${isEdit ? escapeHtml(chapter.summary || '') : ''}</textarea>
     </div>
   `
 
   const modal = openModal({
-    title: isEdit ? 'Edit chapter' : 'New chapter',
+    title: isEdit ? t('chapters.modal.editTitle') : t('chapters.modal.newTitle'),
     body,
     width: 640,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: isEdit ? 'Save' : 'Create',
+        label: isEdit ? t('common.save') : t('common.create'),
         primary: true,
         onClick: async ({ close }) => {
           const title = modal.element.querySelector('#ch-title').value.trim()
           if (!title) {
-            window.alert('Title is required.')
+            window.alert(t('chapters.titleRequired'))
             return
           }
           const docUuid = modal.element.querySelector('#ch-doc').value || null
@@ -148,7 +149,7 @@ function openChapterModal(projectUuid, documents, chapter, onSaved) {
             close()
             onSaved()
           } catch (err) {
-            window.alert('Could not save: ' + errorMessage(err))
+            window.alert(t('chapters.saveError', { detail: errorMessage(err) }))
           }
         },
       },
