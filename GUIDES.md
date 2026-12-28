@@ -725,9 +725,6 @@ Every project has standard folders:
 ├── project.json
 ├── Documents/
 ├── Notes/
-├── Characters/
-├── Settings/
-├── Timeline/
 ├── Resources/
 └── .writecraft/
     ├── versions/
