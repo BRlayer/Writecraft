@@ -110,10 +110,10 @@
 
 
 ## Etapa i18n: Internacionalización (inglés + español)
-- [ ] Montar el sistema base de i18n (`t()`, diccionarios `en.json`/`es.json`, persistencia, detección de idioma del navegador).
-- [ ] Añadir selector de idioma en Settings → Appearance y re-render al cambiar.
-- [ ] Extraer strings de todas las vistas y componentes del frontend (Dashboard, Progress, Editor, Settings, Trash, Achievements, Challenges, Sidebar, Explorer, modales, toasts, widgets).
-- [ ] Traducir los catálogos de logros (`achievements.json`) y retos (`challenges.json`) con campos `_es`.
+- [x] Montar el sistema base de i18n (`t()`, diccionarios `en.json`/`es.json`, persistencia, detección de idioma del navegador).
+- [x] Añadir selector de idioma en Settings → Appearance y re-render al cambiar.
+- [x] Extraer strings de todas las vistas y componentes del frontend (Dashboard, Progress, Editor, Settings, Trash, Achievements, Challenges, Sidebar, Explorer, modales, toasts, widgets).
+- [x] Traducir los catálogos de logros (`achievements.json`) y retos (`challenges.json`) con campos `_es`.
 
 
 ## Etapa 5: Companion
