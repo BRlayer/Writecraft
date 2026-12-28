@@ -28,6 +28,8 @@ class Achievement:
     description: str
     condition: dict
     ip_reward: int
+    title_es: str = ""
+    description_es: str = ""
 
 
 def load_catalog() -> list[Achievement]:
@@ -50,6 +52,8 @@ def load_catalog() -> list[Achievement]:
                     description=entry.get("description", ""),
                     condition=entry["condition"],
                     ip_reward=int(entry["ip_reward"]),
+                    title_es=entry.get("title_es", ""),
+                    description_es=entry.get("description_es", ""),
                 )
             )
         except (KeyError, ValueError, TypeError):
@@ -132,6 +136,8 @@ def get_catalog_with_progress(conn: sqlite3.Connection) -> list[dict]:
                 "category": a.category,
                 "title": a.title,
                 "description": a.description,
+                "title_es": a.title_es,
+                "description_es": a.description_es,
                 "ip_reward": a.ip_reward,
                 "unlocked": a.id in unlocked_ids,
                 "progress": min(current, threshold),

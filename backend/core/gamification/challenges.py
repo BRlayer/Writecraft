@@ -30,6 +30,8 @@ class ChallengeDef:
     goal: dict
     difficulty: str
     ip_reward: int
+    title_es: str = ""
+    description_es: str = ""
 
 
 def _load_catalog() -> dict[str, list[ChallengeDef]]:
@@ -52,6 +54,8 @@ def _load_catalog() -> dict[str, list[ChallengeDef]]:
                         goal=entry["goal"],
                         difficulty=entry.get("difficulty", "medium"),
                         ip_reward=int(entry["ip_reward"]),
+                        title_es=entry.get("title_es", ""),
+                        description_es=entry.get("description_es", ""),
                     )
                 )
             except (KeyError, ValueError, TypeError):

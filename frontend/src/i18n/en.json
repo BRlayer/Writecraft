@@ -697,5 +697,13 @@
   "challenges.meta": "{progress} / {goal} · +{reward} IP",
   "challenges.rerollButton": "Reroll ({cost} IP)",
   "challenges.noCompleted": "No challenges completed yet.",
-  "challenges.historyMeta": "+{reward} IP · {date}"
+  "challenges.historyMeta": "+{reward} IP · {date}",
+
+  "dailyReminder.title": "Writecraft",
+  "dailyReminder.body": "You haven't reached your daily goal yet. {remaining} words to go.",
+
+
+  "challenges.difficulty.easy": "easy",
+  "challenges.difficulty.medium": "medium",
+  "challenges.difficulty.hard": "hard"
 }

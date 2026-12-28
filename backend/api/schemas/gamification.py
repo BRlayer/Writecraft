@@ -37,26 +37,27 @@ class GoalPatchRequest(BaseModel):
 class AchievementUnlocked(BaseModel):
     id: str
     title: str | None = None
+    title_es: str | None = None
     unlocked_at: str
     ip_awarded: int
-
-
-class AchievementWithProgress(BaseModel):
-    id: str
-    category: str
-    title: str
-    description: str
-    ip_reward: int
-    unlocked: bool
-    progress: int
-    target: int
-
 
 class AchievementsResponse(BaseModel):
     unlocked: list[AchievementUnlocked]
     catalog: list[AchievementWithProgress]
     total: int
     unlocked_count: int
+
+class AchievementWithProgress(BaseModel):
+    id: str
+    category: str
+    title: str
+    description: str
+    title_es: str | None = None
+    description_es: str | None = None
+    ip_reward: int
+    unlocked: bool
+    progress: int
+    target: int
 
 
 class ActiveChallenge(BaseModel):
@@ -65,6 +66,8 @@ class ActiveChallenge(BaseModel):
     slug: str | None
     title: str
     description: str | None
+    title_es: str | None = None
+    description_es: str | None = None
     goal_kind: str
     goal_value: int
     difficulty: str
@@ -74,17 +77,19 @@ class ActiveChallenge(BaseModel):
     progress: int
 
 
-class ChallengesActiveResponse(BaseModel):
-    daily: ActiveChallenge | None
-    weekly: ActiveChallenge | None
-
-
 class CompletedChallenge(BaseModel):
     id: str
     challenge_id: str
     title: str | None = None
+    title_es: str | None = None
     completed_at: str
     ip_awarded: int
+
+
+class ChallengesActiveResponse(BaseModel):
+    daily: ActiveChallenge | None
+    weekly: ActiveChallenge | None
+
 
 
 class ChallengesCompletedResponse(BaseModel):

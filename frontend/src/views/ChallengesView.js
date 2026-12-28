@@ -1,5 +1,5 @@
 import { api } from '../api/client.js'
-import { t } from '../i18n/index.js'
+import { t, pickLocalized } from '../i18n/index.js'
 
 export async function renderChallenges(container) {
   container.innerHTML = `
@@ -57,11 +57,12 @@ function renderChallengeCard(period, challenge, rerollCost) {
     `
   }
   const pct = Math.min(100, (challenge.progress / Math.max(1, challenge.goal_value)) * 100)
+  const difficultyLabel = difficultyLabelFor(challenge.difficulty)
   return `
     <div class="challenge-card">
-      <div class="challenge-label">${t('challenges.labelWithDifficulty', { period, difficulty: challenge.difficulty })}</div>
-      <div class="challenge-title">${escapeHtml(challenge.title)}</div>
-      <p class="challenge-desc">${escapeHtml(challenge.description || '')}</p>
+      <div class="challenge-label">${t('challenges.labelWithDifficulty', { period, difficulty: difficultyLabel })}</div>
+      <div class="challenge-title">${escapeHtml(pickLocalized(challenge, 'title'))}</div>
+      <p class="challenge-desc">${escapeHtml(pickLocalized(challenge, 'description') || '')}</p>
       <div class="challenge-progress">
         <div class="challenge-progress-fill" style="width: ${pct}%"></div>
       </div>
@@ -73,6 +74,12 @@ function renderChallengeCard(period, challenge, rerollCost) {
       </button>
     </div>
   `
+}
+
+function difficultyLabelFor(difficulty) {
+  const key = `challenges.difficulty.${difficulty}`
+  const translated = t(key)
+  return translated === key ? difficulty : translated
 }
 
 async function loadCompleted(container) {
@@ -90,7 +97,7 @@ async function loadCompleted(container) {
           .map(
             (c) => `
           <li class="challenge-history-item">
-            <div class="challenge-history-title">${escapeHtml(c.title || c.challenge_id)}</div>
+            <div class="challenge-history-title">${escapeHtml(pickLocalized(c, 'title') || c.challenge_id)}</div>
             <div class="challenge-history-meta">
               ${t('challenges.historyMeta', { reward: c.ip_awarded, date: new Date(c.completed_at).toLocaleDateString() })}
             </div>

@@ -10,6 +10,7 @@
  */
 
 import { api } from '../api/client.js'
+import { t } from '../i18n/index.js'
 
 const LAST_REMINDER_KEY = 'writecraft-last-daily-reminder'
 const CHECK_INTERVAL_MS = 30 * 60 * 1000
@@ -68,8 +69,8 @@ async function checkAndNotify() {
 
   const remaining = target - netWords
   try {
-    new Notification('Writecraft', {
-      body: `You haven't reached your daily goal yet. ${remaining} words to go.`,
+    new Notification(t('dailyReminder.title'), {
+      body: t('dailyReminder.body', { remaining }),
       icon: '/assets/icons/icon-192.png',
       tag: 'writecraft-daily-reminder',
     })

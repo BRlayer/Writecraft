@@ -1,5 +1,5 @@
 import { api } from '../api/client.js'
-import { t } from '../i18n/index.js'
+import { t, pickLocalized } from '../i18n/index.js'
 
 export async function renderAchievements(container) {
   container.innerHTML = `
@@ -64,10 +64,10 @@ function renderAchievementCard(a, unlocked) {
   return `
     <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
       <div class="achievement-header">
-        <span class="achievement-title">${escapeHtml(a.title)}</span>
+        <span class="achievement-title">${escapeHtml(pickLocalized(a, 'title'))}</span>
         <span class="achievement-ip">${t('achievements.ipReward', { reward: a.ip_reward })}</span>
       </div>
-      <p class="achievement-desc">${escapeHtml(a.description)}</p>
+      <p class="achievement-desc">${escapeHtml(pickLocalized(a, 'description'))}</p>
       ${
         unlocked
           ? `<div class="achievement-unlocked">${t('achievements.unlocked')}</div>`

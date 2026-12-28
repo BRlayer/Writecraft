@@ -59,3 +59,13 @@ export function t(key, params) {
 }
 
 export const SUPPORTED_LOCALES = SUPPORTED
+
+export function pickLocalized(obj, field) {
+  if (!obj) return ''
+  const locale = getLocale()
+  if (locale !== 'en') {
+    const localized = obj[`${field}_${locale}`]
+    if (localized) return localized
+  }
+  return obj[field] ?? ''
+}

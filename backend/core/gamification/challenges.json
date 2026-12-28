@@ -3,120 +3,150 @@
   "daily": [
     {
       "id": "daily_write_100",
-      "title": "Write 100 words",
+      "title": "A Hundred Words of Glory",
+      "title_es": "Cien palabras de gloria",
       "description": "Write at least 100 words today.",
+      "description_es": "Escribe al menos 100 palabras hoy.",
       "goal": { "kind": "words_today", "gte": 100 },
       "difficulty": "easy",
       "ip_reward": 10
     },
     {
       "id": "daily_write_300",
-      "title": "Write 300 words",
+      "title": "Getting Into the Flow",
+      "title_es": "Entrando en materia",
       "description": "Write at least 300 words today.",
+      "description_es": "Escribe al menos 300 palabras hoy.",
       "goal": { "kind": "words_today", "gte": 300 },
       "difficulty": "medium",
       "ip_reward": 25
     },
     {
       "id": "daily_write_500",
-      "title": "Write 500 words",
+      "title": "Half a Thousand Thoughts",
+      "title_es": "Quinientas ideas y contando",
       "description": "Write at least 500 words today.",
+      "description_es": "Escribe al menos 500 palabras hoy.",
       "goal": { "kind": "words_today", "gte": 500 },
-      "difficulty": "hard",
-      "ip_reward": 50
+      "difficulty": "medium",
+      "ip_reward": 35
     },
     {
       "id": "daily_write_15min",
-      "title": "Write for 15 minutes",
+      "title": "A Quarter-Hour of Fame",
+      "title_es": "Quince minutos de fama",
       "description": "Spend 15 minutes actively writing today.",
+      "description_es": "Dedica 15 minutos a escribir activamente hoy.",
       "goal": { "kind": "seconds_today", "gte": 900 },
       "difficulty": "easy",
       "ip_reward": 10
     },
     {
       "id": "daily_write_30min",
-      "title": "Write for 30 minutes",
+      "title": "Half an Hour, Full Focus",
+      "title_es": "Media hora de pura concentración",
       "description": "Spend 30 minutes actively writing today.",
+      "description_es": "Dedica 30 minutos a escribir activamente hoy.",
       "goal": { "kind": "seconds_today", "gte": 1800 },
       "difficulty": "medium",
       "ip_reward": 25
     },
     {
       "id": "daily_write_60min",
-      "title": "Write for 1 hour",
+      "title": "The Hour of Power",
+      "title_es": "La hora del poder",
       "description": "Spend 60 minutes actively writing today.",
+      "description_es": "Dedica 60 minutos a escribir activamente hoy.",
       "goal": { "kind": "seconds_today", "gte": 3600 },
       "difficulty": "hard",
       "ip_reward": 60
     },
     {
       "id": "daily_3_sessions",
-      "title": "Three sessions",
+      "title": "Three's a Writing Charm",
+      "title_es": "A la tercera va la tinta",
       "description": "Complete at least 3 writing sessions today.",
+      "description_es": "Completa al menos 3 sesiones de escritura hoy.",
       "goal": { "kind": "sessions_today", "gte": 3 },
       "difficulty": "medium",
       "ip_reward": 25
     },
     {
       "id": "daily_5_sessions",
-      "title": "Five sessions",
+      "title": "Five-Star Writer",
+      "title_es": "Escritor de cinco estrellas",
       "description": "Complete at least 5 writing sessions today.",
+      "description_es": "Completa al menos 5 sesiones de escritura hoy.",
       "goal": { "kind": "sessions_today", "gte": 5 },
       "difficulty": "hard",
       "ip_reward": 50
     },
     {
       "id": "daily_50_words",
-      "title": "Small step",
+      "title": "Little by Little",
+      "title_es": "Pasito a pasito",
       "description": "Write at least 50 words today.",
+      "description_es": "Escribe al menos 50 palabras hoy.",
       "goal": { "kind": "words_today", "gte": 50 },
       "difficulty": "easy",
       "ip_reward": 5
     },
     {
       "id": "daily_1000_words",
-      "title": "Marathon",
+      "title": "The Thousand-Word Odyssey",
+      "title_es": "La odisea de las mil palabras",
       "description": "Write at least 1,000 words today.",
+      "description_es": "Escribe al menos 1.000 palabras hoy.",
       "goal": { "kind": "words_today", "gte": 1000 },
       "difficulty": "hard",
       "ip_reward": 80
     },
     {
       "id": "daily_200_words",
-      "title": "Steady progress",
+      "title": "Slow and Steady Wins the Page",
+      "title_es": "Sin prisa, pero sin pausa",
       "description": "Write at least 200 words today.",
+      "description_es": "Escribe al menos 200 palabras hoy.",
       "goal": { "kind": "words_today", "gte": 200 },
       "difficulty": "easy",
       "ip_reward": 15
     },
     {
       "id": "daily_2_sessions",
-      "title": "Two sessions",
+      "title": "Double the Trouble",
+      "title_es": "Por partida doble",
       "description": "Complete at least 2 writing sessions today.",
+      "description_es": "Completa al menos 2 sesiones de escritura hoy.",
       "goal": { "kind": "sessions_today", "gte": 2 },
       "difficulty": "easy",
       "ip_reward": 15
     },
     {
       "id": "daily_45min",
-      "title": "Focus block",
+      "title": "The Focus Fortress",
+      "title_es": "Fortaleza de concentración",
       "description": "Spend 45 minutes actively writing today.",
+      "description_es": "Dedica 45 minutos a escribir activamente hoy.",
       "goal": { "kind": "seconds_today", "gte": 2700 },
       "difficulty": "medium",
       "ip_reward": 40
     },
     {
       "id": "daily_20min",
-      "title": "Quick sprint",
+      "title": "Twenty Minutes to Greatness",
+      "title_es": "Veinte minutos para la grandeza",
       "description": "Spend 20 minutes actively writing today.",
+      "description_es": "Dedica 20 minutos a escribir activamente hoy.",
       "goal": { "kind": "seconds_today", "gte": 1200 },
       "difficulty": "easy",
       "ip_reward": 15
     },
     {
       "id": "daily_750_words",
-      "title": "Deep dive",
+      "title": "Into the Writing Depths",
+      "title_es": "Aguas profundas de tinta",
       "description": "Write at least 750 words today.",
+      "description_es": "Escribe al menos 750 palabras hoy.",
       "goal": { "kind": "words_today", "gte": 750 },
       "difficulty": "medium",
       "ip_reward": 60
@@ -125,80 +155,100 @@
   "weekly": [
     {
       "id": "weekly_5_days",
-      "title": "Write on 5 days",
+      "title": "Five Days, Five Chapters",
+      "title_es": "Cinco días, cinco capítulos",
       "description": "Write on at least 5 days this week.",
+      "description_es": "Escribe al menos 5 días esta semana.",
       "goal": { "kind": "active_days_this_week", "gte": 5 },
       "difficulty": "medium",
       "ip_reward": 100
     },
     {
       "id": "weekly_7_days",
-      "title": "Perfect week",
+      "title": "The Week That Never Sleeps",
+      "title_es": "Ni un día sin tinta",
       "description": "Write on every day of this week.",
+      "description_es": "Escribe todos los días de esta semana.",
       "goal": { "kind": "active_days_this_week", "gte": 7 },
       "difficulty": "hard",
       "ip_reward": 300
     },
     {
       "id": "weekly_2000_words",
-      "title": "2,000 words",
+      "title": "Two Thousand Words Strong",
+      "title_es": "Dos mil palabras de fuerza",
       "description": "Write at least 2,000 words this week.",
+      "description_es": "Escribe al menos 2.000 palabras esta semana.",
       "goal": { "kind": "words_this_week", "gte": 2000 },
       "difficulty": "medium",
       "ip_reward": 100
     },
     {
       "id": "weekly_5000_words",
-      "title": "5,000 words",
+      "title": "The Five Thousand Club",
+      "title_es": "El club de las cinco mil",
       "description": "Write at least 5,000 words this week.",
+      "description_es": "Escribe al menos 5.000 palabras esta semana.",
       "goal": { "kind": "words_this_week", "gte": 5000 },
       "difficulty": "hard",
       "ip_reward": 250
     },
     {
       "id": "weekly_10000_words",
-      "title": "10,000 words",
+      "title": "A Novel in a Week",
+      "title_es": "Una novela en siete días",
       "description": "Write at least 10,000 words this week.",
+      "description_es": "Escribe al menos 10.000 palabras esta semana.",
       "goal": { "kind": "words_this_week", "gte": 10000 },
       "difficulty": "hard",
       "ip_reward": 500
     },
     {
       "id": "weekly_10_sessions",
-      "title": "Ten sessions",
+      "title": "Ten Times the Dedication",
+      "title_es": "Diez sesiones de pura pasión",
       "description": "Complete at least 10 writing sessions this week.",
+      "description_es": "Completa al menos 10 sesiones de escritura esta semana.",
       "goal": { "kind": "sessions_this_week", "gte": 10 },
       "difficulty": "medium",
       "ip_reward": 100
     },
     {
       "id": "weekly_20_sessions",
-      "title": "Twenty sessions",
+      "title": "The Session Machine",
+      "title_es": "Una máquina de escribir",
       "description": "Complete at least 20 writing sessions this week.",
+      "description_es": "Completa al menos 20 sesiones de escritura esta semana.",
       "goal": { "kind": "sessions_this_week", "gte": 20 },
       "difficulty": "hard",
       "ip_reward": 200
     },
     {
       "id": "weekly_3_days",
-      "title": "Three days",
+      "title": "Three Days of Glory",
+      "title_es": "Tres días de gloria",
       "description": "Write on at least 3 days this week.",
+      "description_es": "Escribe al menos 3 días esta semana.",
       "goal": { "kind": "active_days_this_week", "gte": 3 },
       "difficulty": "easy",
       "ip_reward": 50
     },
     {
       "id": "weekly_1000_words",
-      "title": "1,000 words",
+      "title": "The Grand Thousand",
+      "title_es": "El gran millar",
       "description": "Write at least 1,000 words this week.",
+      "description_es": "Escribe al menos 1.000 palabras esta semana.",
       "goal": { "kind": "words_this_week", "gte": 1000 },
       "difficulty": "easy",
       "ip_reward": 50
     },
     {
       "id": "weekly_3000_words",
-      "title": "3,000 words",
+      "title": "Three Thousand and Counting",
+      "title_es": "Tres mil y subiendo",
       "description": "Write at least 3,000 words this week.",
+      "description_es": "Escribe al menos 3.000 palabras esta semana.",
       "goal": { "kind": "words_this_week", "gte": 3000 },
       "difficulty": "medium",
       "ip_reward": 150

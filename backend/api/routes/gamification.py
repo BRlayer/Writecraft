@@ -35,6 +35,34 @@ from backend.database.repositories import gamification as gam_repo
 
 router = APIRouter(prefix="/gamification", tags=["gamification"])
 
+def _enrich_challenge_with_i18n(row: dict | None) -> dict | None:
+    """Add title_es / description_es to a challenge row from the catalog.
+
+    The active_challenges table stores only English text (title/description)
+    because it's what's needed to evaluate and display in logs. For the UI
+    we look up the slug in the catalog and attach the Spanish fields so the
+    frontend can pickLocalized().
+    """
+    if not row:
+        return None
+    enriched = dict(row)
+    enriched.setdefault("title_es", "")
+    enriched.setdefault("description_es", "")
+    slug = row.get("slug")
+    if not slug:
+        return enriched
+    catalog = ch_mod._load_catalog()
+    for kind in ("daily", "weekly"):
+        for c in catalog.get(kind, []):
+            if c.id == slug:
+                enriched["title_es"] = c.title_es
+                enriched["description_es"] = c.description_es
+                return enriched
+    return enriched
+
+
+
+
 
 def _to_state_response(data: dict) -> GamificationStateResponse:
     return GamificationStateResponse(
@@ -144,14 +172,16 @@ def get_achievements(
     unlocked_rows = gam_repo.list_unlocked(conn)
     catalog = ach_mod.get_catalog_with_progress(conn)
 
-    # Map id -> title for resolving unlocked entries.
+    # Map id -> title / title_es for resolving unlocked entries.
     title_by_id = {c["id"]: c["title"] for c in catalog}
+    title_es_by_id = {c["id"]: c.get("title_es", "") for c in catalog}
 
     return AchievementsResponse(
         unlocked=[
             AchievementUnlocked(
                 id=r["id"],
                 title=title_by_id.get(r["id"]),
+                title_es=title_es_by_id.get(r["id"]),
                 unlocked_at=r["unlocked_at"],
                 ip_awarded=r["ip_awarded"],
             )
@@ -174,8 +204,8 @@ def get_active_challenges(
     conn: sqlite3.Connection = Depends(get_db),
 ) -> ChallengesActiveResponse:
     ch_mod.ensure_active_challenges(conn)
-    daily = gam_repo.get_active(conn, "daily")
-    weekly = gam_repo.get_active(conn, "weekly")
+    daily = _enrich_challenge_with_i18n(gam_repo.get_active(conn, "daily"))
+    weekly = _enrich_challenge_with_i18n(gam_repo.get_active(conn, "weekly"))
     return ChallengesActiveResponse(
         daily=ActiveChallenge(**daily) if daily else None,
         weekly=ActiveChallenge(**weekly) if weekly else None,
@@ -189,12 +219,14 @@ def get_completed_challenges(
 ) -> ChallengesCompletedResponse:
     rows = gam_repo.list_completed(conn, limit=limit)
 
-    # Build a slug -> title map from the catalog.
+    # Build slug -> title / title_es maps from the catalog.
     catalog = ch_mod._load_catalog()
     title_by_slug: dict[str, str] = {}
+    title_es_by_slug: dict[str, str] = {}
     for kind in ("daily", "weekly"):
         for c in catalog.get(kind, []):
             title_by_slug[c.id] = c.title
+            title_es_by_slug[c.id] = c.title_es
 
     return ChallengesCompletedResponse(
         completed=[
@@ -202,6 +234,7 @@ def get_completed_challenges(
                 id=r["id"],
                 challenge_id=r["challenge_id"],
                 title=title_by_slug.get(r["challenge_id"]),
+                title_es=title_es_by_slug.get(r["challenge_id"]),
                 completed_at=r["completed_at"],
                 ip_awarded=r["ip_awarded"],
             )
@@ -218,7 +251,8 @@ def reroll_challenge_endpoint(
         new_active = ch_mod.reroll(conn, kind)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return ActiveChallenge(**new_active)
+    enriched = _enrich_challenge_with_i18n(new_active)
+    return ActiveChallenge(**enriched)
 
 @router.get("/notifications", response_model=NotificationsResponse)
 def get_notifications(
@@ -267,3 +301,4 @@ def mark_all_notifications_read(
     conn: sqlite3.Connection = Depends(get_db),
 ) -> None:
     gam_repo.mark_all_read(conn)
+

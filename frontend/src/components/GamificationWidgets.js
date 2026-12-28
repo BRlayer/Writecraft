@@ -7,7 +7,7 @@
  */
 
 import { api } from '../api/client.js'
-import { t } from '../i18n/index.js'
+import { t, pickLocalized } from '../i18n/index.js'
 
 export async function renderGamificationSection(container) {
   container.innerHTML = `
@@ -81,7 +81,7 @@ export async function refreshGamificationWidgets(container) {
     const titleEl = container.querySelector('#gach-title')
     const metaEl = container.querySelector('#gach-meta')
     if (recent && titleEl && metaEl) {
-      titleEl.textContent = recent.title || recent.id
+      titleEl.textContent = pickLocalized(recent, 'title') || recent.id
       metaEl.textContent = t('gamification.unlockedAt', { date: new Date(recent.unlocked_at).toLocaleDateString() })
     } else if (titleEl && metaEl) {
       titleEl.textContent = t('gamification.noAchievements')
@@ -105,7 +105,7 @@ function renderChallengeCard(container, prefix, challenge) {
   }
 
   const pct = Math.min(100, (challenge.progress / Math.max(1, challenge.goal_value)) * 100)
-  if (titleEl) titleEl.textContent = challenge.title
+  if (titleEl) titleEl.textContent = pickLocalized(challenge, 'title')
   if (barEl) barEl.style.width = pct + '%'
   if (metaEl) {
     metaEl.textContent = t('gamification.challengeMeta', {
