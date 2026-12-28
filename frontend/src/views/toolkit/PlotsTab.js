@@ -90,7 +90,7 @@ async function refresh(container, projectUuid) {
 function openPlotModal(projectUuid, plot, onSaved) {
   const isEdit = !!plot
   const statusOptions = STATUSES.map(
-    (s) => `<option value="${s.value}" ${isEdit && plot.status === s.value ? 'selected' : ''}>${s.label}</option>`
+    (s) => `<option value="${s.value}" ${isEdit && plot.status === s.value ? 'selected' : ''}>${s.label()}</option>`
   ).join('')
 
   const body = `

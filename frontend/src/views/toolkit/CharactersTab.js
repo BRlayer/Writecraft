@@ -162,7 +162,16 @@ function openCharacterModal(projectUuid, character, onSaved) {
             window.alert(t('characters.nameRequired'))
             return
           }
-          const payload = { /* igual que antes */ }
+          const payload = {
+            name,
+            role: modal.element.querySelector('#char-role').value,
+            description: modal.element.querySelector('#char-description').value,
+            age: modal.element.querySelector('#char-age').value || null,
+            appearance: modal.element.querySelector('#char-appearance').value || null,
+            motivation: modal.element.querySelector('#char-motivation').value || null,
+            background: modal.element.querySelector('#char-background').value || null,
+            notes: modal.element.querySelector('#char-notes').value || null,
+          }
           try {
             if (isEdit) {
               await api.updateCharacter(projectUuid, character.id, payload)
