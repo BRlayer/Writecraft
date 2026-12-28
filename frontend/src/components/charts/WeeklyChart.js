@@ -2,6 +2,10 @@
  * Weekly activity chart (7 bars, one per day).
  * Pure SVG, no dependencies.
  */
+
+
+import { t } from '../../i18n/index.js'
+
 export function renderWeeklyChart(days) {
   const max = Math.max(1, ...days.map((d) => d.net_words))
   const barWidth = 40
@@ -21,7 +25,7 @@ export function renderWeeklyChart(days) {
           })
           return `
             <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="3" fill="var(--accent)" opacity="0.85">
-              <title>${d.date}: ${d.net_words} words</title>
+              <title>${t('charts.weeklyTooltip', { date: d.date, words: d.net_words })}</title>
             </rect>
             <text x="${x + barWidth / 2}" y="${height + 18}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${label}</text>
           `

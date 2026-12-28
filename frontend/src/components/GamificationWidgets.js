@@ -7,31 +7,32 @@
  */
 
 import { api } from '../api/client.js'
+import { t } from '../i18n/index.js'
 
 export async function renderGamificationSection(container) {
   container.innerHTML = `
     <div class="gamif-grid">
       <div class="dash-card" id="gip-card">
-        <div class="dash-card-label">Ink Points</div>
+        <div class="dash-card-label">${t('gamification.ipTitle')}</div>
         <div class="dash-card-value" id="gip-value">—</div>
-        <div class="dash-card-sub">balance</div>
+        <div class="dash-card-sub">${t('gamification.ipSub')}</div>
       </div>
       <div class="dash-card" id="gdaily-card">
-        <div class="dash-card-label">Daily challenge</div>
+        <div class="dash-card-label">${t('gamification.dailyChallenge')}</div>
         <div class="gamif-challenge-title" id="gdaily-title">—</div>
         <div class="gamif-progress"><div class="gamif-progress-fill" id="gdaily-bar"></div></div>
         <div class="dash-card-sub" id="gdaily-meta">—</div>
-        <button type="button" class="btn btn-ghost btn-sm" id="gdaily-reroll" style="margin-top: var(--space-2);">Re-roll (50 IP)</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="gdaily-reroll" style="margin-top: var(--space-2);">${t('gamification.rerollDaily')}</button>
       </div>
       <div class="dash-card" id="gweekly-card">
-        <div class="dash-card-label">Weekly challenge</div>
+        <div class="dash-card-label">${t('gamification.weeklyChallenge')}</div>
         <div class="gamif-challenge-title" id="gweekly-title">—</div>
         <div class="gamif-progress"><div class="gamif-progress-fill" id="gweekly-bar"></div></div>
         <div class="dash-card-sub" id="gweekly-meta">—</div>
-        <button type="button" class="btn btn-ghost btn-sm" id="gweekly-reroll" style="margin-top: var(--space-2);">Re-roll (150 IP)</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="gweekly-reroll" style="margin-top: var(--space-2);">${t('gamification.rerollWeekly')}</button>
       </div>
       <div class="dash-card" id="gach-card">
-        <div class="dash-card-label">Recent achievement</div>
+        <div class="dash-card-label">${t('gamification.recentAchievement')}</div>
         <div class="gamif-challenge-title" id="gach-title">—</div>
         <div class="dash-card-sub" id="gach-meta">—</div>
       </div>
@@ -45,7 +46,7 @@ export async function renderGamificationSection(container) {
       await api.rerollChallenge('daily')
       await refreshGamificationWidgets(container)
     } catch (err) {
-      window.alert('Re-roll failed: ' + (err.data?.detail || err.message))
+      window.alert(t('gamification.rerollError', { detail: err.data?.detail || err.message }))
     }
   })
   container.querySelector('#gweekly-reroll').addEventListener('click', async () => {
@@ -53,7 +54,7 @@ export async function renderGamificationSection(container) {
       await api.rerollChallenge('weekly')
       await refreshGamificationWidgets(container)
     } catch (err) {
-      window.alert('Re-roll failed: ' + (err.data?.detail || err.message))
+      window.alert(t('gamification.rerollError', { detail: err.data?.detail || err.message }))
     }
   })
 }
@@ -81,10 +82,10 @@ export async function refreshGamificationWidgets(container) {
     const metaEl = container.querySelector('#gach-meta')
     if (recent && titleEl && metaEl) {
       titleEl.textContent = recent.title || recent.id
-      metaEl.textContent = `Unlocked ${new Date(recent.unlocked_at).toLocaleDateString()}`
+      metaEl.textContent = t('gamification.unlockedAt', { date: new Date(recent.unlocked_at).toLocaleDateString() })
     } else if (titleEl && metaEl) {
-      titleEl.textContent = 'No achievements yet'
-      metaEl.textContent = 'Keep writing to unlock them.'
+      titleEl.textContent = t('gamification.noAchievements')
+      metaEl.textContent = t('gamification.noAchievementsHint')
     }
   }
 }
@@ -96,7 +97,7 @@ function renderChallengeCard(container, prefix, challenge) {
   const rerollBtn = container.querySelector(`#${prefix}-reroll`)
 
   if (!challenge) {
-    if (titleEl) titleEl.textContent = 'None active'
+    if (titleEl) titleEl.textContent = t('gamification.challengeNone')
     if (barEl) barEl.style.width = '0%'
     if (metaEl) metaEl.textContent = '—'
     if (rerollBtn) rerollBtn.style.display = 'none'
@@ -107,7 +108,11 @@ function renderChallengeCard(container, prefix, challenge) {
   if (titleEl) titleEl.textContent = challenge.title
   if (barEl) barEl.style.width = pct + '%'
   if (metaEl) {
-    metaEl.textContent = `${challenge.progress} / ${challenge.goal_value} · +${challenge.ip_reward} IP`
+    metaEl.textContent = t('gamification.challengeMeta', {
+      progress: challenge.progress,
+      goal: challenge.goal_value,
+      reward: challenge.ip_reward,
+    })
   }
   if (rerollBtn) rerollBtn.style.display = ''
 }

@@ -542,5 +542,26 @@
   "conflict.reload": "Recargar del disco",
   "conflict.copy": "Descargar copia (.md)",
   "conflict.keep": "Mantener mi versión",
-  "conflict.failed": "Error al resolver: {detail}"
+  "conflict.failed": "Error al resolver: {detail}",
+
+
+
+  "gamification.ipTitle": "Puntos de tinta",
+  "gamification.ipSub": "saldo",
+  "gamification.dailyChallenge": "Reto diario",
+  "gamification.weeklyChallenge": "Reto semanal",
+  "gamification.recentAchievement": "Logro reciente",
+  "gamification.rerollDaily": "Volver a tirar (50 IP)",
+  "gamification.rerollWeekly": "Volver a tirar (150 IP)",
+  "gamification.rerollError": "Error al volver a tirar: {detail}",
+  "gamification.noAchievements": "Aún no hay logros",
+  "gamification.noAchievementsHint": "Sigue escribiendo para desbloquearlos.",
+  "gamification.unlockedAt": "Desbloqueado el {date}",
+  "gamification.challengeNone": "Ninguno activo",
+  "gamification.challengeMeta": "{progress} / {goal} · +{reward} IP",
+
+  "charts.weeklyTooltip": "{date}: {words} palabras",
+  "charts.monthlyTooltip": "{month}: {words} palabras, {sessions} sesiones",
+  "charts.yearlyTooltip": "{year}: {words} palabras, {sessions} sesiones",
+  "charts.yearlyEmpty": "Aún no hay datos."
 }

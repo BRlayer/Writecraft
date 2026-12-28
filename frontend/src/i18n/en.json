@@ -542,5 +542,24 @@
   "conflict.reload": "Reload from disk",
   "conflict.copy": "Download copy (.md)",
   "conflict.keep": "Keep my version",
-  "conflict.failed": "Resolution failed: {detail}"
+  "conflict.failed": "Resolution failed: {detail}",
+
+  "gamification.ipTitle": "Ink Points",
+  "gamification.ipSub": "balance",
+  "gamification.dailyChallenge": "Daily challenge",
+  "gamification.weeklyChallenge": "Weekly challenge",
+  "gamification.recentAchievement": "Recent achievement",
+  "gamification.rerollDaily": "Re-roll (50 IP)",
+  "gamification.rerollWeekly": "Re-roll (150 IP)",
+  "gamification.rerollError": "Re-roll failed: {detail}",
+  "gamification.noAchievements": "No achievements yet",
+  "gamification.noAchievementsHint": "Keep writing to unlock them.",
+  "gamification.unlockedAt": "Unlocked {date}",
+  "gamification.challengeNone": "None active",
+  "gamification.challengeMeta": "{progress} / {goal} · +{reward} IP",
+
+  "charts.weeklyTooltip": "{date}: {words} words",
+  "charts.monthlyTooltip": "{month}: {words} words, {sessions} sessions",
+  "charts.yearlyTooltip": "{year}: {words} words, {sessions} sessions",
+  "charts.yearlyEmpty": "No data yet."
 }

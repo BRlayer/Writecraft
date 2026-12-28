@@ -2,6 +2,9 @@
  * Yearly activity chart, built by grouping the last N months by year.
  * Pure SVG, no dependencies.
  */
+
+import { t } from '../../i18n/index.js'
+
 export function renderYearlyChart(months) {
   // Group months by year.
   const byYear = {}
@@ -32,7 +35,7 @@ export function renderYearlyChart(months) {
           const yy = height - h
           return `
             <rect x="${x}" y="${yy}" width="${barWidth}" height="${h}" rx="3" fill="var(--accent)" opacity="0.85">
-              <title>${y.year}: ${y.net_words} words, ${y.sessions_count} sessions</title>
+              <title>${t('charts.yearlyTooltip', { year: y.year, words: y.net_words, sessions: y.sessions_count })}</title>
             </rect>
             <text x="${x + barWidth / 2}" y="${height + 18}" text-anchor="middle" font-size="12" fill="var(--text-muted)">${y.year}</text>
           `
