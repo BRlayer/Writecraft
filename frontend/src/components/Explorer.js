@@ -1,5 +1,6 @@
 import { openModal } from './Modal.js'
 import { api } from '../api/client.js'
+import { t } from '../i18n/index.js'
 
 export function renderExplorer(
   container,
@@ -9,33 +10,33 @@ export function renderExplorer(
 
   container.innerHTML = `
     <div class="panel-header explorer-header">
-      <span>Explorer</span>
+      <span>${t('explorer.title')}</span>
       <div class="explorer-actions">
-        <button type="button" class="explorer-add-btn" id="explorer-add-doc" title="New document">+ Doc</button>
-        <button type="button" class="explorer-add-btn" id="explorer-add-folder" title="New folder">+ Folder</button>
+        <button type="button" class="explorer-add-btn" id="explorer-add-doc" title="${t('explorer.newDoc')}">${t('explorer.newDocShort')}</button>
+        <button type="button" class="explorer-add-btn" id="explorer-add-folder" title="${t('explorer.newFolder')}">${t('explorer.newFolderShort')}</button>
       </div>
     </div>
     <div class="panel-body">
       ${
         documents.length === 0 && (folders || []).length === 0
-          ? `<div class="empty-state small">No documents yet.</div>`
+          ? `<div class="empty-state small">${t('explorer.empty')}</div>`
           : Object.entries(grouped)
               .map(
                 ([folder, docs]) => `
             <div class="explorer-group">
               <div class="explorer-folder-wrapper">
-                <div class="explorer-folder">${escapeHtml(folder)}</div>
+                <div class="explorer-folder">${escapeHtml(folder === '(root)' ? t('explorer.rootFolder') : folder)}</div>
                 ${
                   folder !== '(root)'
                     ? `<button type="button" class="explorer-folder-menu"
                                data-folder="${escapeAttr(folder)}"
-                               title="More options">⋯</button>`
+                               title="${t('explorer.moreOptions')}">⋯</button>`
                     : ''
                 }
               </div>
               ${
                 docs.length === 0
-                  ? `<div class="empty-state small" style="padding-left: var(--space-3);">(empty)</div>`
+                  ? `<div class="empty-state small" style="padding-left: var(--space-3);">${t('explorer.emptyFolder')}</div>`
                   : `<ul class="explorer-list">
                       ${docs
                         .map(
@@ -48,7 +49,7 @@ export function renderExplorer(
                           <button type="button" class="explorer-item-menu"
                                   data-doc-uuid="${d.uuid}"
                                   data-doc-title="${escapeAttr(d.title)}"
-                                  title="More options">⋯</button>
+                                  title="${t('explorer.moreOptions')}">⋯</button>
                         </li>
                       `,
                         )
@@ -99,8 +100,8 @@ function openDocumentMenu(projectUuid, anchor, onDocumentChanged) {
   const popover = document.createElement('div')
   popover.className = 'doc-menu-popover'
   popover.innerHTML = `
-    <button type="button" class="doc-menu-item" data-action="rename">Rename</button>
-    <button type="button" class="doc-menu-item danger" data-action="delete">Delete</button>
+    <button type="button" class="doc-menu-item" data-action="rename">${t('explorer.rename')}</button>
+    <button type="button" class="doc-menu-item danger" data-action="delete">${t('explorer.delete')}</button>
   `
   document.body.appendChild(popover)
   positionPopover(popover, anchor)
@@ -120,23 +121,23 @@ function openDocumentMenu(projectUuid, anchor, onDocumentChanged) {
 function openRenameModal(projectUuid, docUuid, currentTitle, onDocumentChanged) {
   const body = `
     <div class="form-field">
-      <label>New title</label>
+      <label>${t('explorer.renameField')}</label>
       <input type="text" id="rename-title" class="settings-input" value="${escapeAttr(currentTitle)}" autofocus>
     </div>
   `
 
   const modal = openModal({
-    title: 'Rename document',
+    title: t('explorer.renameTitle'),
     body,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Rename',
+        label: t('explorer.renameButton'),
         primary: true,
         onClick: async ({ close }) => {
           const title = modal.element.querySelector('#rename-title').value.trim()
           if (!title) {
-            window.alert('Title is required.')
+            window.alert(t('explorer.titleRequired'))
             return
           }
           if (title === currentTitle) {
@@ -148,7 +149,7 @@ function openRenameModal(projectUuid, docUuid, currentTitle, onDocumentChanged) 
             close()
             if (onDocumentChanged) onDocumentChanged()
           } catch (err) {
-            window.alert('Could not rename: ' + errorMessage(err))
+            window.alert(t('explorer.renameError', { detail: errorMessage(err) }))
           }
         },
       },
@@ -162,12 +163,12 @@ function openRenameModal(projectUuid, docUuid, currentTitle, onDocumentChanged) 
 
 function confirmDeleteDocument(projectUuid, docUuid, docTitle, onDocumentChanged) {
   openModal({
-    title: 'Delete document?',
-    body: `<p class="modal-text">"${escapeHtml(docTitle)}" will be moved to <code>.writecraft/trash/</code>. You can recover it manually if needed.</p>`,
+    title: t('explorer.deleteDocTitle'),
+    body: `<p class="modal-text">${t('explorer.deleteDocBody', { title: escapeHtml(docTitle) })}</p>`,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Delete',
+        label: t('explorer.delete'),
         primary: true,
         onClick: async ({ close }) => {
           try {
@@ -175,7 +176,7 @@ function confirmDeleteDocument(projectUuid, docUuid, docTitle, onDocumentChanged
             close()
             if (onDocumentChanged) onDocumentChanged()
           } catch (err) {
-            window.alert('Could not delete: ' + errorMessage(err))
+            window.alert(t('explorer.deleteDocError', { detail: errorMessage(err) }))
           }
         },
       },
@@ -193,7 +194,7 @@ function openFolderMenu(projectUuid, anchor, onDocumentChanged) {
   const popover = document.createElement('div')
   popover.className = 'doc-menu-popover'
   popover.innerHTML = `
-    <button type="button" class="doc-menu-item danger" data-action="delete-folder">Delete folder</button>
+    <button type="button" class="doc-menu-item danger" data-action="delete-folder">${t('explorer.deleteFolder')}</button>
   `
   document.body.appendChild(popover)
   positionPopover(popover, anchor)
@@ -208,12 +209,12 @@ function openFolderMenu(projectUuid, anchor, onDocumentChanged) {
 
 function confirmDeleteFolder(projectUuid, folderPath, onDocumentChanged) {
   openModal({
-    title: 'Delete folder?',
-    body: `<p class="modal-text">"${escapeHtml(folderPath)}" and all its contents will be moved to <code>.writecraft/trash/</code>. You can recover them manually if needed.</p>`,
+    title: t('explorer.deleteFolderTitle'),
+    body: `<p class="modal-text">${t('explorer.deleteFolderBody', { path: escapeHtml(folderPath) })}</p>`,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Delete folder',
+        label: t('explorer.deleteFolder'),
         primary: true,
         onClick: async ({ close }) => {
           try {
@@ -221,7 +222,7 @@ function confirmDeleteFolder(projectUuid, folderPath, onDocumentChanged) {
             close()
             if (onDocumentChanged) onDocumentChanged()
           } catch (err) {
-            window.alert('Could not delete folder: ' + errorMessage(err))
+            window.alert(t('explorer.deleteFolderError', { detail: errorMessage(err) }))
           }
         },
       },
@@ -279,28 +280,28 @@ function openNewDocumentModal(projectUuid, folders, onDocumentCreated) {
 
   const body = `
     <div class="form-field">
-      <label>Title</label>
-      <input type="text" id="nd-title" class="settings-input" placeholder="Chapter 01" autofocus>
+      <label>${t('explorer.field.title')}</label>
+      <input type="text" id="nd-title" class="settings-input" placeholder="${t('explorer.newDocTitlePlaceholder')}" autofocus>
     </div>
     <div class="form-field">
-      <label>Folder</label>
+      <label>${t('explorer.newDocFolder')}</label>
       <select id="nd-folder" class="settings-select">
-        ${folderOptions || '<option value="Documents">Documents</option>'}
+        ${folderOptions || `<option value="Documents">${t('explorer.newDocFolderDefault')}</option>`}
       </select>
     </div>
     <div class="form-field">
-      <label>Initial content (optional)</label>
+      <label>${t('explorer.newDocContent')}</label>
       <textarea id="nd-content" class="settings-input" rows="4"></textarea>
     </div>
   `
 
   const modal = openModal({
-    title: 'New document',
+    title: t('explorer.newDocTitle'),
     body,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Create',
+        label: t('common.create'),
         primary: true,
         onClick: async ({ close }) => {
           const title = modal.element.querySelector('#nd-title').value.trim()
@@ -308,7 +309,7 @@ function openNewDocumentModal(projectUuid, folders, onDocumentCreated) {
           const content = modal.element.querySelector('#nd-content').value
 
           if (!title) {
-            window.alert('Title is required.')
+            window.alert(t('explorer.titleRequired'))
             return
           }
 
@@ -322,7 +323,7 @@ function openNewDocumentModal(projectUuid, folders, onDocumentCreated) {
             if (onDocumentCreated) onDocumentCreated(created)
             else window.location.hash = `#/projects/${projectUuid}/documents/${created.uuid}`
           } catch (err) {
-            window.alert('Could not create document: ' + errorMessage(err))
+            window.alert(t('explorer.newDocError', { detail: errorMessage(err) }))
           }
         },
       },
@@ -335,24 +336,24 @@ function openNewDocumentModal(projectUuid, folders, onDocumentCreated) {
 function openNewFolderModal(projectUuid, onDocumentCreated) {
   const body = `
     <div class="form-field">
-      <label>Folder name</label>
-      <input type="text" id="nf-name" class="settings-input" placeholder="Drafts" autofocus>
+      <label>${t('explorer.newFolderField')}</label>
+      <input type="text" id="nf-name" class="settings-input" placeholder="${t('explorer.newFolderPlaceholder')}" autofocus>
     </div>
-    <p class="settings-hint">A new folder will be created inside the project.</p>
+    <p class="settings-hint">${t('explorer.newFolderHint')}</p>
   `
 
   const modal = openModal({
-    title: 'New folder',
+    title: t('explorer.newFolderTitle'),
     body,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Create',
+        label: t('common.create'),
         primary: true,
         onClick: async ({ close }) => {
           const name = modal.element.querySelector('#nf-name').value.trim()
           if (!name) {
-            window.alert('Name is required.')
+            window.alert(t('explorer.nameRequired'))
             return
           }
           try {
@@ -360,7 +361,7 @@ function openNewFolderModal(projectUuid, onDocumentCreated) {
             close()
             if (onDocumentCreated) onDocumentCreated(null)
           } catch (err) {
-            window.alert('Could not create folder: ' + errorMessage(err))
+            window.alert(t('explorer.newFolderError', { detail: errorMessage(err) }))
           }
         },
       },

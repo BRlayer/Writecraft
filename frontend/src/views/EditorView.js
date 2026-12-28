@@ -10,6 +10,7 @@ import {
   getAnalysisOptions,
 } from '../components/WritingArea.js'
 import { analyze } from '../toolkit/analysis.js'
+import { t } from '../i18n/index.js'
 
 export async function renderEditor(container, { projectUuid, docUuid }) {
   destroyWritingArea()
@@ -120,7 +121,7 @@ export async function renderEditor(container, { projectUuid, docUuid }) {
     await _startSession(projectUuid, docUuid)
   } catch (err) {
     left.innerHTML = ''
-    center.innerHTML = `<div class="view"><div class="empty-state">Error: ${escapeHtml(String(err))}</div></div>`
+    center.innerHTML = `<div class="view"><div class="empty-state">${t('editor.error', { detail: escapeHtml(String(err)) })}</div></div>`
     right.innerHTML = ''
   }
 }

@@ -3,6 +3,7 @@
  */
 
 import { renderPoetryPanel } from '../views/toolkit/PoetryPanel.js'
+import { t } from '../i18n/index.js'
 
 const ANALYSIS_OPEN_KEY = 'writecraft-toolkit-analysis-open'
 const ADVERB_HIGHLIGHT_KEY = 'writecraft-toolkit-highlight-adverbs'
@@ -11,9 +12,9 @@ const INSPECTOR_TAB_KEY = 'writecraft-inspector-tab'
 export function renderInspector(container, { document: doc, analysis = null }) {
   if (!doc) {
     container.innerHTML = `
-      <div class="panel-header"><span>Inspector</span></div>
+      <div class="panel-header"><span>${t('inspector.title')}</span></div>
       <div class="panel-body">
-        <div class="empty-state small">No document open.</div>
+        <div class="empty-state small">${t('inspector.noDocument')}</div>
       </div>
     `
     return
@@ -22,10 +23,10 @@ export function renderInspector(container, { document: doc, analysis = null }) {
   const activeTab = localStorage.getItem(INSPECTOR_TAB_KEY) || 'info'
 
   container.innerHTML = `
-    <div class="panel-header"><span>Inspector</span></div>
+    <div class="panel-header"><span>${t('inspector.title')}</span></div>
     <div class="inspector-tabs">
-      <button type="button" class="inspector-tab ${activeTab === 'info' ? 'active' : ''}" data-tab="info">Info</button>
-      <button type="button" class="inspector-tab ${activeTab === 'poetry' ? 'active' : ''}" data-tab="poetry">Poetry</button>
+      <button type="button" class="inspector-tab ${activeTab === 'info' ? 'active' : ''}" data-tab="info">${t('inspector.tab.info')}</button>
+      <button type="button" class="inspector-tab ${activeTab === 'poetry' ? 'active' : ''}" data-tab="poetry">${t('inspector.tab.poetry')}</button>
     </div>
     <div class="panel-body inspector-tab-content" id="inspector-tab-content"></div>
   `
@@ -57,23 +58,22 @@ function renderInfoTab(container, { doc, analysis }) {
   const analysisEnabled = localStorage.getItem('writecraft-toolkit-analysis-enabled') !== '0'
   const analysisOpen = localStorage.getItem(ANALYSIS_OPEN_KEY) !== '0'
   const adverbHighlight = localStorage.getItem(ADVERB_HIGHLIGHT_KEY) === '1'
-
   container.innerHTML = `
     <dl class="inspector-list">
-      <dt>Title</dt><dd>${escapeHtml(doc.title)}</dd>
-      <dt>Path</dt><dd><code>${escapeHtml(doc.path)}</code></dd>
-      <dt>Words</dt><dd>${doc.word_count}</dd>
-      <dt>Format</dt><dd>${escapeHtml(doc.format)}</dd>
-      <dt>Updated</dt><dd>${escapeHtml(doc.updated_at)}</dd>
-      <dt>UUID</dt><dd><code>${escapeHtml(doc.uuid)}</code></dd>
+      <dt>${t('inspector.field.title')}</dt><dd>${escapeHtml(doc.title)}</dd>
+      <dt>${t('inspector.field.path')}</dt><dd><code>${escapeHtml(doc.path)}</code></dd>
+      <dt>${t('inspector.field.words')}</dt><dd>${doc.word_count}</dd>
+      <dt>${t('inspector.field.format')}</dt><dd>${escapeHtml(doc.format)}</dd>
+      <dt>${t('inspector.field.updated')}</dt><dd>${escapeHtml(doc.updated_at)}</dd>
+      <dt>${t('inspector.field.uuid')}</dt><dd><code>${escapeHtml(doc.uuid)}</code></dd>
     </dl>
 
     <div class="inspector-toolbar">
       <label class="inspector-toggle">
         <input type="checkbox" id="highlight-adverbs-toggle" ${adverbHighlight ? 'checked' : ''}>
-        <span>Highlight adverbs (-mente)</span>
+        <span>${t('inspector.highlightAdverbs')}</span>
       </label>
-      <button type="button" class="inspector-clear-btn" id="clear-adverb-highlights" title="Remove highlights">✕</button>
+      <button type="button" class="inspector-clear-btn" id="clear-adverb-highlights" title="${t('inspector.clearHighlights')}">✕</button>
     </div>
 
     ${
@@ -81,11 +81,11 @@ function renderInfoTab(container, { doc, analysis }) {
         ? `
       <div class="analysis-panel" id="analysis-panel">
         <button type="button" class="analysis-toggle" id="analysis-toggle" aria-expanded="${analysisOpen}">
-          <span>Text analysis</span>
+          <span>${t('inspector.textAnalysis')}</span>
           <span class="analysis-toggle-icon">${analysisOpen ? '▾' : '▸'}</span>
         </button>
         <div class="analysis-content" id="analysis-content" ${analysisOpen ? '' : 'hidden'}>
-          <div class="empty-state small" id="analysis-empty">Loading…</div>
+          <div class="empty-state small" id="analysis-empty">${t('inspector.loading')}</div>
           <div id="analysis-data" hidden></div>
         </div>
       </div>
@@ -137,26 +137,28 @@ export function renderAnalysis(container, analysis) {
   dataEl.hidden = false
 
   const { repetitions, adverbs, diversity, avgSentenceLength, longestSentences } = analysis
-
   dataEl.innerHTML = `
     <div class="analysis-block">
-      <div class="analysis-label">Lexical diversity</div>
+      <div class="analysis-label">${t('inspector.analysis.diversity')}</div>
       <div class="analysis-value">
-        ${diversity.unique} unique / ${diversity.total} words
-        (${(diversity.ratio * 100).toFixed(1)}%)
+        ${t('inspector.analysis.diversityValue', {
+          unique: diversity.unique,
+          total: diversity.total,
+          percent: (diversity.ratio * 100).toFixed(1),
+        })}
       </div>
     </div>
 
     <div class="analysis-block">
-      <div class="analysis-label">Average sentence length</div>
-      <div class="analysis-value">${avgSentenceLength.toFixed(1)} words</div>
+      <div class="analysis-label">${t('inspector.analysis.avgSentenceLength')}</div>
+      <div class="analysis-value">${t('inspector.analysis.avgSentenceLengthValue', { value: avgSentenceLength.toFixed(1) })}</div>
     </div>
 
     <div class="analysis-block">
-      <div class="analysis-label">Repeated words (≥ 4)</div>
+      <div class="analysis-label">${t('inspector.analysis.repeatedWords')}</div>
       ${
         repetitions.length === 0
-          ? `<div class="analysis-empty">None</div>`
+          ? `<div class="analysis-empty">${t('inspector.analysis.none')}</div>`
           : `<ul class="analysis-list">
               ${repetitions
                 .slice(0, 10)
@@ -167,10 +169,10 @@ export function renderAnalysis(container, analysis) {
     </div>
 
     <div class="analysis-block">
-      <div class="analysis-label">Adverbs (-mente)</div>
+      <div class="analysis-label">${t('inspector.analysis.adverbs')}</div>
       ${
         adverbs.length === 0
-          ? `<div class="analysis-empty">None</div>`
+          ? `<div class="analysis-empty">${t('inspector.analysis.none')}</div>`
           : `<ul class="analysis-list">
               ${adverbs
                 .slice(0, 10)
@@ -181,16 +183,16 @@ export function renderAnalysis(container, analysis) {
     </div>
 
     <div class="analysis-block">
-      <div class="analysis-label">Longest sentences</div>
+      <div class="analysis-label">${t('inspector.analysis.longestSentences')}</div>
       ${
         longestSentences.length === 0
-          ? `<div class="analysis-empty">None</div>`
+          ? `<div class="analysis-empty">${t('inspector.analysis.none')}</div>`
           : `<ul class="analysis-list analysis-list-sentences">
               ${longestSentences
                 .map(
                   (s) => `<li title="${escapeAttr(s.text)}">
                     <span class="analysis-sentence">${escapeHtml(truncate(s.text, 60))}</span>
-                    <span class="analysis-count">${s.words}w</span>
+                    <span class="analysis-count">${t('inspector.analysis.wordCount', { count: s.words })}</span>
                   </li>`,
                 )
                 .join('')}
