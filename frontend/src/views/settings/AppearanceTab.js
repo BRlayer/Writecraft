@@ -1,3 +1,6 @@
+import { t, getLocale, setLocale, SUPPORTED_LOCALES } from '../../i18n/index.js'
+
+
 const THEMES = [
   { id: 'paper', label: 'Paper' },
   { id: 'ivory', label: 'Ivory' },
@@ -90,8 +93,8 @@ export function renderAppearanceTab(container) {
       })
     })
   })
-}
 
-container.querySelector('#language-select')?.addEventListener('change', (e) => {
+  container.querySelector('#language-select')?.addEventListener('change', (e) => {
   setLocale(e.target.value)
-})
+  })
+}
