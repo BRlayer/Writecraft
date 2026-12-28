@@ -14,12 +14,16 @@ is required, but basic familiarity with HTML, CSS, JSON, and Markdown helps.
 - [Themes](#themes)
 - [Accent colors](#accent-colors)
 - [Typography and design tokens](#typography-and-design-tokens)
+- [Internationalization (i18n)](#internationalization-i18n)
 - [Achievements](#achievements)
 - [Challenges](#challenges)
+- [Toolkit taxonomies](#toolkit-taxonomies)
 - [Project folder structure](#project-folder-structure)
 - [Editor formats (serializer/loader)](#editor-formats-serializerloader)
 - [Gamification rules](#gamification-rules)
+- [Spellcheck](#spellcheck)
 - [Running tests and contributing](#running-tests-and-contributing)
+- [Backups and data safety](#backups-and-data-safety)
 
 ---
 
@@ -222,99 +226,270 @@ Sizes, spacing, radii, shadows are also tokens. Change them in `:root` of `token
 
 ---
 
+## Internationalization (i18n)
+
+Writecraft ships with two locales: **English (`en`)** and **Spanish (`es`)**.
+The system is small and has no external dependencies.
+
+### How it works
+
+- **Dictionaries** live in `frontend/src/i18n/en.json` and `frontend/src/i18n/es.json`.
+  Keys are flat, dot-separated (`nav.dashboard`, `dashboard.newProject`,
+  `rules.deleteError`), and values can contain `{placeholder}` interpolations
+  (`"Could not save: {detail}"`).
+- **Runtime** lives in `frontend/src/i18n/index.js`:
+  - `t(key, params?)` — translate, with fallback to English (and then to the key
+    itself if it's missing everywhere).
+  - `setLocale(locale)` — persists to `localStorage` (`writecraft.locale`),
+    updates `<html lang>`, and fires `writecraft:locale-changed` on `window`.
+  - `getLocale()` — returns the current locale.
+  - `initLocale()` — called once in `main.js`; reads `localStorage` or falls back
+    to `navigator.language` (`es*` → `es`, else `en`).
+  - `pickLocalized(obj, field)` — for backend objects with `field` and
+    `field_<locale>` (e.g. `title` / `title_es`), returns the localized one if it
+    exists, else falls back to the base field.
+- **Re-render**: `main.js` listens to `writecraft:locale-changed` and calls
+  `router._handleRoute()` so the active view re-renders with the new locale.
+  Views are cheap to re-render (data lives in the API), so no fine-grained
+  subscription is needed.
+- **Language selector**: Settings → Appearance → Language.
+
+### Add a new string
+
+1. Add the key to `frontend/src/i18n/en.json`:
+
+   ```json
+   "myArea.myLabel": "My label"
+   ```
+
+2. Add the same key to `frontend/src/i18n/es.json`:
+
+    ```json
+    "myArea.myLabel": "Mi etiqueta"
+    ```
+
+3. In the view/component, import `t` and call it:
+
+    ```js
+    import { t } from '../i18n/index.js'
+    // ...
+    const label = t('myArea.myLabel')
+    ```
+
+- For interpolation:
+
+    ```js
+    t('rules.deleteError', { detail: err.message })
+    // en.json: "rules.deleteError": "Could not delete: {detail}"
+    ```
+
+> Important: t does not escape HTML. If you pass a value, escape it
+> yourself with escapeHtml(...) before interpolating, or you'll get XSS in the
+> template.
+
+### Add a new locale
+
+Create `frontend/src/i18n/xx.json` (copy en.json as a starting point).
+
+In `frontend/src/i18n/index.js`:
+
+  ```js
+  import xx from './xx.json'
+  const DICTS = { en, es, xx }
+  const SUPPORTED = ['en', 'es', 'xx']
+  ```
+
+That's it! The selector will now display `xx`.
+
+You may also want to add a `label` key named `settings.appearance.languageXx` to both `en.json` and `es.json`, and use it in `AppearanceTab.js`.
+
+For the catalogs (`achievements.json` and `challenges.json`), add `title_xx` and `description_xx` to each entry (see Achievements and Challenges below).
+
+The existing `pickLocalized(obj, 'title')` function will automatically select these fields.
+
+
+**Locale-aware formatting (optional)**
+
+Currently, `toLocaleDateString()` and `toLocaleString()` use the browser's locale rather than Writecraft's selected language.
+
+If you want dates and numbers to follow the application's language instead, pass the locale explicitly:
+
+```js
+import { getLocale } from '../i18n/index.js'
+
+const tag = getLocale() === 'es' ? 'es-ES' : 'en-US'
+
+date.toLocaleDateString(tag, { weekday: 'short' })
+```
+
+This is optional and has not been applied everywhere yet. The codebase still uses `undefined` 
+(browser default) in several places, such as Dashboard dates, charts, and other formatting operations.
+
+---
+
 ## Achievements
 
-The catalog lives in `backend/core/gamification/achievements.json`.
+The catalog is located at `backend/core/gamification/achievements.json`.
 
 ### Add an achievement
 
-Add an entry to the `achievements` array:
+To create a new achievement, add an entry to the `achievements` array:
 
 ```json
 {
   "id": "words_5k",
   "category": "volume",
   "title": "5K Words",
+  "title_es": "5.000 palabras",
   "description": "Write 5,000 words in total.",
+  "description_es": "Escribe 5.000 palabras en total.",
   "condition": { "kind": "total_words", "gte": 5000 },
   "ip_reward": 200
 }
 ```
 
-- `id` must be unique. Once unlocked, it's stored in the DB; changing the ID later
-  means the user can unlock it again.
-- `category` is free-form. Existing categories: `first_steps`, `consistency`,
-  `volume`, `sessions`, `projects`, `active_days`. New categories appear as new
-  groups in the UI.
-- `condition.kind` must be one of:
-  - `total_words` — total words written.
-  - `total_sessions` — completed writing sessions.
-  - `total_active_days` — days with at least one session.
-  - `total_projects` — projects created.
-  - `total_completed_projects` — projects marked completed.
-  - `total_documents` — documents indexed.
-  - `current_streak` — current streak length.
-- `condition.gte` is the threshold.
-- `ip_reward` is the IP granted.
+Keep the following considerations in mind when defining an achievement:
 
-Reload the app. The new achievement appears in `#/achievements` with progress.
+- **`id`** must be unique. Once an achievement is unlocked, its ID is stored in the database. 
+Changing it later allows the user to unlock it again.
+- **`category`** is a free-form value. The existing categories are `first_steps`, `consistency`, `volume`, 
+`sessions`, `projects` and `active_days`. Each new category automatically appears as a separate group in the UI.
+
+  Category labels are localized in `frontend/src/views/AchievementsView.js`, inside the `categoryLabels` object. 
+  If you introduce a new category, add its corresponding `achievements.category.<name>` key to both `en.json` and `es.json`. 
+  Otherwise, the UI will display the raw category ID as a fallback.
+
+- **`condition.kind`** determines what the achievement tracks. It must be one of the following:
+
+  - `total_words` — Total words written.
+  - `total_sessions` — Completed writing sessions.
+  - `total_active_days` — Days with at least one writing session.
+  - `total_projects` — Projects created.
+  - `total_completed_projects` — Projects marked as completed.
+  - `total_documents` — Documents indexed.
+  - `current_streak` — Current streak length.
+
+- **`condition.gte`** defines the threshold required to unlock the achievement.
+- **`ip_reward`** specifies the amount of IP granted upon unlocking it.
+
+**Localization:** `title_es` and `description_es` are optional. When provided, the Spanish UI displays these values.
+Otherwise, it falls back to `title` and `description` (English).
+
+This behavior is handled by the frontend's `pickLocalized(obj, field)` function. When the current locale is not `en`,
+it attempts to read `obj[field + '_' + locale]` and falls back to `obj[field]` if the localized value is unavailable.
+
+The backend exposes both localized and default fields in its API responses, including:
+
+- `GET /api/gamification/achievements`
+- The unlocked achievements list.
+
+This ensures the frontend receives all the information required to display the correct language.
+
+Once the entry has been added, reload the application. The achievement will appear in `#/achievements`, along with its progress.
+
+If the application is set to Spanish, `title_es` and `description_es` will be displayed when available. Otherwise, the English values will be used.
 
 ### Remove an achievement
 
-Delete the entry from the JSON. Already-unlocked achievements remain in the DB
-(informational only).
+To remove an achievement, simply delete its entry from the JSON catalog.
+
+**Important:** Achievements that have already been unlocked remain stored in the database. They are retained for informational
+purposes and are not automatically deleted when their catalog entries are removed.
+
+### Common pitfall: forgetting `_es`
+
+If you add `title_es` and `description_es` to the JSON catalog but the application still displays English, check the
+localization data flow across the following three components:
+
+1. **API schemas:** `backend/api/schemas/gamification.py` must include `title_es` and `description_es` in both `AchievementWithProgress`
+and `AchievementUnlocked`. These fields are already implemented, so make sure to preserve them if you refactor the schemas.
+
+2. **Backend catalog:** `backend/core/gamification/achievements.py` must load the localized fields into the `Achievement`
+dataclass and propagate them through `get_catalog_with_progress`.
+
+3. **Frontend localization:** Verify that `AchievementsView.js` and `GamificationWidgets.js` use `pickLocalized(a, 'title')`
+and `pickLocalized(a, 'description')` to retrieve the appropriate values. The latter also handles the *recent achievement* card.
+
+If any of these three steps is missing, the localized fields may not reach the UI correctly.
 
 ---
 
 ## Challenges
 
-The catalog lives in `backend/core/gamification/challenges.json`.
+The catalog is located at `backend/core/gamification/challenges.json`.
 
 ### Add a daily or weekly challenge
 
-Add an entry to `daily` or `weekly`:
+To create a new challenge, add an entry to either the `daily` or `weekly` array:
 
 ```json
 {
   "id": "daily_write_800",
   "title": "Write 800 words",
+  "title_es": "Escribe 800 palabras",
   "description": "Write at least 800 words today.",
+  "description_es": "Escribe al menos 800 palabras hoy.",
   "goal": { "kind": "words_today", "gte": 800 },
   "difficulty": "hard",
   "ip_reward": 70
 }
 ```
 
-- `goal.kind` must be one of:
-  - `words_today`, `seconds_today`, `sessions_today`.
-  - `words_this_week`, `active_days_this_week`, `sessions_this_week`.
-- `difficulty` is `easy`, `medium`, or `hard` (informational).
-- `ip_reward` is the IP granted.
+The following fields determine how the challenge behaves:
 
-Reload. The challenge enters the rotation pool (chosen randomly, avoiding recent
-repeats).
+- **`goal.kind`** defines the metric tracked by the challenge. It must be one of:
+  - `words_today` — Words written today.
+  - `seconds_today` — Time spent writing today, in seconds.
+  - `sessions_today` — Writing sessions completed today.
+  - `words_this_week` — Words written this week.
+  - `active_days_this_week` — Days with at least one writing session this week.
+  - `sessions_this_week` — Writing sessions completed this week.
+
+- **`difficulty`** is `easy`, `medium` or `hard`. This field is informational and does not directly affect the goal.
+
+  Difficulty labels are localized through the `challenges.difficulty.<difficulty>` keys in `en.json` and `es.json`. If you introduce a new difficulty value (for example, `"insane"`), add the corresponding keys to both dictionaries. Otherwise, the UI will fall back to displaying the raw value.
+
+- **`ip_reward`** specifies the amount of IP granted upon completion.
+
+- **`title_es`** and **`description_es`** are optional localization fields, following the same rules as achievements. When provided, the Spanish UI displays these values. Otherwise, it falls back to the English `title` and `description`.
+
+**Localization and database behavior**
+
+Active challenges stored in the database only contain the English `title` and `description`, since these are the fields required by the evaluator.
+
+Spanish translations are attached when generating API responses through `_enrich_challenge_with_i18n()` in `backend/api/routes/gamification.py`. This function looks up the challenge's `slug` in the catalog and adds `title_es` and `description_es`.
+
+Completed challenges receive their `title_es` field through the same catalog lookup mechanism.
+
+Once the entry has been added, reload the application. The challenge enters the rotation pool, where challenges are selected randomly while avoiding recent repeats.
 
 ### Change reroll costs
 
-In `backend/core/gamification/points.py`:
+Reroll costs are configured in `backend/core/gamification/points.py`:
 
 ```python
 REROLL_DAILY_COST = 50
 REROLL_WEEKLY_COST = 150
 ```
 
+- `REROLL_DAILY_COST` — IP required to reroll a daily challenge.
+- `REROLL_WEEKLY_COST` — IP required to reroll a weekly challenge.
+
 ### Change streak rewards
 
-In the same file:
+Streak rewards are configured in the same file:
 
 ```python
 STREAK_PER_DAY = 2
 STREAK_MAX_REWARD = 200
 ```
 
+- `STREAK_PER_DAY` — IP earned per day of the current streak.
+- `STREAK_MAX_REWARD` — Maximum IP reward obtainable from a streak.
+
 ### Change project completion tiers
 
-In the same file:
+Project completion rewards are also defined in `backend/core/gamification/points.py`:
 
 ```python
 PROJECT_COMPLETION_TIERS = [
@@ -326,7 +501,218 @@ PROJECT_COMPLETION_TIERS = [
 ]
 ```
 
-Each tuple is `(max_words_exclusive, ip_reward)`.
+Each tuple follows this structure:
+
+`(max_words_exclusive, ip_reward)`
+
+The first value defines the exclusive upper word-count threshold, while the second specifies the IP reward.
+
+The tiers determine the reward according to the project's final word count. The last tier, using `float("inf")`, acts as the upper limit for all remaining word counts.
+
+### Common pitfall: forgetting `_es`
+
+The localization process follows the same principles as achievements. If a new challenge appears in English even when the application is set to Spanish, check the following:
+
+1. **Catalog:** Make sure `title_es` and `description_es` are defined in `challenges.json`.
+
+2. **API schemas:** Verify that both `ActiveChallenge` and `CompletedChallenge` still include the `title_es` and `description_es` fields.
+
+3. **Frontend localization:** Check that `ChallengesView.js` and `GamificationWidgets.js` use `pickLocalized(challenge, 'title')` and `pickLocalized(challenge, 'description')` to retrieve the appropriate translations.
+
+---
+
+## Toolkit taxonomies
+
+The Writer's Toolkit uses small, hardcoded lists of categories, roles and types across its tabs. Examples include `Protagonist` for characters, `Magic` for rules and `World` for locations.
+
+These taxonomies are defined in the frontend, with one array per tab. To introduce a new option:
+
+1. Add it to the corresponding array, specifying its `value` and English label.
+2. Add its Spanish translation to `frontend/src/i18n/en.json` and `frontend/src/i18n/es.json`, under the matching namespace.
+3. Reload the application. The new option will appear in the relevant filters and create/edit modals.
+
+The following table lists each taxonomy, its source file, array name and translation key prefix:
+
+| Tab | File | Array | Key prefix |
+|---|---|---|---|
+| Characters | `frontend/src/views/toolkit/CharactersTab.js` | `ROLES` | `characters.role.*` |
+| Relationships | `frontend/src/views/toolkit/RelationshipsTab.js` | `KINDS` | `relationships.kind.*` |
+| Locations | `frontend/src/views/toolkit/LocationsTab.js` | `KINDS` | `locations.kind.*` |
+| Plots | `frontend/src/views/toolkit/PlotsTab.js` | `STATUSES` | `plots.status.*` |
+| Rules (category) | `frontend/src/views/toolkit/RulesTab.js` | `CATEGORIES` | `rules.category.*` |
+| Rules (scope) | `frontend/src/views/toolkit/RulesTab.js` | `SCOPES` | `rules.scope.*` |
+| Poetry | `frontend/src/views/toolkit/PoetryTab.js` | `SUB_TABS` | `poetry.subtab.*` |
+| Ideas | `frontend/src/views/IdeasView.js` | `CATEGORIES` (with `CATEGORY_LABELS`) | `ideas.category.*` |
+| Ideas (status) | `frontend/src/views/IdeasView.js` | `STATUSES` | `ideas.status.*` |
+
+**Localization behavior**
+
+Labels are defined as functions (`label: () => t('...')`) rather than static strings. This allows them to be evaluated again whenever the application language changes, without requiring a reload.
+
+### Example: add a character role
+
+Let's add a new character role called `catalyst`.
+
+**1. Update `frontend/src/views/toolkit/CharactersTab.js`.**
+
+Add the new role to both `ROLES` and `ROLE_LABELS`:
+
+```js
+const ROLES = [
+  { value: 'protagonist', label: () => t('characters.role.protagonist') },
+  // ...
+  { value: 'catalyst', label: () => t('characters.role.catalyst') },
+]
+
+const ROLE_LABELS = {
+  protagonist: () => t('characters.role.protagonist'),
+  // ...
+  catalyst: () => t('characters.role.catalyst'),
+}
+```
+
+**2. Add the English translation to `frontend/src/i18n/en.json`:**
+
+```json
+"characters.role.catalyst": "Catalyst"
+```
+
+**3. Add the Spanish translation to `frontend/src/i18n/es.json`:**
+
+```json
+"characters.role.catalyst": "Catalizador"
+```
+
+**4. Reload the application.**
+
+The new role will appear in the filter dropdown and in the Role selector of the "New character" modal.
+
+**Important:** `value` is the identifier persisted in the database and sent to the API. It must remain stable and must never be translated. Only the `label` and its corresponding i18n key are user-facing.
+
+### Example: add a rule category
+
+In `frontend/src/views/toolkit/RulesTab.js`, categories are defined in `CATEGORIES`, while `CATEGORY_LABELS` provides their corresponding localized labels.
+
+For example:
+
+```js
+const CATEGORIES = [
+  { value: 'magic', label: () => t('rules.category.magic'), color: '#7f5e7a' },
+  // ...
+]
+
+const CATEGORY_LABELS = {
+  magic: () => t('rules.category.magic'),
+  // ...
+}
+```
+
+To introduce a new category called `myth`:
+
+1. Add the following entry to `CATEGORIES`:
+
+   ```js
+   {
+     value: 'myth',
+     label: () => t('rules.category.myth'),
+     color: '#4a6b7f'
+   }
+   ```
+
+2. Add the corresponding entry to `CATEGORY_LABELS`:
+
+   ```js
+   myth: () => t('rules.category.myth')
+   ```
+
+3. Add the translation key to both dictionaries:
+
+   | File | Key | Value |
+   |---|---|---|
+   | `en.json` | `rules.category.myth` | `Myth` |
+   | `es.json` | `rules.category.myth` | `Mito` |
+
+4. Reload the application.
+
+The new category will appear in the filter dropdown, the "New rule" modal and the rule cards, all using the same color.
+
+### Categories with colors
+
+Categories in `RulesTab.js` also have a `color` property, which determines the background and text color of their badges.
+
+You can use any valid hexadecimal color value.
+
+The badge styling works as follows:
+
+- **Background:** `color + '20'`, adding approximately 12% opacity.
+- **Text:** The original color at full opacity.
+
+For example, `#4a6b7f` produces a badge with a translucent background and text in the original color.
+
+The `20` suffix is a hexadecimal alpha value and works with any `#rrggbb` color.
+
+### A note on categories and DB migrations
+
+Taxonomy `value`s are stored directly in the database. Examples include `characters.role` and `rules.category`.
+
+**Renaming an existing `value` can break compatibility with previously stored records.**
+
+For example, changing `protagonist` to `main_character` does not automatically update existing database entries. As a result, the UI may display the original raw value instead of its localized label.
+
+If you need to rename a value, you have two options:
+
+1. **Migrate existing records:** Update the affected database rows to use the new identifier.
+
+   ```sql
+   UPDATE characters
+   SET role = 'new'
+   WHERE role = 'old';
+   ```
+
+2. **Preserve the old value:** Keep the existing identifier and introduce the new one as an additional option for future records.
+
+Deleting a `value` from its array is safe in terms of existing data: the UI falls back to displaying the raw string rather than deleting or modifying the stored records.
+
+### Adding a new tab to the Toolkit
+
+To introduce an entirely new tab, follow these steps:
+
+**1. Create the tab component.**
+
+Create `frontend/src/views/toolkit/MyTab.js` and export a function named `renderMyTab`:
+
+```js
+export async function renderMyTab(container, { projectUuid }) {
+  // ...
+}
+```
+
+The function must be asynchronous and follow the same signature used by the existing Toolkit tabs.
+
+**2. Register the new tab in `frontend/src/views/ToolkitView.js`.**
+
+Import `renderMyTab` and add an entry to the `TABS` array:
+
+```js
+const TABS = [
+  // ...
+  {
+    id: 'my',
+    label: () => t('toolkit.tab.my'),
+    render: renderMyTab
+  },
+]
+```
+
+**3. Add the translation key to both dictionaries.**
+
+Add `toolkit.tab.my` to `frontend/src/i18n/en.json` and `frontend/src/i18n/es.json`, providing the appropriate English and Spanish labels.
+
+**4. Reload the application.**
+
+The new tab will now appear in the Toolkit.
+
+`ToolkitView` handles the active tab using `localStorage`, under the key `writecraft-toolkit-tab`, and passes `projectUuid` to the corresponding render function.
 
 ---
 
@@ -356,9 +742,6 @@ To change which folders are created for every new project, edit
 STANDARD_SUBFOLDERS = (
     "Documents",
     "Notes",
-    "Characters",
-    "Settings",
-    "Timeline",
     "Resources",
 )
 
