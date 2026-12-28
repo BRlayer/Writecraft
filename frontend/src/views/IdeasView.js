@@ -1,4 +1,5 @@
 import { api } from '../api/client.js'
+import { t } from '../i18n/index.js'
 import { openModal } from '../components/Modal.js'
 
 const CATEGORIES = [
@@ -6,19 +7,23 @@ const CATEGORIES = [
   'plot', 'scene', 'reflection', 'fragment', 'concept',
 ]
 
-const STATUSES = ['pending', 'developed', 'archived']
+const STATUS_LABELS = {
+  pending: () => t('ideas.status.pending'),
+  developed: () => t('ideas.status.developed'),
+  archived: () => t('ideas.status.archived'),
+}
 
 const CATEGORY_LABELS = {
-  idea: 'Idea',
-  phrase: 'Phrase',
-  metaphor: 'Metaphor',
-  title: 'Title',
-  character: 'Character',
-  plot: 'Plot',
-  scene: 'Scene',
-  reflection: 'Reflection',
-  fragment: 'Fragment',
-  concept: 'Concept',
+  idea: () => t('ideas.category.idea'),
+  phrase: () => t('ideas.category.phrase'),
+  metaphor: () => t('ideas.category.metaphor'),
+  title: () => t('ideas.category.title'),
+  character: () => t('ideas.category.character'),
+  plot: () => t('ideas.category.plot'),
+  scene: () => t('ideas.category.scene'),
+  reflection: () => t('ideas.category.reflection'),
+  fragment: () => t('ideas.category.fragment'),
+  concept: () => t('ideas.category.concept'),
 }
 
 export async function renderIdeas(container) {
@@ -26,29 +31,29 @@ export async function renderIdeas(container) {
     <div class="view ideas-view">
       <header class="view-header ideas-header">
         <div>
-          <h1>Idea Vault</h1>
-          <p>Capture ideas, phrases and fragments. Develop them later.</p>
+          <h1>${t('ideas.title')}</h1>
+          <p>${t('ideas.subtitle')}</p>
         </div>
-        <button type="button" class="btn btn-primary" id="new-idea-btn">+ New idea</button>
+        <button type="button" class="btn btn-primary" id="new-idea-btn">${t('ideas.newButton')}</button>
       </header>
 
       <div class="ideas-filters" id="ideas-filters">
         <select class="settings-select" id="filter-status">
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="developed">Developed</option>
-          <option value="archived">Archived</option>
+          <option value="">${t('ideas.allStatuses')}</option>
+          <option value="pending">${t('ideas.status.pending')}</option>
+          <option value="developed">${t('ideas.status.developed')}</option>
+          <option value="archived">${t('ideas.status.archived')}</option>
         </select>
         <select class="settings-select" id="filter-category">
-          <option value="">All categories</option>
-          ${CATEGORIES.map((c) => `<option value="${c}">${CATEGORY_LABELS[c]}</option>`).join('')}
+          <option value="">${t('ideas.allCategories')}</option>
+          ${CATEGORIES.map((c) => `<option value="${c}">${CATEGORY_LABELS[c]()}</option>`).join('')}
         </select>
-        <input type="text" class="settings-input" id="filter-tag" placeholder="Filter by tag…">
+        <input type="text" class="settings-input" id="filter-tag" placeholder="${t('ideas.filterTagPlaceholder')}">
       </div>
 
       <div id="ideas-summary" class="ideas-summary"></div>
 
-      <div id="ideas-list"><div class="empty-state small">Loading…</div></div>
+      <div id="ideas-list"><div class="empty-state small">${t('ideas.loading')}</div></div>
     </div>
   `
 
@@ -81,7 +86,7 @@ async function refresh(container) {
     renderSummary(container, summary)
     renderList(container, ideas)
   } catch (err) {
-    container.querySelector('#ideas-list').innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+    container.querySelector('#ideas-list').innerHTML = `<div class="empty-state small">${t('ideas.error', { detail: escapeHtml(String(err)) })}</div>`
   }
 }
 
@@ -89,10 +94,10 @@ function renderSummary(container, summary) {
   const el = container.querySelector('#ideas-summary')
   el.innerHTML = `
     <div class="ideas-summary-cards">
-      <div class="ideas-summary-card"><strong>${summary.total}</strong> total</div>
-      <div class="ideas-summary-card"><strong>${summary.pending}</strong> pending</div>
-      <div class="ideas-summary-card"><strong>${summary.developed}</strong> developed</div>
-      <div class="ideas-summary-card"><strong>${summary.archived}</strong> archived</div>
+      <div class="ideas-summary-card"><strong>${summary.total}</strong> ${t('ideas.summary.total')}</div>
+      <div class="ideas-summary-card"><strong>${summary.pending}</strong> ${t('ideas.summary.pending')}</div>
+      <div class="ideas-summary-card"><strong>${summary.developed}</strong> ${t('ideas.summary.developed')}</div>
+      <div class="ideas-summary-card"><strong>${summary.archived}</strong> ${t('ideas.summary.archived')}</div>
     </div>
   `
 }
@@ -100,7 +105,7 @@ function renderSummary(container, summary) {
 function renderList(container, ideas) {
   const list = container.querySelector('#ideas-list')
   if (!ideas || ideas.length === 0) {
-    list.innerHTML = `<div class="empty-state small">No ideas yet. Click "+ New idea" to start.</div>`
+    list.innerHTML = `<div class="empty-state small">${t('ideas.empty')}</div>`
     return
   }
 
@@ -111,21 +116,21 @@ function renderList(container, ideas) {
           (idea) => `
         <div class="idea-card" data-id="${idea.id}">
           <div class="idea-card-header">
-            <span class="idea-category">${escapeHtml(CATEGORY_LABELS[idea.category] || idea.category)}</span>
-            <span class="idea-status idea-status-${idea.status}">${escapeHtml(idea.status)}</span>
+            <span class="idea-category">${escapeHtml(CATEGORY_LABELS[idea.category]?.() || idea.category)}</span>
+            <span class="idea-status idea-status-${idea.status}">${escapeHtml(STATUS_LABELS[idea.status]?.() || idea.status)}</span>
           </div>
-          <h3 class="idea-title">${escapeHtml(idea.title || '(no title)')}</h3>
+          <h3 class="idea-title">${escapeHtml(idea.title || t('ideas.noTitle'))}</h3>
           <p class="idea-content">${escapeHtml(truncate(idea.content, 200))}</p>
           ${
             idea.tags && idea.tags.length
-              ? `<div class="idea-tags">${idea.tags.map((t) => `<span class="idea-tag">#${escapeHtml(t)}</span>`).join('')}</div>`
+              ? `<div class="idea-tags">${idea.tags.map((tag) => `<span class="idea-tag">#${escapeHtml(tag)}</span>`).join('')}</div>`
               : ''
           }
           <div class="idea-actions">
-            <button type="button" class="btn btn-ghost btn-sm" data-convert="${idea.id}">Convert</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-edit="${idea.id}">Edit</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-archive="${idea.id}">${idea.status === 'archived' ? 'Unarchive' : 'Archive'}</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-delete="${idea.id}" style="color:var(--danger);">Delete</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-convert="${idea.id}">${t('ideas.action.convert')}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-edit="${idea.id}">${t('ideas.action.edit')}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-archive="${idea.id}">${idea.status === 'archived' ? t('ideas.action.unarchive') : t('ideas.action.archive')}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-delete="${idea.id}" style="color:var(--danger);">${t('ideas.action.delete')}</button>
           </div>
         </div>
       `,
@@ -150,18 +155,18 @@ function renderList(container, ideas) {
         await api.updateIdea(idea.id, { status: newStatus })
         await refresh(container)
       } catch (err) {
-        window.alert('Could not update idea: ' + errorMessage(err))
+        window.alert(t('ideas.updateError', { detail: errorMessage(err) }))
       }
       return
     }
     const deleteBtn = e.target.closest('[data-delete]')
     if (deleteBtn) {
-      if (window.confirm('Delete this idea? This cannot be undone.')) {
+      if (window.confirm(t('ideas.deleteConfirm'))) {
         try {
           await api.deleteIdea(deleteBtn.dataset.delete)
           await refresh(container)
         } catch (err) {
-          window.alert('Could not delete idea: ' + errorMessage(err))
+          window.alert(t('ideas.deleteError', { detail: errorMessage(err) }))
         }
       }
     }
@@ -178,22 +183,22 @@ function openIdeaModal(idea, onSaved) {
   const isEdit = !!idea
   const body = `
     <div class="form-field">
-      <label>Content</label>
-      <textarea id="idea-content" class="settings-input" rows="6" placeholder="What's the idea?" autofocus>${isEdit ? escapeHtml(idea.content) : ''}</textarea>
+      <label>${t('ideas.field.content')}</label>
+      <textarea id="idea-content" class="settings-input" rows="6" placeholder="${t('ideas.field.contentPlaceholder')}" autofocus>${isEdit ? escapeHtml(idea.content) : ''}</textarea>
     </div>
     <div class="form-field">
-      <label>Title (optional)</label>
-      <input type="text" id="idea-title" class="settings-input" value="${isEdit ? escapeAttr(idea.title) : ''}" placeholder="Leave empty to use the first line">
+      <label>${t('ideas.field.title')}</label>
+      <input type="text" id="idea-title" class="settings-input" value="${isEdit ? escapeAttr(idea.title) : ''}" placeholder="${t('ideas.field.titlePlaceholder')}">
     </div>
     <div class="form-field">
-      <label>Category</label>
+      <label>${t('ideas.field.category')}</label>
       <select id="idea-category" class="settings-select">
-        ${CATEGORIES.map((c) => `<option value="${c}" ${isEdit && idea.category === c ? 'selected' : ''}>${CATEGORY_LABELS[c]}</option>`).join('')}
+        ${CATEGORIES.map((c) => `<option value="${c}" ${isEdit && idea.category === c ? 'selected' : ''}>${CATEGORY_LABELS[c]()}</option>`).join('')}
       </select>
     </div>
     <div class="form-field">
-      <label>Tags (comma-separated)</label>
-      <input type="text" id="idea-tags" class="settings-input" value="${isEdit ? escapeAttr((idea.tags || []).join(', ')) : ''}" placeholder="opening, night, city">
+      <label>${t('ideas.field.tags')}</label>
+      <input type="text" id="idea-tags" class="settings-input" value="${isEdit ? escapeAttr((idea.tags || []).join(', ')) : ''}" placeholder="${t('ideas.field.tagsPlaceholder')}">
     </div>
   `
 
@@ -212,7 +217,7 @@ function openIdeaModal(idea, onSaved) {
           const tagsRaw = modal.element.querySelector('#idea-tags').value
           const tags = tagsRaw
             .split(',')
-            .map((t) => t.trim())
+            .map((tag) => tag.trim())
             .filter(Boolean)
 
           if (!content) {
@@ -240,10 +245,10 @@ function openIdeaModal(idea, onSaved) {
 }
 
 function debounce(fn, ms) {
-  let t = null
+  let timer = null
   return (...args) => {
-    if (t) clearTimeout(t)
-    t = setTimeout(() => fn(...args), ms)
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => fn(...args), ms)
   }
 }
 
@@ -273,48 +278,48 @@ async function openConvertModal(idea, container) {
     projects = await api.listProjects()
     projects = projects.filter((p) => p.valid && p.status === 'active')
   } catch (err) {
-    window.alert('Could not load projects: ' + errorMessage(err))
+    window.alert(t('ideas.convert.loadProjectsError', { detail: errorMessage(err) }))
     return
   }
 
   if (projects.length === 0) {
-    window.alert('No active projects. Create a project first.')
+    window.alert(t('ideas.convert.noProjects'))
     return
   }
 
   const projectOptions = projects
-    .map((p) => `<option value="${p.uuid}">${escapeHtml(p.name || '(unnamed)')}</option>`)
+    .map((p) => `<option value="${p.uuid}">${escapeHtml(p.name || t('ideas.convert.unnamedProject'))}</option>`)
     .join('')
 
   const body = `
     <div class="form-field">
-      <label>Project</label>
+      <label>${t('ideas.convert.field.project')}</label>
       <select id="convert-project" class="settings-select">${projectOptions}</select>
     </div>
     <div class="form-field">
-      <label>Folder</label>
+      <label>${t('ideas.convert.field.folder')}</label>
       <select id="convert-folder" class="settings-select">
-        <option value="Documents">Documents</option>
+        <option value="Documents">${t('ideas.convert.field.folderDefault')}</option>
       </select>
     </div>
     <div class="form-field">
-      <label>Document title</label>
-      <input type="text" id="convert-title" class="settings-input" value="${escapeAttr(idea.title || 'Untitled')}">
+      <label>${t('ideas.convert.field.title')}</label>
+      <input type="text" id="convert-title" class="settings-input" value="${escapeAttr(idea.title || t('ideas.convert.untitled'))}">
     </div>
   `
 
   const modal = openModal({
-    title: 'Convert idea to document',
+    title: t('ideas.convert.title'),
     body,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Convert',
+        label: t('ideas.convert.button'),
         primary: true,
         onClick: async ({ close }) => {
           const projectUuid = modal.element.querySelector('#convert-project').value
           const folder = modal.element.querySelector('#convert-folder').value
-          const title = modal.element.querySelector('#convert-title').value.trim() || 'Untitled'
+          const title = modal.element.querySelector('#convert-title').value.trim() || t('ideas.convert.untitled')
 
           try {
             const result = await api.convertIdea(idea.id, {
@@ -326,20 +331,19 @@ async function openConvertModal(idea, container) {
             await refresh(container)
             window.location.hash = `#/projects/${result.project_uuid}/documents/${result.document_uuid}`
           } catch (err) {
-            window.alert('Could not convert idea: ' + errorMessage(err))
+            window.alert(t('ideas.convert.error', { detail: errorMessage(err) }))
           }
         },
       },
     ],
   })
 
-  // Load folders when project changes.
   const projectSelect = modal.element.querySelector('#convert-project')
   const folderSelect = modal.element.querySelector('#convert-folder')
 
   async function loadFolders() {
     const pid = projectSelect.value
-    folderSelect.innerHTML = `<option value="Documents">Documents</option>`
+    folderSelect.innerHTML = `<option value="Documents">${t('ideas.convert.field.folderDefault')}</option>`
     if (!pid) return
     try {
       const folders = await api.listFolders(pid)

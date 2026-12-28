@@ -1,13 +1,14 @@
 import { api } from '../api/client.js'
+import { t } from '../i18n/index.js'
 
 export async function renderAchievements(container) {
   container.innerHTML = `
     <div class="view achievements-view">
       <header class="view-header">
-        <h1>Achievements</h1>
-        <p>Unlock them by writing and staying consistent.</p>
+        <h1>${t('achievements.title')}</h1>
+        <p>${t('achievements.subtitle')}</p>
       </header>
-      <div id="achievements-content"><div class="empty-state small">Loading…</div></div>
+      <div id="achievements-content"><div class="empty-state small">${t('achievements.loading')}</div></div>
     </div>
   `
 
@@ -26,23 +27,23 @@ export async function renderAchievements(container) {
     }
 
     const categoryLabels = {
-      first_steps: 'First steps',
-      consistency: 'Consistency',
-      volume: 'Volume',
-      sessions: 'Sessions',
-      projects: 'Projects',
-      active_days: 'Active days',
+      first_steps: () => t('achievements.category.firstSteps'),
+      consistency: () => t('achievements.category.consistency'),
+      volume: () => t('achievements.category.volume'),
+      sessions: () => t('achievements.category.sessions'),
+      projects: () => t('achievements.category.projects'),
+      active_days: () => t('achievements.category.activeDays'),
     }
 
     content.innerHTML = `
       <div class="achievements-summary">
-        <strong>${data.unlocked_count} / ${data.total}</strong> unlocked
+        ${t('achievements.summary', { unlocked: data.unlocked_count, total: data.total })}
       </div>
       ${Object.entries(byCategory)
         .map(
           ([cat, items]) => `
         <section class="achievements-group">
-          <h2>${categoryLabels[cat] || cat}</h2>
+          <h2>${categoryLabels[cat]?.() || cat}</h2>
           <div class="achievements-grid">
             ${items
               .map((a) => renderAchievementCard(a, unlockedIds.has(a.id)))
@@ -54,7 +55,7 @@ export async function renderAchievements(container) {
         .join('')}
     `
   } catch (err) {
-    content.innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+    content.innerHTML = `<div class="empty-state small">${t('achievements.error', { detail: escapeHtml(String(err)) })}</div>`
   }
 }
 
@@ -64,12 +65,12 @@ function renderAchievementCard(a, unlocked) {
     <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
       <div class="achievement-header">
         <span class="achievement-title">${escapeHtml(a.title)}</span>
-        <span class="achievement-ip">+${a.ip_reward} IP</span>
+        <span class="achievement-ip">${t('achievements.ipReward', { reward: a.ip_reward })}</span>
       </div>
       <p class="achievement-desc">${escapeHtml(a.description)}</p>
       ${
         unlocked
-          ? `<div class="achievement-unlocked">✓ Unlocked</div>`
+          ? `<div class="achievement-unlocked">${t('achievements.unlocked')}</div>`
           : `
             <div class="achievement-progress">
               <div class="achievement-progress-fill" style="width: ${pct}%"></div>

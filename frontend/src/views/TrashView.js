@@ -1,14 +1,15 @@
 import { api } from '../api/client.js'
+import { t } from '../i18n/index.js'
 import { openModal } from '../components/Modal.js'
 
 export async function renderTrash(container) {
   container.innerHTML = `
     <div class="view">
       <div class="view-header">
-        <h1>Trash</h1>
-        <p>Deleted projects, recoverable until permanently deleted.</p>
+        <h1>${t('trash.title')}</h1>
+        <p>${t('trash.subtitle')}</p>
       </div>
-      <div id="trash-area"><div class="empty-state">Loading…</div></div>
+      <div id="trash-area"><div class="empty-state">${t('trash.loading')}</div></div>
     </div>
   `
 
@@ -17,7 +18,7 @@ export async function renderTrash(container) {
   try {
     const entries = await api.getTrash()
     if (entries.length === 0) {
-      area.innerHTML = `<div class="empty-state">Trash is empty.</div>`
+      area.innerHTML = `<div class="empty-state">${t('trash.empty')}</div>`
       return
     }
 
@@ -25,15 +26,15 @@ export async function renderTrash(container) {
       <div class="trash-list">
         ${entries
           .map(
-            (t) => `
+            (entry) => `
           <div class="trash-card">
             <div class="trash-info">
-              <h3>${escapeHtml(t.uuid.slice(0, 8))}…</h3>
-              <div class="meta">Trashed at ${escapeHtml(t.trashed_at)}</div>
+              <h3>${escapeHtml(entry.uuid.slice(0, 8))}…</h3>
+              <div class="meta">${t('trash.trashedAt', { date: escapeHtml(entry.trashed_at) })}</div>
             </div>
             <div class="trash-actions">
-              <button type="button" class="btn btn-secondary btn-sm" data-restore="${t.uuid}">Restore</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-delete="${t.uuid}" style="color: var(--danger);">Delete permanently</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-restore="${entry.uuid}">${t('trash.restore')}</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-delete="${entry.uuid}" style="color: var(--danger);">${t('trash.deletePermanently')}</button>
             </div>
           </div>
         `,
@@ -48,7 +49,7 @@ export async function renderTrash(container) {
           await api.restoreProject(btn.dataset.restore)
           await renderTrash(container)
         } catch (err) {
-          window.alert('Could not restore: ' + (err.data?.detail || err.message))
+          window.alert(t('trash.restoreError', { detail: err.data?.detail || err.message }))
         }
       })
     })
@@ -59,25 +60,23 @@ export async function renderTrash(container) {
       })
     })
   } catch (err) {
-    area.innerHTML = `<div class="empty-state">Error: ${escapeHtml(String(err))}</div>`
+    area.innerHTML = `<div class="empty-state">${t('trash.error', { detail: escapeHtml(String(err)) })}</div>`
   }
 }
 
 function confirmDelete(container, projectUuid) {
   openModal({
-    title: 'Delete permanently?',
-    body: `<p class="modal-text">This will permanently delete the project and all its files. <strong>This cannot be undone.</strong></p>`,
+    title: t('trash.deleteTitle'),
+    body: `<p class="modal-text">${t('trash.deleteBody')}</p>`,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Delete permanently',
+        label: t('trash.deletePermanently'),
         primary: true,
         onClick: async ({ close }) => {
-          const confirm = window.prompt(
-            'Type "DELETE" (uppercase) to confirm permanent deletion.',
-          )
+          const confirm = window.prompt(t('trash.deletePrompt'))
           if (confirm !== 'DELETE') {
-            window.alert('Confirmation mismatch. Nothing was deleted.')
+            window.alert(t('trash.deleteMismatch'))
             return
           }
           try {
@@ -85,7 +84,7 @@ function confirmDelete(container, projectUuid) {
             close()
             await renderTrash(container)
           } catch (err) {
-            window.alert('Could not delete: ' + (err.data?.detail || err.message))
+            window.alert(t('trash.deleteError', { detail: err.data?.detail || err.message }))
           }
         },
       },
