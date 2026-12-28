@@ -16,10 +16,24 @@ export async function renderChaptersTab(container, { projectUuid }) {
   `
 
   container.querySelector('#new-chapter-btn').addEventListener('click', async () => {
-    const [chapters, documents] = await Promise.all([
+    const [chapters, allProjects] = await Promise.all([
       api.listChapters(projectUuid),
-      api.listProjectDocuments(projectUuid),
+      api.listProjects(),
     ])
+
+    const activeProjects = (allProjects || []).filter((p) => p.valid && p.status === 'active')
+
+    const allDocs = await Promise.all(
+      activeProjects.map(async (p) => {
+        try {
+          const docs = await api.listProjectDocuments(p.uuid)
+          return (docs || []).map((d) => ({ ...d, project_uuid: p.uuid, project_name: p.name || p.uuid }))
+        } catch {
+          return []
+        }
+      }),
+    )
+    const documents = allDocs.flat()
     openChapterModal(projectUuid, documents, null, () => refresh(container, projectUuid))
   })
 
@@ -29,10 +43,23 @@ export async function renderChaptersTab(container, { projectUuid }) {
 async function refresh(container, projectUuid) {
   const list = container.querySelector('#chapters-list')
   try {
-    const [chapters, documents] = await Promise.all([
+    const [chapters, allProjects] = await Promise.all([
       api.listChapters(projectUuid),
-      api.listProjectDocuments(projectUuid),
+      api.listProjects(),
     ])
+
+    const activeProjects = (allProjects || []).filter((p) => p.valid && p.status === 'active')
+    const allDocs = await Promise.all(
+      activeProjects.map(async (p) => {
+        try {
+          const docs = await api.listProjectDocuments(p.uuid)
+          return (docs || []).map((d) => ({ ...d, project_uuid: p.uuid, project_name: p.name || p.uuid }))
+        } catch {
+          return []
+        }
+      }),
+    )
+    const documents = allDocs.flat()
     const docsById = Object.fromEntries(documents.map((d) => [d.uuid, d]))
 
     if (!chapters || chapters.length === 0) {
@@ -50,7 +77,7 @@ async function refresh(container, projectUuid) {
             <div class="chapter-info">
               <h3 class="chapter-title">${escapeHtml(c.title)}</h3>
               ${c.summary ? `<p class="chapter-summary">${escapeHtml(truncate(c.summary, 200))}</p>` : ''}
-              ${c.document_uuid && docsById[c.document_uuid] ? `<a class="chapter-doc-link" href="#/projects/${projectUuid}/documents/${c.document_uuid}">→ ${escapeHtml(docsById[c.document_uuid].title)}</a>` : ''}
+              ${c.document_uuid && docsById[c.document_uuid] ? `<a class="chapter-doc-link" href="#/projects/${docsById[c.document_uuid].project_uuid}/documents/${c.document_uuid}">→ ${escapeHtml(docsById[c.document_uuid].title)}</a>` : ''}
             </div>
             <div class="chapter-actions">
               <button type="button" class="btn btn-ghost btn-sm" data-edit="${c.id}">${t('chapters.edit')}</button>
@@ -88,12 +115,28 @@ async function refresh(container, projectUuid) {
 function openChapterModal(projectUuid, documents, chapter, onSaved) {
   const isEdit = !!chapter
 
+  // Agrupar documentos por proyecto, preservando el orden de proyecto
+  const byProject = new Map()
+  for (const d of documents) {
+    const key = d.project_uuid
+    if (!byProject.has(key)) byProject.set(key, { name: d.project_name || key, docs: [] })
+    byProject.get(key).docs.push(d)
+  }
+
   const docOptions = `
-    <option value="">— No document —</option>
-    ${documents
+    <option value="">${t('chapters.field.documentNone')}</option>
+    ${[...byProject.values()]
       .map(
-        (d) =>
-          `<option value="${d.uuid}" ${isEdit && chapter.document_uuid === d.uuid ? 'selected' : ''}>${escapeHtml(d.title)}</option>`
+        (group) => `
+        <optgroup label="${escapeHtml(group.name)}">
+          ${group.docs
+            .map(
+              (d) =>
+                `<option value="${d.uuid}" ${isEdit && chapter.document_uuid === d.uuid ? 'selected' : ''}>${escapeHtml(d.title)}</option>`
+            )
+            .join('')}
+        </optgroup>
+      `
       )
       .join('')}
   `
