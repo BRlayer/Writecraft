@@ -1,27 +1,34 @@
 import { api } from '../../api/client.js'
 import { openModal } from '../../components/Modal.js'
+import { t } from '../../i18n/index.js'
+
 
 const KINDS = [
-  { value: 'world', label: 'World' },
-  { value: 'region', label: 'Region' },
-  { value: 'city', label: 'City' },
-  { value: 'building', label: 'Building' },
-  { value: 'other', label: 'Other' },
+  { value: 'world', label: () => t('locations.kind.world') },
+  { value: 'region', label: () => t('locations.kind.region') },
+  { value: 'city', label: () => t('locations.kind.city') },
+  { value: 'building', label: () => t('locations.kind.building') },
+  { value: 'other', label: () => t('locations.kind.other') },
 ]
 
-const KIND_LABELS = Object.fromEntries(KINDS.map((k) => [k.value, k.label]))
+const KIND_LABELS = {
+  world: () => t('locations.kind.world'),
+  region: () => t('locations.kind.region'),
+  city: () => t('locations.kind.city'),
+  building: () => t('locations.kind.building'),
+  other: () => t('locations.kind.other'),
+}
 
 export async function renderLocationsTab(container, { projectUuid }) {
   if (!projectUuid) {
-    container.innerHTML = `<div class="empty-state small">Select a project to manage locations.</div>`
+    container.innerHTML = `<div class="empty-state small">${t('locations.selectProject')}</div>`
     return
   }
-
   container.innerHTML = `
     <div class="toolkit-tab-header">
-      <button type="button" class="btn btn-primary" id="new-location-btn">+ New location</button>
+      <button type="button" class="btn btn-primary" id="new-location-btn">${t('locations.newButton')}</button>
     </div>
-    <div id="locations-tree"><div class="empty-state small">Loading…</div></div>
+    <div id="locations-tree"><div class="empty-state small">${t('locations.loading')}</div></div>
   `
 
   container.querySelector('#new-location-btn').addEventListener('click', async () => {
@@ -37,7 +44,7 @@ async function refresh(container, projectUuid) {
   try {
     const locations = await api.listLocations(projectUuid)
     if (locations.length === 0) {
-      tree.innerHTML = `<div class="empty-state small">No locations yet. Click "+ New location" to start.</div>`
+      tree.innerHTML = `<div class="empty-state small">${t('locations.empty')}</div>`
       return
     }
 
@@ -56,11 +63,11 @@ async function refresh(container, projectUuid) {
       return `
         <div class="location-node" data-id="${loc.id}" style="--depth: ${depth};">
           <div class="location-node-header">
-            <span class="location-kind-badge location-kind-${loc.kind}">${KIND_LABELS[loc.kind] || loc.kind}</span>
+            <span class="location-kind-badge location-kind-${loc.kind}">${KIND_LABELS[loc.kind]?.() || loc.kind}</span>
             <span class="location-name">${escapeHtml(loc.name)}</span>
             <div class="location-node-actions">
-              <button type="button" class="btn btn-ghost btn-sm" data-edit="${loc.id}">Edit</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-delete="${loc.id}" style="color:var(--danger);">Delete</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-edit="${loc.id}">${t('locations.edit')}</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-delete="${loc.id}" style="color:var(--danger);">${t('locations.delete')}</button>
             </div>
           </div>
           ${loc.description ? `<div class="location-desc">${escapeHtml(truncate(loc.description, 160))}</div>` : ''}
@@ -81,17 +88,17 @@ async function refresh(container, projectUuid) {
 
     tree.querySelectorAll('[data-delete]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!window.confirm('Delete this location? Children will be unlinked.')) return
+        if (!window.confirm(t('locations.deleteConfirm'))) return
         try {
           await api.deleteLocation(projectUuid, btn.dataset.delete)
           await refresh(container, projectUuid)
         } catch (err) {
-          window.alert('Could not delete: ' + errorMessage(err))
+          window.alert(t('locations.deleteError', { detail: errorMessage(err) }))
         }
       })
     })
   } catch (err) {
-    tree.innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+    tree.innerHTML = `<div class="empty-state small">${t('locations.error', { detail: escapeHtml(String(err)) })}</div>`
   }
 }
 
@@ -99,56 +106,56 @@ function openLocationModal(projectUuid, allLocations, location, onSaved) {
   const isEdit = !!location
 
   const kindOptions = KINDS.map(
-    (k) => `<option value="${k.value}" ${isEdit && location.kind === k.value ? 'selected' : ''}>${k.label}</option>`
+    (k) => `<option value="${k.value}" ${isEdit && location.kind === k.value ? 'selected' : ''}>${k.label()}</option>`
   ).join('')
 
   const parentOptions = `
-    <option value="">— No parent (top level) —</option>
+    <option value="">${t('locations.field.parentNone')}</option>
     ${allLocations
       .filter((l) => !isEdit || l.id !== location.id)
       .map(
         (l) =>
-          `<option value="${l.id}" ${isEdit && location.parent_location_id === l.id ? 'selected' : ''}>${escapeHtml(l.name)} (${KIND_LABELS[l.kind]})</option>`
+          `<option value="${l.id}" ${isEdit && location.parent_location_id === l.id ? 'selected' : ''}>${escapeHtml(l.name)} (${KIND_LABELS[l.kind]?.() || l.kind})</option>`
       )
       .join('')}
   `
 
   const body = `
     <div class="form-field">
-      <label>Name</label>
+      <label>${t('locations.field.name')}</label>
       <input type="text" id="loc-name" class="settings-input" value="${isEdit ? escapeAttr(location.name) : ''}" autofocus>
     </div>
     <div class="form-field">
-      <label>Kind</label>
+      <label>${t('locations.field.kind')}</label>
       <select id="loc-kind" class="settings-select">${kindOptions}</select>
     </div>
     <div class="form-field">
-      <label>Parent location (optional)</label>
+      <label>${t('locations.field.parent')}</label>
       <select id="loc-parent" class="settings-select">${parentOptions}</select>
     </div>
     <div class="form-field">
-      <label>Description</label>
+      <label>${t('locations.field.description')}</label>
       <textarea id="loc-desc" class="settings-input" rows="4">${isEdit ? escapeHtml(location.description || '') : ''}</textarea>
     </div>
     <div class="form-field">
-      <label>Notes</label>
+      <label>${t('locations.field.notes')}</label>
       <textarea id="loc-notes" class="settings-input" rows="2">${isEdit ? escapeHtml(location.notes || '') : ''}</textarea>
     </div>
   `
 
   const modal = openModal({
-    title: isEdit ? 'Edit location' : 'New location',
+    title: isEdit ? t('locations.modal.editTitle') : t('locations.modal.newTitle'),
     body,
     width: 640,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: isEdit ? 'Save' : 'Create',
+        label: isEdit ? t('common.save') : t('common.create'),
         primary: true,
         onClick: async ({ close }) => {
           const name = modal.element.querySelector('#loc-name').value.trim()
           if (!name) {
-            window.alert('Name is required.')
+            window.alert(t('locations.nameRequired'))
             return
           }
           const payload = {
@@ -168,7 +175,7 @@ function openLocationModal(projectUuid, allLocations, location, onSaved) {
             close()
             onSaved()
           } catch (err) {
-            window.alert('Could not save: ' + errorMessage(err))
+            window.alert(t('locations.saveError', { detail: errorMessage(err) }))
           }
         },
       },

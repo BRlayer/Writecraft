@@ -1,32 +1,41 @@
 import { api } from '../../api/client.js'
 import { openModal } from '../../components/Modal.js'
+import { t } from '../../i18n/index.js'
 
 const KINDS = [
-  { value: 'family', label: 'Family', color: '#5e6b7f' },
-  { value: 'friend', label: 'Friend', color: '#4f7a4a' },
-  { value: 'enemy', label: 'Enemy', color: '#a8443a' },
-  { value: 'romantic', label: 'Romantic', color: '#7f5e7a' },
-  { value: 'mentor', label: 'Mentor', color: '#9a6b2f' },
-  { value: 'rival', label: 'Rival', color: '#b5654a' },
-  { value: 'other', label: 'Other', color: '#77736b' },
+  { value: 'family', label: () => t('relationships.kind.family'), color: '#5e6b7f' },
+  { value: 'friend', label: () => t('relationships.kind.friend'), color: '#4f7a4a' },
+  { value: 'enemy', label: () => t('relationships.kind.enemy'), color: '#a8443a' },
+  { value: 'romantic', label: () => t('relationships.kind.romantic'), color: '#7f5e7a' },
+  { value: 'mentor', label: () => t('relationships.kind.mentor'), color: '#9a6b2f' },
+  { value: 'rival', label: () => t('relationships.kind.rival'), color: '#b5654a' },
+  { value: 'other', label: () => t('relationships.kind.other'), color: '#77736b' },
 ]
 
-const KIND_LABELS = Object.fromEntries(KINDS.map((k) => [k.value, k.label]))
+const KIND_LABELS = {
+  family: () => t('relationships.kind.family'),
+  friend: () => t('relationships.kind.friend'),
+  enemy: () => t('relationships.kind.enemy'),
+  romantic: () => t('relationships.kind.romantic'),
+  mentor: () => t('relationships.kind.mentor'),
+  rival: () => t('relationships.kind.rival'),
+  other: () => t('relationships.kind.other'),
+}
 const KIND_COLORS = Object.fromEntries(KINDS.map((k) => [k.value, k.color]))
 
 export async function renderRelationshipsTab(container, { projectUuid }) {
   if (!projectUuid) {
-    container.innerHTML = `<div class="empty-state small">Select a project to manage relationships.</div>`
+    container.innerHTML = `<div class="empty-state small">${t('relationships.selectProject')}</div>`
     return
   }
 
   container.innerHTML = `
     <div class="toolkit-tab-header">
-      <button type="button" class="btn btn-primary" id="new-relationship-btn">+ New relationship</button>
-      <button type="button" class="btn btn-secondary" id="expand-map-btn" title="Expand map">⛶ Expand map</button>
+      <button type="button" class="btn btn-primary" id="new-relationship-btn">${t('relationships.newButton')}</button>
+      <button type="button" class="btn btn-secondary" id="expand-map-btn" title="${t('relationships.expandMap')}">⛶ ${t('relationships.expandMap')}</button>
     </div>
     <div class="relationships-layout">
-      <div class="relationships-list" id="relationships-list"><div class="empty-state small">Loading…</div></div>
+      <div class="relationships-list" id="relationships-list"><div class="empty-state small">${t('relationships.loading')}</div></div>
       <div class="relationships-map" id="relationships-map"></div>
     </div>
   `
@@ -37,7 +46,7 @@ export async function renderRelationshipsTab(container, { projectUuid }) {
       api.listRelationships(projectUuid),
     ])
     if (characters.length < 2) {
-      window.alert('Create at least 2 characters first.')
+      window.alert(t('relationships.noCharactersAlert'))
       return
     }
     openRelationshipModal(projectUuid, characters, null, () => refresh(container, projectUuid))
@@ -66,8 +75,8 @@ async function refresh(container, projectUuid) {
     const charsById = Object.fromEntries(characters.map((c) => [c.id, c]))
 
     if (relationships.length === 0) {
-      list.innerHTML = `<div class="empty-state small">No relationships yet.</div>`
-      map.innerHTML = `<div class="empty-state small">The map will appear here once you add relationships.</div>`
+      list.innerHTML = `<div class="empty-state small">${t('relationships.empty')}</div>`
+      map.innerHTML = `<div class="empty-state small">${t('relationships.mapEmpty')}</div>`
       return
     }
 
@@ -83,10 +92,10 @@ async function refresh(container, projectUuid) {
             <span class="relationship-arrow">${arrow}</span>
             <strong>${escapeHtml(to)}</strong>
           </div>
-          <span class="relationship-kind" style="color:${KIND_COLORS[r.kind] || '#77736b'}">${KIND_LABELS[r.kind] || r.kind}</span>
+          <span class="relationship-kind" style="color:${KIND_COLORS[r.kind] || '#77736b'}">${KIND_LABELS[r.kind]?.() || r.kind}</span>
           ${r.description ? `<div class="relationship-desc">${escapeHtml(r.description)}</div>` : ''}
           <div class="relationship-actions">
-            <button type="button" class="btn btn-ghost btn-sm" data-delete="${r.id}" style="color:var(--danger);">Delete</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-delete="${r.id}" style="color:var(--danger);">${t('relationships.delete')}</button>
           </div>
         </div>
       `
@@ -95,19 +104,19 @@ async function refresh(container, projectUuid) {
 
     list.querySelectorAll('[data-delete]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!window.confirm('Delete this relationship?')) return
+        if (!window.confirm(t('relationships.deleteConfirm'))) return
         try {
           await api.deleteRelationship(projectUuid, btn.dataset.delete)
           await refresh(container, projectUuid)
         } catch (err) {
-          window.alert('Could not delete: ' + errorMessage(err))
+          window.alert(t('relationships.deleteError', { detail: errorMessage(err) }))
         }
       })
     })
 
     map.innerHTML = renderMapSvg(characters, relationships)
   } catch (err) {
-    list.innerHTML = `<div class="empty-state small">Error: ${escapeHtml(String(err))}</div>`
+    list.innerHTML = `<div class="empty-state small">${t('relationships.error', { detail: escapeHtml(String(err)) })}</div>`
     map.innerHTML = ''
   }
 }
@@ -184,7 +193,7 @@ function renderMapSvg(characters, relationships) {
         <text x="${labelX}" y="${labelY}"
               font-size="10" fill="${color}" text-anchor="middle"
               paint-order="stroke" stroke="var(--surface)" stroke-width="3">
-          ${KIND_LABELS[r.kind] || r.kind}
+          ${KIND_LABELS[r.kind]?.() || r.kind}
         </text>
       `
     })
@@ -218,38 +227,38 @@ function openRelationshipModal(projectUuid, characters, relationship, onSaved) {
 
   const body = `
     <div class="form-field">
-      <label>From</label>
+      <label>${t('relationships.field.from')}</label>
       <select id="rel-from" class="settings-select">${charOptions}</select>
     </div>
     <div class="form-field">
-      <label>To</label>
+      <label>${t('relationships.field.to')}</label>
       <select id="rel-to" class="settings-select">${charOptions}</select>
     </div>
     <div class="form-field">
-      <label>Kind</label>
+      <label>${t('relationships.field.kind')}</label>
       <select id="rel-kind" class="settings-select">
-        ${KINDS.map((k) => `<option value="${k.value}">${k.label}</option>`).join('')}
+        ${KINDS.map((k) => `<option value="${k.value}">${k.label()}</option>`).join('')}
       </select>
     </div>
     <div class="form-field">
-      <label>Description (optional)</label>
+      <label>${t('relationships.field.description')}</label>
       <textarea id="rel-desc" class="settings-input" rows="2"></textarea>
     </div>
     <div class="form-field">
       <label class="settings-toggle">
         <input type="checkbox" id="rel-bidir">
-        <span>Bidirectional (mutual relationship)</span>
+        <span>${t('relationships.field.bidirectional')}</span>
       </label>
     </div>
   `
 
   const modal = openModal({
-    title: 'New relationship',
+    title: t('relationships.modal.newTitle'),
     body,
     actions: [
-      { label: 'Cancel', primary: false, onClick: ({ close }) => close() },
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
       {
-        label: 'Create',
+        label: t('common.create'),
         primary: true,
         onClick: async ({ close }) => {
           const from = modal.element.querySelector('#rel-from').value
@@ -259,10 +268,9 @@ function openRelationshipModal(projectUuid, characters, relationship, onSaved) {
           const bidirectional = modal.element.querySelector('#rel-bidir').checked
 
           if (from === to) {
-            window.alert('From and To must be different characters.')
+            window.alert(t('relationships.sameCharacter'))
             return
           }
-
           try {
             await api.createRelationship(projectUuid, {
               from_character_id: from,
@@ -274,7 +282,7 @@ function openRelationshipModal(projectUuid, characters, relationship, onSaved) {
             close()
             onSaved()
           } catch (err) {
-            window.alert('Could not create: ' + errorMessage(err))
+            window.alert(t('relationships.createError', { detail: errorMessage(err) }))
           }
         },
       },
@@ -307,8 +315,8 @@ function openExpandedMapModal(characters, relationships) {
   overlay.innerHTML = `
     <div class="expanded-map-modal" role="dialog" aria-modal="true">
       <div class="expanded-map-header">
-        <h2>Relationship map</h2>
-        <button type="button" class="btn btn-ghost btn-sm" id="close-expanded-map">✕ Close</button>
+        <h2>${t('relationships.map.title')}</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-expanded-map">✕ ${t('relationships.map.close')}</button>
       </div>
       <div class="expanded-map-body">
         ${svgHtml}
