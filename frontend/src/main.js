@@ -11,6 +11,10 @@ import { renderChallenges } from './views/ChallengesView.js'
 import { initDailyReminder } from './services/dailyReminder.js'
 import { renderIdeas } from './views/IdeasView.js'
 import { renderToolkit } from './views/ToolkitView.js'
+import { initLocale } from './i18n/index.js'
+
+
+initLocale()
 
 
 const app = document.getElementById('app')
@@ -66,6 +70,12 @@ initDailyReminder()
 
 renderShell()
 router.start()
+
+// Re-render active view + sidebar on locale change.
+window.addEventListener('writecraft:locale-changed', () => {
+  renderSidebar(document.getElementById('sidebar'))
+  router._handleRoute()
+})
 
 // Global shortcut: Ctrl+Shift+I opens a new idea anywhere.
 document.addEventListener('keydown', (e) => {

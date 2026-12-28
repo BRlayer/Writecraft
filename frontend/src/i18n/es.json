@@ -1,0 +1,14 @@
+{
+  "common.save": "Guardar",
+  "common.cancel": "Cancelar",
+  "common.delete": "Eliminar",
+  "common.close": "Cerrar",
+  "common.confirm": "Confirmar",
+  "common.loading": "Cargando…",
+  "common.error": "Error",
+
+  "settings.appearance.language": "Idioma",
+  "settings.appearance.languageHint": "Elige el idioma de la interfaz. Los cambios se aplican al instante.",
+  "settings.appearance.languageEn": "English",
+  "settings.appearance.languageEs": "Español"
+}

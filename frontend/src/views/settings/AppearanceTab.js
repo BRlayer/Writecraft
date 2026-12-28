@@ -54,6 +54,19 @@ export function renderAppearanceTab(container) {
       Font size for the editor is adjusted from the toolbar of the editor itself.
       Theme and accent are saved in your browser.
     </p>
+
+    <div class="settings-field">
+      <label class="settings-label" for="language-select">${t('settings.appearance.language')}</label>
+      <select id="language-select" class="settings-select">
+        ${SUPPORTED_LOCALES.map(
+          (loc) =>
+            `<option value="${loc}" ${loc === getLocale() ? 'selected' : ''}>${t(
+              `settings.appearance.language${loc === 'en' ? 'En' : 'Es'}`
+            )}</option>`
+        ).join('')}
+      </select>
+      <p class="settings-hint">${t('settings.appearance.languageHint')}</p>
+    </div>
   `
 
   container.querySelectorAll('.theme-swatch').forEach((b) => {
@@ -78,3 +91,7 @@ export function renderAppearanceTab(container) {
     })
   })
 }
+
+container.querySelector('#language-select')?.addEventListener('change', (e) => {
+  setLocale(e.target.value)
+})
