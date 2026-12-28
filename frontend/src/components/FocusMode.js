@@ -9,14 +9,16 @@
  *   - Esc                  : exit (only when active)
  */
 
+import { t } from '../i18n/index.js'
+
 const LS_ACTIVE = 'writecraft-focus-active'
 const LS_WIDTH = 'writecraft-focus-width'
 const LS_WORDS = 'writecraft-focus-show-words'
 
 const WIDTHS = [
-  { key: 'narrow', label: 'Narrow', token: '--reading-width-narrow' },
-  { key: 'normal', label: 'Normal', token: '--reading-width' },
-  { key: 'wide', label: 'Wide', token: '--reading-width-wide' },
+  { key: 'narrow', label: () => t('focus.widthNarrow'), token: '--reading-width-narrow' },
+  { key: 'normal', label: () => t('focus.widthNormal'), token: '--reading-width' },
+  { key: 'wide', label: () => t('focus.widthWide'), token: '--reading-width-wide' },
 ]
 
 let active = false
@@ -130,9 +132,9 @@ function mountFloatingBar() {
   floatingBar.className = 'focus-bar'
   floatingBar.innerHTML = `
     <span class="focus-words" id="focus-words"></span>
-    <button type="button" class="focus-btn" data-action="width" title="Reading width"></button>
-    <button type="button" class="focus-btn" data-action="words" title="Toggle word count"></button>
-    <button type="button" class="focus-btn focus-exit" data-action="exit" title="Exit focus (Esc)">Exit</button>
+    <button type="button" class="focus-btn" data-action="width" title="${t('focus.width')}"></button>
+    <button type="button" class="focus-btn" data-action="words" title="${t('focus.toggleWords')}"></button>
+    <button type="button" class="focus-btn focus-exit" data-action="exit" title="${t('focus.exitTitle')}">${t('focus.exit')}</button>
   `
   document.body.appendChild(floatingBar)
 
@@ -161,8 +163,8 @@ function updateFloatingBarLabels() {
   const widthBtn = floatingBar.querySelector('[data-action="width"]')
   const wordsBtn = floatingBar.querySelector('[data-action="words"]')
   const width = WIDTHS.find((w) => w.key === widthKey) || WIDTHS[1]
-  widthBtn.textContent = width.label
-  wordsBtn.textContent = showWords ? 'Words: on' : 'Words: off'
+  widthBtn.textContent = width.label()
+  wordsBtn.textContent = showWords ? t('focus.wordsOn') : t('focus.wordsOff')
   const wordsEl = floatingBar.querySelector('#focus-words')
   if (wordsEl) wordsEl.style.display = showWords ? '' : 'none'
 }
@@ -175,5 +177,5 @@ function updateWordCount() {
   if (!wordsEl) return
   const text = editor.getText() || ''
   const count = text.trim() ? text.trim().split(/\s+/).length : 0
-  wordsEl.textContent = `${count} words`
+  wordsEl.textContent = t('focus.wordCount', { count })
 }

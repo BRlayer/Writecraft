@@ -500,5 +500,47 @@
   "inspector.analysis.adverbs": "Adverbios (-mente)",
   "inspector.analysis.longestSentences": "Frases más largas",
   "inspector.analysis.none": "Ninguna",
-  "inspector.analysis.wordCount": "{count} pal"
+  "inspector.analysis.wordCount": "{count} pal",
+
+
+
+  "writingArea.noChanges": "Sin cambios",
+  "writingArea.noDocument": "Sin documento",
+  "writingArea.saving": "Guardando…",
+  "writingArea.saved": "Guardado",
+  "writingArea.saveError": "Error al guardar",
+  "writingArea.conflict": "Conflicto",
+  "writingArea.focusButton": "Focus",
+  "writingArea.focusTitle": "Modo Focus (Ctrl+Shift+F)",
+  "writingArea.saveButton": "Guardar",
+  "writingArea.defaultDocumentTitle": "Documento",
+
+  "focus.width": "Ancho de lectura",
+  "focus.toggleWords": "Mostrar/ocultar contador",
+  "focus.exit": "Salir",
+  "focus.exitTitle": "Salir de Focus (Esc)",
+  "focus.wordsOn": "Palabras: sí",
+  "focus.wordsOff": "Palabras: no",
+  "focus.wordCount": "{count} palabras",
+  "focus.widthNarrow": "Estrecho",
+  "focus.widthNormal": "Normal",
+  "focus.widthWide": "Ancho",
+
+  "export.button": "Exportar ▾",
+  "export.mdLabel": "Markdown (.md)",
+  "export.mdHint": "Texto plano, editable en cualquier sitio",
+  "export.htmlLabel": "HTML (.html)",
+  "export.htmlHint": "Con estilos, listo para Google Docs",
+  "export.docxLabel": "Word (.docx)",
+  "export.docxHint": "Documento de Word de verdad",
+  "export.zipLabel": "Paquete (.zip)",
+  "export.zipHint": ".md + .html + .pdf dentro",
+  "export.failed": "Error al exportar: {detail}",
+
+  "conflict.title": "Conflicto detectado",
+  "conflict.body": "Este documento se ha modificado fuera de Writecraft desde que lo cargaste. Elige cómo continuar. Tus cambios sin guardar se perderán a menos que guardes una copia.",
+  "conflict.reload": "Recargar del disco",
+  "conflict.copy": "Descargar copia (.md)",
+  "conflict.keep": "Mantener mi versión",
+  "conflict.failed": "Error al resolver: {detail}"
 }

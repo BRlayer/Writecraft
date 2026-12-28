@@ -501,7 +501,46 @@
   "inspector.analysis.adverbs": "Adverbs (-mente)",
   "inspector.analysis.longestSentences": "Longest sentences",
   "inspector.analysis.none": "None",
-  "inspector.analysis.wordCount": "{count}w"
+  "inspector.analysis.wordCount": "{count}w",
 
-  
+
+  "writingArea.noChanges": "No changes",
+  "writingArea.noDocument": "No document",
+  "writingArea.saving": "Saving…",
+  "writingArea.saved": "Saved",
+  "writingArea.saveError": "Save error",
+  "writingArea.conflict": "Conflict",
+  "writingArea.focusButton": "Focus",
+  "writingArea.focusTitle": "Focus mode (Ctrl+Shift+F)",
+  "writingArea.saveButton": "Save",
+  "writingArea.defaultDocumentTitle": "Document",
+
+  "focus.width": "Reading width",
+  "focus.toggleWords": "Toggle word count",
+  "focus.exit": "Exit",
+  "focus.exitTitle": "Exit focus (Esc)",
+  "focus.wordsOn": "Words: on",
+  "focus.wordsOff": "Words: off",
+  "focus.wordCount": "{count} words",
+  "focus.widthNarrow": "Narrow",
+  "focus.widthNormal": "Normal",
+  "focus.widthWide": "Wide",
+
+  "export.button": "Export ▾",
+  "export.mdLabel": "Markdown (.md)",
+  "export.mdHint": "Plain text, editable anywhere",
+  "export.htmlLabel": "HTML (.html)",
+  "export.htmlHint": "Styled, ready for Google Docs",
+  "export.docxLabel": "Word (.docx)",
+  "export.docxHint": "Real Word document",
+  "export.zipLabel": "Pack (.zip)",
+  "export.zipHint": ".md + .html + .pdf inside",
+  "export.failed": "Export failed: {detail}",
+
+  "conflict.title": "Conflict detected",
+  "conflict.body": "This document was modified outside Writecraft since you loaded it. Choose how to proceed. Your unsaved changes will be lost unless you save a copy.",
+  "conflict.reload": "Reload from disk",
+  "conflict.copy": "Download copy (.md)",
+  "conflict.keep": "Keep my version",
+  "conflict.failed": "Resolution failed: {detail}"
 }

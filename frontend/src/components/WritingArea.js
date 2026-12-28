@@ -7,6 +7,7 @@ import { api } from '../api/client.js'
 import { safeFilename, toMarkdownBlob, downloadBlob } from '../export/formats.js'
 import { initFocusMode, destroyFocusMode, toggle as toggleFocus } from './FocusMode.js'
 import { analyze } from '../toolkit/analysis.js'
+import { t } from '../i18n/index.js'
 
 let editorInstance = null
 let toolbarController = null
@@ -31,10 +32,10 @@ export function mountWritingArea(container, { onSaved, onReloadRequested, onAnal
       <div class="writing-topbar">
         <div class="toolbar-host" id="toolbar-host"></div>
         <div class="writing-actions">
-          <span class="save-status" id="save-status">No changes</span>
+          <span class="save-status" id="save-status">${t('writingArea.noChanges')}</span>
           <div id="export-host"></div>
-          <button type="button" class="btn btn-secondary btn-sm" id="focus-btn" title="Focus mode (Ctrl+Shift+F)">Focus</button>
-          <button type="button" class="btn btn-primary btn-sm" id="save-btn" disabled>Save</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="focus-btn" title="${t('writingArea.focusTitle')}">${t('writingArea.focusButton')}</button>
+          <button type="button" class="btn btn-primary btn-sm" id="save-btn" disabled>${t('writingArea.saveButton')}</button>
         </div>
       </div>
       <div class="writing-area">
@@ -99,7 +100,7 @@ export function mountWritingArea(container, { onSaved, onReloadRequested, onAnal
 
   renderExportMenu(exportHost, {
     getEditor: () => editorInstance,
-    getTitle: () => currentContext?.title || 'Document',
+    getTitle: () => currentContext?.title || t('writingArea.defaultDocumentTitle'),
   })
 
   saveButton.addEventListener('click', async () => {
@@ -172,7 +173,7 @@ export function loadDocument({ projectUuid, docUuid, title, content, contentHash
               expected_hash: null, // force overwrite
             })
             currentContext.expectedHash = saved.content_hash
-            updateStatus('Saved')
+            updateStatus(t('writingArea.saved'))
             autosaver.start()
           }
         },
@@ -186,7 +187,7 @@ export function loadDocument({ projectUuid, docUuid, title, content, contentHash
 
   if (editorInstance) setEditorMarkdown(editorInstance, content || '')
   toolbarController?.updateStates()
-  updateStatus('No changes')
+  updateStatus(t('writingArea.noChanges'))
   if (saveButton) saveButton.disabled = true
 }
 
@@ -194,7 +195,7 @@ export function clearDocument() {
   if (autosaver) autosaver.stop()
   autosaver = null
   currentContext = null
-  if (statusEl) updateStatus('No document')
+  if (statusEl) updateStatus(t('writingArea.noDocument'))
   if (saveButton) saveButton.disabled = true
   if (editorInstance) setEditorMarkdown(editorInstance, '')
 }

@@ -6,13 +6,15 @@
  * position: fixed and coordinates from getBoundingClientRect() sidesteps all of it.
  */
 
+import { t } from '../i18n/index.js'
+
 let openDropdown = null
 
 export function renderExportMenu(container, { getEditor, getTitle }) {
   container.innerHTML = `
     <div class="export-menu">
       <button type="button" class="btn btn-secondary btn-sm" id="export-btn" aria-haspopup="true" aria-expanded="false">
-        Export ▾
+        ${t('export.button')}
       </button>
     </div>
   `
@@ -40,20 +42,20 @@ function buildDropdown(anchor, { getEditor, getTitle }) {
   dropdown.className = 'export-dropdown'
   dropdown.innerHTML = `
     <button type="button" class="export-option" data-fmt="md">
-      <span class="export-label">Markdown (.md)</span>
-      <span class="export-hint">Plain text, editable anywhere</span>
+      <span class="export-label">${t('export.mdLabel')}</span>
+      <span class="export-hint">${t('export.mdHint')}</span>
     </button>
     <button type="button" class="export-option" data-fmt="html">
-      <span class="export-label">HTML (.html)</span>
-      <span class="export-hint">Styled, ready for Google Docs</span>
+      <span class="export-label">${t('export.htmlLabel')}</span>
+      <span class="export-hint">${t('export.htmlHint')}</span>
     </button>
     <button type="button" class="export-option" data-fmt="docx">
-      <span class="export-label">Word (.docx)</span>
-      <span class="export-hint">Real Word document</span>
+      <span class="export-label">${t('export.docxLabel')}</span>
+      <span class="export-hint">${t('export.docxHint')}</span>
     </button>
     <button type="button" class="export-option" data-fmt="zip">
-      <span class="export-label">Pack (.zip)</span>
-      <span class="export-hint">.md + .html + .pdf inside</span>
+      <span class="export-label">${t('export.zipLabel')}</span>
+      <span class="export-hint">${t('export.zipHint')}</span>
     </button>
   `
 
@@ -77,7 +79,7 @@ function buildDropdown(anchor, { getEditor, getTitle }) {
         await exportAs(opt.dataset.fmt, editor, getTitle?.() || 'Document')
       } catch (err) {
         console.error('Export failed:', err)
-        window.alert('Export failed: ' + (err.message || String(err)))
+        window.alert(t('export.failed', { detail: err.message || String(err) }))
       }
     })
   })
