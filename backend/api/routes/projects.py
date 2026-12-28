@@ -41,6 +41,7 @@ from backend.database.repositories import documents as documents_repo
 from backend.database.repositories import trash as trash_repo
 from backend.services import indexing
 from backend.storage import paths, recovery_storage
+from backend.core.gamification import achievements as ach_mod
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -433,9 +434,16 @@ def complete_project(
         updated, ip = completion_mod.complete_project(conn, proj)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    resp = _project_response(updated)
-    # Include the awarded IP in the response (via a custom field? no; keep simple).
-    return resp
+
+    # Reindex so the SQLite projects table reflects the new status. The
+    # achievement evaluator reads total_completed_projects from the DB, not
+    # from the manifest, so this must run before evaluate_all.
+    indexing.index_project(conn, updated)
+    # Evaluate achievements: the project is now completed and counts toward
+    # the "Finisher" family.
+    ach_mod.evaluate_all(conn)
+
+    return _project_response(updated)
 
 @router.post("/{uuid}/folders", response_model=FolderInfo, status_code=201)
 def create_folder(
