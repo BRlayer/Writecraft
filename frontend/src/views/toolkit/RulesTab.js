@@ -143,7 +143,7 @@ async function openRuleModal(projectUuid, rule, onSaved) {
   try {
     characters = await api.listCharacters(projectUuid)
   } catch (err) {
-    console.warn('Could not load characters:', err)
+    console.error('Could not load characters:', err)
   }
 
   const categoryOptions = CATEGORIES.map(
@@ -154,12 +154,15 @@ async function openRuleModal(projectUuid, rule, onSaved) {
     (s) => `<option value="${s.value}" ${isEdit && rule.scope === s.value ? 'selected' : ''}>${s.label}</option>`
   ).join('')
 
-  const characterOptions = characters
-    .map(
-      (c) =>
-        `<option value="${c.id}" ${isEdit && (rule.character_ids || []).includes(c.id) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
-    )
-    .join('')
+  const selectedCharIds = isEdit ? (rule.character_ids || []) : []
+  const characterOptions = characters.length === 0
+    ? `<p class="settings-hint">No characters yet. Create one in the Characters tab first.</p>`
+    : characters
+        .map(
+          (c) =>
+            `<label class="checkbox-row"><input type="checkbox" value="${escapeAttr(c.id)}" ${selectedCharIds.includes(c.id) ? 'checked' : ''}><span>${escapeHtml(c.name)}</span></label>`
+        )
+        .join('')
 
   const body = `
     <div class="form-field">
@@ -191,8 +194,8 @@ async function openRuleModal(projectUuid, rule, onSaved) {
       <input type="text" id="rule-tags" class="settings-input" value="${isEdit ? escapeAttr((rule.tags || []).join(', ')) : ''}" placeholder="magia, sangre, rey">
     </div>
     <div class="form-field">
-      <label>Affected characters (Ctrl/Cmd+click to select multiple)</label>
-      <select id="rule-characters" class="settings-select" multiple size="4">${characterOptions}</select>
+      <label>Affected characters</label>
+      <div id="rule-characters" class="checkbox-list" role="group" aria-label="Affected characters">${characterOptions}</div>
     </div>
     <div class="form-field">
       <label class="settings-toggle">
@@ -219,8 +222,9 @@ async function openRuleModal(projectUuid, rule, onSaved) {
           }
           const tagsRaw = modal.element.querySelector('#rule-tags').value
           const tags = tagsRaw.split(',').map((t) => t.trim()).filter(Boolean)
-          const characterSelect = modal.element.querySelector('#rule-characters')
-          const characterIds = Array.from(characterSelect.selectedOptions).map((o) => o.value)
+          const characterIds = Array.from(
+            modal.element.querySelectorAll('#rule-characters input[type="checkbox"]:checked')
+          ).map((cb) => cb.value)
 
           const payload = {
             title,
