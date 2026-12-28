@@ -705,5 +705,18 @@
   
   "challenges.difficulty.easy": "fácil",
   "challenges.difficulty.medium": "medio",
-  "challenges.difficulty.hard": "difícil"
+  "challenges.difficulty.hard": "difícil",
+
+
+  "dashboard.completed": "Completado",
+  "dashboard.markCompleted": "Marcar como completado",
+  "dashboard.reopen": "Reabrir",
+  "dashboard.completeTitle": "¿Marcar como completado?",
+  "dashboard.completeBody": "Marca este proyecto como completado. Puedes reabrirlo más tarde desde este mismo menú.",
+  "dashboard.completeAction": "Marcar como completado",
+  "dashboard.completeError": "No se pudo marcar como completado: {detail}",
+  "dashboard.reopenTitle": "¿Reabrir proyecto?",
+  "dashboard.reopenBody": "Reabre este proyecto y márcalo como activo de nuevo.",
+  "dashboard.reopenAction": "Reabrir",
+  "dashboard.reopenError": "No se pudo reabrir: {detail}"
 }

@@ -262,6 +262,20 @@ def reindex_all(conn: sqlite3.Connection = Depends(get_db)) -> ReindexResponse:
     report = indexing.index_all(conn)
     return _report_to_response(report)
 
+@router.post("/{uuid}/reopen", response_model=ProjectResponse)
+def reopen_project(
+    uuid: str,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> ProjectResponse:
+    """Set status to 'active' from 'completed' / 'archived'. Idempotent."""
+    proj = _load_project_or_404(uuid)
+    if proj.manifest is None:
+        raise HTTPException(status_code=409, detail="Invalid manifest")
+    if proj.manifest.status != "active":
+        proj.manifest.status = "active"
+        proj = project_mod.save_manifest(proj, proj.manifest)
+        indexing.index_project(conn, proj)
+    return _project_response(proj)
 
 @router.get("/{uuid}/documents", response_model=list[DocumentSummary])
 def list_project_documents(

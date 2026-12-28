@@ -226,4 +226,7 @@ export const api = {
     request('PATCH', `/projects/${projectUuid}/rules/${id}`, { body }),
   deleteRule: (projectUuid, id) =>
     request('DELETE', `/projects/${projectUuid}/rules/${id}`),
+
+  completeProject: (uuid) => request('POST', `/projects/${uuid}/complete`),
+  reopenProject: (uuid) => request('POST', `/projects/${uuid}/reopen`),
 }

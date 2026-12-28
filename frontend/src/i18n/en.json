@@ -705,5 +705,17 @@
 
   "challenges.difficulty.easy": "easy",
   "challenges.difficulty.medium": "medium",
-  "challenges.difficulty.hard": "hard"
+  "challenges.difficulty.hard": "hard",
+
+  "dashboard.completed": "Completed",
+  "dashboard.markCompleted": "Mark as completed",
+  "dashboard.reopen": "Reopen",
+  "dashboard.completeTitle": "Mark as completed?",
+  "dashboard.completeBody": "Mark this project as completed. You can reopen it later from this same menu.",
+  "dashboard.completeAction": "Mark as completed",
+  "dashboard.completeError": "Could not mark as completed: {detail}",
+  "dashboard.reopenTitle": "Reopen project?",
+  "dashboard.reopenBody": "Reopen this project and mark it as active again.",
+  "dashboard.reopenAction": "Reopen",
+  "dashboard.reopenError": "Could not reopen: {detail}"
 }

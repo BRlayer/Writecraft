@@ -21,7 +21,7 @@ export async function renderChaptersTab(container, { projectUuid }) {
       api.listProjects(),
     ])
 
-    const activeProjects = (allProjects || []).filter((p) => p.valid && p.status === 'active')
+    const activeProjects = (allProjects || []).filter((p) => p.valid && (p.status === 'active' || p.status === 'completed'))
 
     const allDocs = await Promise.all(
       activeProjects.map(async (p) => {
@@ -48,7 +48,7 @@ async function refresh(container, projectUuid) {
       api.listProjects(),
     ])
 
-    const activeProjects = (allProjects || []).filter((p) => p.valid && p.status === 'active')
+    const activeProjects = (allProjects || []).filter((p) => p.valid && (p.status === 'active' || p.status === 'completed'))
     const allDocs = await Promise.all(
       activeProjects.map(async (p) => {
         try {

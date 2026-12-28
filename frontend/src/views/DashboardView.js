@@ -176,7 +176,7 @@ async function refresh(container) {
     if (projs) {
       if (projects.status === 'fulfilled') {
         projs.innerHTML = renderActiveProjects(
-          projects.value.filter((p) => p.valid && p.status === 'active'),
+          projects.value.filter((p) => p.valid && (p.status === 'active' || p.status === 'completed')),
         )
       } else {
         console.error('[dashboard] projects failed:', projects.reason)
@@ -260,9 +260,14 @@ function renderActiveProjects(projects) {
         <div class="project-card-wrapper" data-uuid="${p.uuid}">
           <button class="card project-card" data-uuid="${p.uuid}">
             <h3>${escapeHtml(p.name || t('dashboard.invalidProject'))}</h3>
-            <div class="meta">${p.type} · ${p.status}</div>
+            <div class="meta">
+              ${p.type}
+              ${p.status === 'completed'
+                ? ` · <span class="badge badge-accent">✓ ${t('dashboard.completed')}</span>`
+                : ` · ${p.status}`}
+            </div>
           </button>
-          <button type="button" class="project-menu-btn" data-menu-uuid="${p.uuid}" title="${t('dashboard.moreOptions')}">⋯</button>
+          <button type="button" class="project-menu-btn" data-menu-uuid="${p.uuid}" data-menu-status="${p.status}" title="${t('dashboard.moreOptions')}">⋯</button>
         </div>
       `,
         )
@@ -372,6 +377,51 @@ async function openNewProjectModal(container) {
 
   modal.element.querySelector('#np-name').focus()
 }
+function confirmComplete(container, projectUuid) {
+  openModal({
+    title: t('dashboard.completeTitle'),
+    body: `<p class="modal-text">${t('dashboard.completeBody')}</p>`,
+    actions: [
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
+      {
+        label: t('dashboard.completeAction'),
+        primary: true,
+        onClick: async ({ close }) => {
+          try {
+            await api.completeProject(projectUuid)
+            close()
+            await refresh(container)
+          } catch (err) {
+            window.alert(t('dashboard.completeError', { detail: err.data?.detail || err.message }))
+          }
+        },
+      },
+    ],
+  })
+}
+
+function confirmReopen(container, projectUuid) {
+  openModal({
+    title: t('dashboard.reopenTitle'),
+    body: `<p class="modal-text">${t('dashboard.reopenBody')}</p>`,
+    actions: [
+      { label: t('common.cancel'), primary: false, onClick: ({ close }) => close() },
+      {
+        label: t('dashboard.reopenAction'),
+        primary: true,
+        onClick: async ({ close }) => {
+          try {
+            await api.reopenProject(projectUuid)
+            close()
+            await refresh(container)
+          } catch (err) {
+            window.alert(t('dashboard.reopenError', { detail: err.data?.detail || err.message }))
+          }
+        },
+      },
+    ],
+  })
+}
 
 function openProjectMenu(container, projectUuid) {
   const existing = document.querySelector('.project-menu-popover')
@@ -379,10 +429,14 @@ function openProjectMenu(container, projectUuid) {
 
   const btn = document.querySelector(`.project-menu-btn[data-menu-uuid="${projectUuid}"]`)
   if (!btn) return
+  const status = btn.dataset.menuStatus || 'active'
 
   const popover = document.createElement('div')
   popover.className = 'project-menu-popover'
   popover.innerHTML = `
+    ${status === 'completed'
+      ? `<button type="button" class="project-menu-item" data-action="reopen">${t('dashboard.reopen')}</button>`
+      : `<button type="button" class="project-menu-item" data-action="complete">${t('dashboard.markCompleted')}</button>`}
     <button type="button" class="project-menu-item" data-action="trash">${t('dashboard.moveToTrash')}</button>
     <button type="button" class="project-menu-item" data-action="detach">${t('dashboard.detach')}</button>
   `
@@ -403,13 +457,16 @@ function openProjectMenu(container, projectUuid) {
   }
   setTimeout(() => document.addEventListener('click', outside), 0)
 
-  popover.querySelector('[data-action="trash"]').addEventListener('click', () => {
-    close()
-    confirmTrash(container, projectUuid)
-  })
-  popover.querySelector('[data-action="detach"]').addEventListener('click', () => {
-    close()
-    confirmDetach(container, projectUuid)
+  const actionBtns = popover.querySelectorAll('[data-action]')
+  actionBtns.forEach((ab) => {
+    ab.addEventListener('click', () => {
+      const action = ab.dataset.action
+      close()
+      if (action === 'complete') confirmComplete(container, projectUuid)
+      else if (action === 'reopen') confirmReopen(container, projectUuid)
+      else if (action === 'trash') confirmTrash(container, projectUuid)
+      else if (action === 'detach') confirmDetach(container, projectUuid)
+    })
   })
 }
 

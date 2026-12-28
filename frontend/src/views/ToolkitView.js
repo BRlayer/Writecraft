@@ -60,7 +60,7 @@ export async function renderToolkit(container) {
   async function loadProjects() {
     try {
       const projects = await api.listProjects()
-      const active = projects.filter((p) => p.valid && p.status === 'active')
+      const active = projects.filter((p) => p.valid && (p.status === 'active' || p.status === 'completed'))
       projectSelect.innerHTML = active
         .map((p) => `<option value="${p.uuid}">${escapeHtml(p.name || t('toolkit.unnamedProject'))}</option>`)
         .join('')

@@ -10,6 +10,7 @@ from backend.core.projects import project as project_mod
 from backend.core.projects.project import Project
 from backend.database.repositories import documents as docs_repo
 from backend.database.repositories import gamification as gam_repo
+from backend.core.gamification import achievements as ach_mod
 
 
 def complete_project(conn: sqlite3.Connection, project: Project) -> tuple[Project, int]:
@@ -42,5 +43,7 @@ def complete_project(conn: sqlite3.Connection, project: Project) -> tuple[Projec
         metadata=f'{{"total_words": {total_words}, "project_uuid": "{project.uuid}"}}',
         created_at=datetime.now(UTC).isoformat(),
     )
+    # Evaluate achievements — the completed project counts toward Finisher.
+    ach_mod.evaluate_all(conn)
 
     return saved, ip
