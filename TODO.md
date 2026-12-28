@@ -151,6 +151,8 @@
 
 ## Extras:
 - [ ] Escribir en GUIDES.md como editar los tipos de personajes, plantillas, rulestab, y todo eso
+- [ ] Unir WritersToolKit al Inspector
+- [ ] Añadir una funcionalidad para marcar un proyecto como completado
 
 ---
 ### ⚠️ Reglas de Desarrollo (Recordatorio)
