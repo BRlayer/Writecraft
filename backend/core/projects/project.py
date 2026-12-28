@@ -30,9 +30,6 @@ from backend.storage.project_manifest import (
 STANDARD_SUBFOLDERS: tuple[str, ...] = (
     "Documents",
     "Notes",
-    "Characters",
-    "Settings",
-    "Timeline",
     "Resources",
 )
 

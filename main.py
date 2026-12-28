@@ -19,6 +19,7 @@ from backend.api.routes import (
     plots,
     projects,
     relationships,
+    rules,
     sessions,
     stats,
     templates,
@@ -68,6 +69,7 @@ app.include_router(timeline.router, prefix="/api")
 app.include_router(locations.router, prefix="/api")
 app.include_router(plots.router, prefix="/api")
 app.include_router(chapters.router, prefix="/api")
+app.include_router(rules.router, prefix="/api")
 
 def _frontend_dir() -> Path:
     dist = Path("frontend") / "dist"
