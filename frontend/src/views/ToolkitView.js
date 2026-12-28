@@ -6,6 +6,7 @@ import { renderLocationsTab } from './toolkit/LocationsTab.js'
 import { renderPlotsTab } from './toolkit/PlotsTab.js'
 import { renderChaptersTab } from './toolkit/ChaptersTab.js'
 import { renderPoetryTab } from './toolkit/PoetryTab.js'
+import { renderRulesTab } from './toolkit/RulesTab.js'
 
 const TABS = [
   { id: 'characters', label: 'Characters', render: renderCharactersTab },
@@ -14,6 +15,7 @@ const TABS = [
   { id: 'timeline', label: 'Timeline', render: renderTimelineTab },
   { id: 'plots', label: 'Plots', render: renderPlotsTab },
   { id: 'chapters', label: 'Chapters', render: renderChaptersTab },
+  { id: 'rules', label: 'Rules', render: renderRulesTab },
   { id: 'poetry', label: 'Poetry', render: renderPoetryTab },
 ]
 

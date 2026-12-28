@@ -214,4 +214,16 @@ export const api = {
     request('PATCH', `/projects/${projectUuid}/chapters/${id}`, { body }),
   deleteChapter: (projectUuid, id) =>
     request('DELETE', `/projects/${projectUuid}/chapters/${id}`),
+
+  // Rules
+  listRules: (projectUuid, params = {}) => {
+    const qs = new URLSearchParams(params).toString()
+    return request('GET', `/projects/${projectUuid}/rules${qs ? '?' + qs : ''}`)
+  },
+  createRule: (projectUuid, body) =>
+    request('POST', `/projects/${projectUuid}/rules`, { body }),
+  updateRule: (projectUuid, id, body) =>
+    request('PATCH', `/projects/${projectUuid}/rules/${id}`, { body }),
+  deleteRule: (projectUuid, id) =>
+    request('DELETE', `/projects/${projectUuid}/rules/${id}`),
 }
