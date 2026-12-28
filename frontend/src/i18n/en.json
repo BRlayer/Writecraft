@@ -561,5 +561,35 @@
   "charts.weeklyTooltip": "{date}: {words} words",
   "charts.monthlyTooltip": "{month}: {words} words, {sessions} sessions",
   "charts.yearlyTooltip": "{year}: {words} words, {sessions} sessions",
-  "charts.yearlyEmpty": "No data yet."
+  "charts.yearlyEmpty": "No data yet.",
+
+
+  "toolbar.ariaLabel": "Formatting",
+  "toolbar.paragraph": "Paragraph",
+  "toolbar.h1": "Heading 1",
+  "toolbar.h2": "Heading 2",
+  "toolbar.h3": "Heading 3",
+  "toolbar.bold": "Bold",
+  "toolbar.italic": "Italic",
+  "toolbar.strike": "Strikethrough",
+  "toolbar.alignLeft": "Align left",
+  "toolbar.alignCenter": "Align center",
+  "toolbar.alignRight": "Align right",
+  "toolbar.alignJustify": "Justify",
+  "toolbar.bulletList": "Bullet list",
+  "toolbar.orderedList": "Ordered list",
+  "toolbar.blockquote": "Quote",
+  "toolbar.link": "Link",
+  "toolbar.code": "Inline code",
+  "toolbar.codeBlock": "Code block",
+  "toolbar.hr": "Horizontal rule",
+  "toolbar.textSize": "Text size (pt)",
+  "toolbar.textSizeAria": "Text size in points",
+  "toolbar.linkPrompt": "Link URL",
+
+  "autosave.unsaved": "Unsaved changes",
+  "autosave.saving": "Saving…",
+  "autosave.saved": "Saved",
+  "autosave.saveFailed": "Save failed",
+  "autosave.conflict": "Conflict"
 }

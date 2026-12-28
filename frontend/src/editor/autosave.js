@@ -10,6 +10,9 @@
  * On 409 conflict: stop timers, invoke onConflict(localContent, currentHash).
  */
 
+import { t } from '../i18n/index.js'
+
+
 //const DEBOUNCE_MS = 1500
 const SAFETY_MS = 30_000
 const RECOVERY_MS = 30_000
@@ -58,7 +61,7 @@ export class Autosaver {
     if (this._stopped) return
     if (!this.dirty) {
       this.dirty = true
-      this.opts.onStatus('Unsaved changes')
+      this.opts.onStatus(t('autosave.unsaved'))
     }
     //if (this._debounceHandle) clearTimeout(this._debounceHandle)
     //this._debounceHandle = setTimeout(() => this._debounceFire(), DEBOUNCE_MS)
@@ -113,7 +116,7 @@ export class Autosaver {
 
   async _performSave() {
     this.saving = true
-    this.opts.onStatus('Saving…')
+    this.opts.onStatus(t('autosave.saving'))
     try {
       const content = this.opts.getContent()
       const expectedHash = this.opts.getExpectedHash()
@@ -121,20 +124,20 @@ export class Autosaver {
 
       // Success.
       this.dirty = false
-      this.opts.onStatus('Saved')
+      this.opts.onStatus(t('autosave.saved'))
       this.opts.clearRecovery().catch(() => {})
       if (this.opts.onSaved) this.opts.onSaved(saved)
     } catch (err) {
       if (err.status === 409) {
         this.dirty = false
-        this.opts.onStatus('Conflict')
+        this.opts.onStatus(t('autosave.conflict'))
         this.stop()
         this.opts.onConflict({
           localContent: this.opts.getContent(),
           currentHash: err.data?.detail?.current_hash || '',
         })
       } else {
-        this.opts.onStatus('Save failed')
+        this.opts.onStatus(t('autosave.saveFailed'))
         console.error('Autosave failed:', err)
       }
     } finally {

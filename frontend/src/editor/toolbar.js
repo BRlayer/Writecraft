@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js'
+
 const ICONS = {
   paragraph: `<svg class="icon" viewBox="0 0 24 24"><path d="M13 4v16M17 4v16M9 4H4v4a4 4 0 0 0 4 4h1"/></svg>`,
   bold: `<svg class="icon" viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"/></svg>`,
@@ -20,56 +22,56 @@ const ICONS = {
 }
 
 const BUTTONS = [
-  { key: 'paragraph', label: 'Paragraph', icon: ICONS.paragraph,
+  { key: 'paragraph', label: () => t('toolbar.paragraph'), icon: ICONS.paragraph,
     command: (e) => e.chain().focus().setParagraph().run(),
     isActive: (e) => e.isActive('paragraph') },
-  { key: 'h1', label: 'Heading 1', icon: ICONS.h1,
+  { key: 'h1', label: () => t('toolbar.h1'), icon: ICONS.h1,
     command: (e) => e.chain().focus().toggleHeading({ level: 1 }).run(),
     isActive: (e) => e.isActive('heading', { level: 1 }) },
-  { key: 'h2', label: 'Heading 2', icon: ICONS.h2,
+  { key: 'h2', label: () => t('toolbar.h2'), icon: ICONS.h2,
     command: (e) => e.chain().focus().toggleHeading({ level: 2 }).run(),
     isActive: (e) => e.isActive('heading', { level: 2 }) },
-  { key: 'h3', label: 'Heading 3', icon: ICONS.h3,
+  { key: 'h3', label: () => t('toolbar.h3'), icon: ICONS.h3,
     command: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(),
     isActive: (e) => e.isActive('heading', { level: 3 }) },
   { divider: true },
-  { key: 'bold', label: 'Bold', shortcut: 'Ctrl+B', icon: ICONS.bold,
+  { key: 'bold', label: () => t('toolbar.bold'), shortcut: 'Ctrl+B', icon: ICONS.bold,
     command: (e) => e.chain().focus().toggleBold().run(),
     isActive: (e) => e.isActive('bold') },
-  { key: 'italic', label: 'Italic', shortcut: 'Ctrl+I', icon: ICONS.italic,
+  { key: 'italic', label: () => t('toolbar.italic'), shortcut: 'Ctrl+I', icon: ICONS.italic,
     command: (e) => e.chain().focus().toggleItalic().run(),
     isActive: (e) => e.isActive('italic') },
-  { key: 'strike', label: 'Strikethrough', shortcut: 'Ctrl+Shift+S', icon: ICONS.strike,
+  { key: 'strike', label: () => t('toolbar.strike'), shortcut: 'Ctrl+Shift+S', icon: ICONS.strike,
     command: (e) => e.chain().focus().toggleStrike().run(),
     isActive: (e) => e.isActive('strike') },
   { divider: true },
-  { key: 'alignLeft', label: 'Align left', icon: ICONS.alignLeft,
+  { key: 'alignLeft', label: () => t('toolbar.alignLeft'), icon: ICONS.alignLeft,
     command: (e) => e.chain().focus().setTextAlign('left').run(),
     isActive: (e) => e.isActive({ textAlign: 'left' }) },
-  { key: 'alignCenter', label: 'Align center', icon: ICONS.alignCenter,
+  { key: 'alignCenter', label: () => t('toolbar.alignCenter'), icon: ICONS.alignCenter,
     command: (e) => e.chain().focus().setTextAlign('center').run(),
     isActive: (e) => e.isActive({ textAlign: 'center' }) },
-  { key: 'alignRight', label: 'Align right', icon: ICONS.alignRight,
+  { key: 'alignRight', label: () => t('toolbar.alignRight'), icon: ICONS.alignRight,
     command: (e) => e.chain().focus().setTextAlign('right').run(),
     isActive: (e) => e.isActive({ textAlign: 'right' }) },
-  { key: 'alignJustify', label: 'Justify', icon: ICONS.alignJustify,
+  { key: 'alignJustify', label: () => t('toolbar.alignJustify'), icon: ICONS.alignJustify,
     command: (e) => e.chain().focus().setTextAlign('justify').run(),
     isActive: (e) => e.isActive({ textAlign: 'justify' }) },
   { divider: true },
-  { key: 'bulletList', label: 'Bullet list', icon: ICONS.bulletList,
+  { key: 'bulletList', label: () => t('toolbar.bulletList'), icon: ICONS.bulletList,
     command: (e) => e.chain().focus().toggleBulletList().run(),
     isActive: (e) => e.isActive('bulletList') },
-  { key: 'orderedList', label: 'Ordered list', icon: ICONS.orderedList,
+  { key: 'orderedList', label: () => t('toolbar.orderedList'), icon: ICONS.orderedList,
     command: (e) => e.chain().focus().toggleOrderedList().run(),
     isActive: (e) => e.isActive('orderedList') },
-  { key: 'blockquote', label: 'Quote', icon: ICONS.blockquote,
+  { key: 'blockquote', label: () => t('toolbar.blockquote'), icon: ICONS.blockquote,
     command: (e) => e.chain().focus().toggleBlockquote().run(),
     isActive: (e) => e.isActive('blockquote') },
   { divider: true },
-  { key: 'link', label: 'Link', shortcut: 'Ctrl+K', icon: ICONS.link,
+  { key: 'link', label: () => t('toolbar.link'), shortcut: 'Ctrl+K', icon: ICONS.link,
     command: (e) => {
       const previousUrl = e.getAttributes('link').href || ''
-      const url = window.prompt('Link URL', previousUrl)
+      const url = window.prompt(t('toolbar.linkPrompt'), previousUrl)
       if (url === null) return
       if (url === '') {
         e.chain().focus().extendMarkRange('link').unsetLink().run()
@@ -78,13 +80,13 @@ const BUTTONS = [
       e.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
     },
     isActive: (e) => e.isActive('link') },
-  { key: 'code', label: 'Inline code', icon: ICONS.code,
+  { key: 'code', label: () => t('toolbar.code'), icon: ICONS.code,
     command: (e) => e.chain().focus().toggleCode().run(),
     isActive: (e) => e.isActive('code') },
-  { key: 'codeBlock', label: 'Code block', icon: ICONS.codeBlock,
+  { key: 'codeBlock', label: () => t('toolbar.codeBlock'), icon: ICONS.codeBlock,
     command: (e) => e.chain().focus().toggleCodeBlock().run(),
     isActive: (e) => e.isActive('codeBlock') },
-  { key: 'hr', label: 'Horizontal rule', icon: ICONS.hr,
+  { key: 'hr', label: () => t('toolbar.hr'), icon: ICONS.hr,
     command: (e) => e.chain().focus().setHorizontalRule().run(),
     isActive: () => false },
 ]
@@ -95,15 +97,15 @@ const MAX_PT = 72
 
 export function renderToolbar(container, getEditor) {
   container.innerHTML = `
-    <div class="toolbar" role="toolbar" aria-label="Formatting">
+    <div class="toolbar" role="toolbar" aria-label="${t('toolbar.ariaLabel')}">
       <button type="button" class="toolbar-btn" data-key="paragraph"
-              title="Paragraph" aria-label="Paragraph">${ICONS.paragraph}</button>
+              title="${t('toolbar.paragraph')}" aria-label="${t('toolbar.paragraph')}">${ICONS.paragraph}</button>
       <button type="button" class="toolbar-btn" data-key="h1"
-              title="Heading 1" aria-label="Heading 1">${ICONS.h1}</button>
+              title="${t('toolbar.h1')}" aria-label="${t('toolbar.h1')}">${ICONS.h1}</button>
       <button type="button" class="toolbar-btn" data-key="h2"
-              title="Heading 2" aria-label="Heading 2">${ICONS.h2}</button>
+              title="${t('toolbar.h2')}" aria-label="${t('toolbar.h2')}">${ICONS.h2}</button>
       <button type="button" class="toolbar-btn" data-key="h3"
-              title="Heading 3" aria-label="Heading 3">${ICONS.h3}</button>
+              title="${t('toolbar.h3')}" aria-label="${t('toolbar.h3')}">${ICONS.h3}</button>
       <div class="toolbar-size-group">
         <input
           type="number"
@@ -114,8 +116,8 @@ export function renderToolbar(container, getEditor) {
           max="${MAX_PT}"
           step="1"
           value="${DEFAULT_PT}"
-          title="Text size (pt)"
-          aria-label="Text size in points"
+          title="${t('toolbar.textSize')}"
+          aria-label="${t('toolbar.textSizeAria')}"
         >
         <span class="toolbar-size-unit">pt</span>
         <datalist id="toolbar-size-presets">
@@ -132,10 +134,11 @@ export function renderToolbar(container, getEditor) {
       <div class="toolbar-divider"></div>
       ${BUTTONS.slice(4).map((b) => {
         if (b.divider) return `<div class="toolbar-divider"></div>`
+        const label = b.label()
         return `
           <button type="button" class="toolbar-btn" data-key="${b.key}"
-                  title="${b.label}${b.shortcut ? ` (${b.shortcut})` : ''}"
-                  aria-label="${b.label}">
+                  title="${label}${b.shortcut ? ` (${b.shortcut})` : ''}"
+                  aria-label="${label}">
             ${b.icon}
           </button>
         `

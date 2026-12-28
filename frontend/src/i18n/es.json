@@ -563,5 +563,35 @@
   "charts.weeklyTooltip": "{date}: {words} palabras",
   "charts.monthlyTooltip": "{month}: {words} palabras, {sessions} sesiones",
   "charts.yearlyTooltip": "{year}: {words} palabras, {sessions} sesiones",
-  "charts.yearlyEmpty": "Aún no hay datos."
+  "charts.yearlyEmpty": "Aún no hay datos.",
+
+
+  "toolbar.ariaLabel": "Formato",
+  "toolbar.paragraph": "Párrafo",
+  "toolbar.h1": "Encabezado 1",
+  "toolbar.h2": "Encabezado 2",
+  "toolbar.h3": "Encabezado 3",
+  "toolbar.bold": "Negrita",
+  "toolbar.italic": "Cursiva",
+  "toolbar.strike": "Tachado",
+  "toolbar.alignLeft": "Alinear a la izquierda",
+  "toolbar.alignCenter": "Centrar",
+  "toolbar.alignRight": "Alinear a la derecha",
+  "toolbar.alignJustify": "Justificar",
+  "toolbar.bulletList": "Lista con viñetas",
+  "toolbar.orderedList": "Lista numerada",
+  "toolbar.blockquote": "Cita",
+  "toolbar.link": "Enlace",
+  "toolbar.code": "Código en línea",
+  "toolbar.codeBlock": "Bloque de código",
+  "toolbar.hr": "Regla horizontal",
+  "toolbar.textSize": "Tamaño de texto (pt)",
+  "toolbar.textSizeAria": "Tamaño de texto en puntos",
+  "toolbar.linkPrompt": "URL del enlace",
+
+  "autosave.unsaved": "Cambios sin guardar",
+  "autosave.saving": "Guardando…",
+  "autosave.saved": "Guardado",
+  "autosave.saveFailed": "Error al guardar",
+  "autosave.conflict": "Conflicto"
 }
