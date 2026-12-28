@@ -311,5 +311,44 @@
   "chapters.field.documentNone": "— Sin documento —",
   "chapters.field.summary": "Resumen",
   "chapters.titleRequired": "El título es obligatorio.",
-  "chapters.saveError": "No se pudo guardar: {detail}"
+  "chapters.saveError": "No se pudo guardar: {detail}",
+
+
+  "poetry.subtab.syllables": "Contador de sílabas",
+  "poetry.subtab.rhymes": "Buscador de rimas",
+  "poetry.subtab.scheme": "Esquema de rima",
+
+  "poetry.syllables.label": "Escribe una palabra o un verso",
+  "poetry.syllables.placeholder": "Escribe un verso o una palabra…",
+  "poetry.syllables.wordHint": "Palabra: {word}",
+  "poetry.syllables.syllableCount": "{count} sílaba",
+  "poetry.syllables.syllableCountPlural": "{count} sílabas",
+  "poetry.syllables.lineStat": "{count} sílabas · {kind}",
+  "poetry.syllables.sinalefaApplied": "{count} sinalefa aplicada",
+  "poetry.syllables.sinalefaAppliedPlural": "{count} sinalefas aplicadas",
+
+  "poetry.rhymes.placeholder": "Palabra o verso…",
+  "poetry.rhymes.mode.consonant": "Consonante",
+  "poetry.rhymes.mode.assonant": "Asonante",
+  "poetry.rhymes.notFound": "No se encontraron rimas en el diccionario para \"{word}\".",
+  "poetry.rhymes.foundHeader": "Palabras que riman con {word} ({mode}):",
+
+  "poetry.scheme.label": "Pega una estrofa (un verso por línea)",
+  "poetry.scheme.placeholder": "Escribe cada verso en una línea…",
+  "poetry.scheme.mode.consonant": "Rima consonante",
+  "poetry.scheme.mode.assonant": "Rima asonante",
+  "poetry.scheme.result": "Esquema: {scheme}",
+
+  "poetry.panel.subtab.syllables": "Sílabas",
+  "poetry.panel.subtab.rhymes": "Rimas",
+  "poetry.panel.subtab.scheme": "Esquema",
+  "poetry.panel.syllables.placeholder": "Palabra o verso…",
+  "poetry.panel.syllables.lineStat": "{count} síl · {kind}",
+  "poetry.panel.syllables.sinalefaShort": "{count} sinalefa(s)",
+  "poetry.panel.rhymes.useWordAtCursor": "Usar palabra del cursor",
+  "poetry.panel.rhymes.useLine": "Usar verso",
+  "poetry.panel.rhymes.notFound": "No se encontraron rimas para \"{word}\".",
+  "poetry.panel.rhymes.foundHeader": "Rima con {word} ({mode}):",
+  "poetry.panel.scheme.placeholder": "Un verso por línea…",
+  "poetry.panel.scheme.useSelection": "Usar selección"
 }

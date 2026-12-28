@@ -12,11 +12,12 @@ import {
   findRhymes,
 } from '../../toolkit/poetry.js'
 import rhymesData from '../../toolkit/data/rhymes.json' with { type: 'json' }
+import { t } from '../../i18n/index.js'
 
 const SUB_TABS = [
-  { id: 'syllables', label: 'Syllables' },
-  { id: 'rhymes', label: 'Rhymes' },
-  { id: 'scheme', label: 'Scheme' },
+  { id: 'syllables', label: () => t('poetry.panel.subtab.syllables') },
+  { id: 'rhymes', label: () => t('poetry.panel.subtab.rhymes') },
+  { id: 'scheme', label: () => t('poetry.panel.subtab.scheme') },
 ]
 
 const ACTIVE_SUBTAB_KEY = 'writecraft-poetry-panel-subtab'
@@ -29,9 +30,9 @@ export function renderPoetryPanel(container) {
     <div class="poetry-panel">
       <div class="poetry-panel-tabs" id="poetry-panel-tabs">
         ${SUB_TABS.map(
-          (t) => `
-          <button type="button" class="poetry-panel-tab ${t.id === activeId ? 'active' : ''}" data-subtab="${t.id}">
-            ${t.label}
+          (tab) => `
+          <button type="button" class="poetry-panel-tab ${tab.id === activeId ? 'active' : ''}" data-subtab="${tab.id}">
+            ${tab.label()}
           </button>
         `,
         ).join('')}
@@ -44,7 +45,7 @@ export function renderPoetryPanel(container) {
   const contentEl = container.querySelector('#poetry-panel-content')
 
   function showSubtab(id) {
-    const tab = SUB_TABS.find((t) => t.id === id) || SUB_TABS[0]
+    const tab = SUB_TABS.find((x) => x.id === id) || SUB_TABS[0]
     localStorage.setItem(ACTIVE_SUBTAB_KEY, tab.id)
     tabsEl.querySelectorAll('.poetry-panel-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.subtab === tab.id)
@@ -101,7 +102,7 @@ function lastWordOf(line) {
 
 function renderSyllables(container) {
   container.innerHTML = `
-    <textarea class="settings-input poetry-input" id="syllables-input" rows="2" placeholder="Word or verse…"></textarea>
+    <textarea class="settings-input poetry-input" id="syllables-input" rows="2" placeholder="${t('poetry.panel.syllables.placeholder')}"></textarea>
     <div class="poetry-result" id="syllables-result"></div>
   `
   const input = container.querySelector('#syllables-input')
@@ -116,16 +117,20 @@ function renderSyllables(container) {
     const lines = text.split('\n').filter((l) => l.trim())
     if (lines.length === 1 && !text.includes(' ')) {
       const syllables = countWordSyllables(text)
-      result.innerHTML = `<div class="poetry-stat">${syllables} syllable${syllables === 1 ? '' : 's'}</div>`
+      const wordText = syllables === 1
+        ? t('poetry.syllables.syllableCount', { count: syllables })
+        : t('poetry.syllables.syllableCountPlural', { count: syllables })
+      result.innerHTML = `<div class="poetry-stat">${wordText}</div>`
     } else {
       result.innerHTML = lines
         .map((line) => {
           const { syllables, appliedSinalefas } = countLineSyllables(line)
           const kind = classifyVerse(syllables)
+          const sinalefa = appliedSinalefas ? ` · ${t('poetry.panel.syllables.sinalefaShort', { count: appliedSinalefas })}` : ''
           return `
             <div class="poetry-line-result">
               <div class="poetry-line-text">${escapeHtml(line)}</div>
-              <div class="poetry-stat">${syllables} syll · ${kind}${appliedSinalefas ? ` · ${appliedSinalefas} sinalefa(s)` : ''}</div>
+              <div class="poetry-stat">${t('poetry.panel.syllables.lineStat', { count: syllables, kind })}${sinalefa}</div>
             </div>
           `
         })
@@ -140,15 +145,15 @@ function renderSyllables(container) {
 function renderRhymes(container) {
   container.innerHTML = `
     <div class="poetry-row">
-      <input type="text" class="settings-input" id="rhyme-input" placeholder="Word or verse…">
+      <input type="text" class="settings-input" id="rhyme-input" placeholder="${t('poetry.rhymes.placeholder')}">
       <select class="settings-select" id="rhyme-mode">
-        <option value="consonant">Consonant</option>
-        <option value="assonant">Assonant</option>
+        <option value="consonant">${t('poetry.rhymes.mode.consonant')}</option>
+        <option value="assonant">${t('poetry.rhymes.mode.assonant')}</option>
       </select>
     </div>
     <div class="poetry-row" style="margin-top: var(--space-1);">
-      <button type="button" class="btn btn-ghost btn-sm" id="use-word-cursor">Use word at cursor</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="use-line-cursor">Use line</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="use-word-cursor">${t('poetry.panel.rhymes.useWordAtCursor')}</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="use-line-cursor">${t('poetry.panel.rhymes.useLine')}</button>
     </div>
     <div class="poetry-result" id="rhyme-result"></div>
   `
@@ -168,11 +173,11 @@ function renderRhymes(container) {
     const mode = modeSel.value
     const matches = findRhymes(word, rhymesData, { mode, limit: 20 })
     if (matches.length === 0) {
-      result.innerHTML = `<div class="poetry-hint">No rhymes found for "${escapeHtml(word)}".</div>`
+      result.innerHTML = `<div class="poetry-hint">${t('poetry.panel.rhymes.notFound', { word: escapeHtml(word) })}</div>`
       return
     }
     result.innerHTML = `
-      <div class="poetry-hint">Rhymes with <strong>${escapeHtml(word)}</strong> (${mode}):</div>
+      <div class="poetry-hint">${t('poetry.panel.rhymes.foundHeader', { word: escapeHtml(word), mode })}</div>
       <div class="poetry-rhyme-list">
         ${matches.map((w) => `<span class="poetry-rhyme-item">${escapeHtml(w)}</span>`).join('')}
       </div>
@@ -202,13 +207,13 @@ function renderRhymes(container) {
 
 function renderScheme(container) {
   container.innerHTML = `
-    <textarea class="settings-input poetry-input" id="scheme-input" rows="5" placeholder="One verse per line…"></textarea>
+    <textarea class="settings-input poetry-input" id="scheme-input" rows="5" placeholder="${t('poetry.panel.scheme.placeholder')}"></textarea>
     <div class="poetry-row" style="margin-top: var(--space-1);">
       <select class="settings-select" id="scheme-mode">
-        <option value="consonant">Consonant</option>
-        <option value="assonant">Assonant</option>
+        <option value="consonant">${t('poetry.rhymes.mode.consonant')}</option>
+        <option value="assonant">${t('poetry.rhymes.mode.assonant')}</option>
       </select>
-      <button type="button" class="btn btn-ghost btn-sm" id="use-selection">Use selection</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="use-selection">${t('poetry.panel.scheme.useSelection')}</button>
     </div>
     <div class="poetry-result" id="scheme-result"></div>
   `
@@ -237,7 +242,7 @@ function renderScheme(container) {
           )
           .join('')}
       </div>
-      <div class="poetry-stat" style="margin-top: var(--space-2);">Scheme: <strong>${scheme.join('')}</strong></div>
+      <div class="poetry-stat" style="margin-top: var(--space-2);">${t('poetry.scheme.result', { scheme: scheme.join('') })}</div>
     `
   }
 

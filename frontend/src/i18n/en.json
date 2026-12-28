@@ -312,5 +312,44 @@
   "chapters.field.documentNone": "— No document —",
   "chapters.field.summary": "Summary",
   "chapters.titleRequired": "Title is required.",
-  "chapters.saveError": "Could not save: {detail}"
+  "chapters.saveError": "Could not save: {detail}",
+
+
+  "poetry.subtab.syllables": "Syllable Counter",
+  "poetry.subtab.rhymes": "Rhyme Finder",
+  "poetry.subtab.scheme": "Rhyme Scheme",
+
+  "poetry.syllables.label": "Enter a word or a verse line",
+  "poetry.syllables.placeholder": "Write a verse or a word…",
+  "poetry.syllables.wordHint": "Word: {word}",
+  "poetry.syllables.syllableCount": "{count} syllable",
+  "poetry.syllables.syllableCountPlural": "{count} syllables",
+  "poetry.syllables.lineStat": "{count} syllables · {kind}",
+  "poetry.syllables.sinalefaApplied": "{count} sinalefa applied",
+  "poetry.syllables.sinalefaAppliedPlural": "{count} sinalefas applied",
+
+  "poetry.rhymes.placeholder": "Word or verse…",
+  "poetry.rhymes.mode.consonant": "Consonant",
+  "poetry.rhymes.mode.assonant": "Assonant",
+  "poetry.rhymes.notFound": "No rhymes found in the dictionary for \"{word}\".",
+  "poetry.rhymes.foundHeader": "Words rhyming with {word} ({mode}):",
+
+  "poetry.scheme.label": "Paste a stanza (one verse per line)",
+  "poetry.scheme.placeholder": "Write each verse on a line…",
+  "poetry.scheme.mode.consonant": "Consonant rhyme",
+  "poetry.scheme.mode.assonant": "Assonant rhyme",
+  "poetry.scheme.result": "Scheme: {scheme}",
+
+  "poetry.panel.subtab.syllables": "Syllables",
+  "poetry.panel.subtab.rhymes": "Rhymes",
+  "poetry.panel.subtab.scheme": "Scheme",
+  "poetry.panel.syllables.placeholder": "Word or verse…",
+  "poetry.panel.syllables.lineStat": "{count} syll · {kind}",
+  "poetry.panel.syllables.sinalefaShort": "{count} sinalefa(s)",
+  "poetry.panel.rhymes.useWordAtCursor": "Use word at cursor",
+  "poetry.panel.rhymes.useLine": "Use line",
+  "poetry.panel.rhymes.notFound": "No rhymes found for \"{word}\".",
+  "poetry.panel.rhymes.foundHeader": "Rhymes with {word} ({mode}):",
+  "poetry.panel.scheme.placeholder": "One verse per line…",
+  "poetry.panel.scheme.useSelection": "Use selection"
 }
