@@ -56,7 +56,8 @@ function renderChallengeCard(period, challenge, rerollCost) {
       </div>
     `
   }
-  const pct = Math.min(100, (challenge.progress / Math.max(1, challenge.goal_value)) * 100)
+  const progress = Math.max(0, challenge.progress)
+  const pct = Math.min(100, (progress / Math.max(1, challenge.goal_value)) * 100)
   const difficultyLabel = difficultyLabelFor(challenge.difficulty)
   return `
     <div class="challenge-card">
@@ -67,7 +68,7 @@ function renderChallengeCard(period, challenge, rerollCost) {
         <div class="challenge-progress-fill" style="width: ${pct}%"></div>
       </div>
       <div class="challenge-meta">
-        ${t('challenges.meta', { progress: challenge.progress, goal: challenge.goal_value, reward: challenge.ip_reward })}
+        ${t('challenges.meta', { progress: Math.max(0, challenge.progress), goal: challenge.goal_value, reward: challenge.ip_reward })}
       </div>
       <button type="button" class="btn btn-ghost btn-sm" data-reroll="${challenge.type}">
         ${t('challenges.rerollButton', { cost: rerollCost })}

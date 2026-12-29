@@ -104,12 +104,14 @@ function renderChallengeCard(container, prefix, challenge) {
     return
   }
 
-  const pct = Math.min(100, (challenge.progress / Math.max(1, challenge.goal_value)) * 100)
+
+  const progress = Math.max(0, challenge.progress)
+  const pct = Math.min(100, (progress / Math.max(1, challenge.goal_value)) * 100)
   if (titleEl) titleEl.textContent = pickLocalized(challenge, 'title')
   if (barEl) barEl.style.width = pct + '%'
   if (metaEl) {
     metaEl.textContent = t('gamification.challengeMeta', {
-      progress: challenge.progress,
+      progress: Math.max(0, challenge.progress),
       goal: challenge.goal_value,
       reward: challenge.ip_reward,
     })

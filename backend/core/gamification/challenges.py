@@ -148,7 +148,7 @@ def _current_value(conn: sqlite3.Connection, kind: str) -> int:
     today = date.today().isoformat()
     if kind == "words_today":
         row = activity_repo.get(conn, today)
-        return row["net_words"] if row else 0
+        return max(0, row["net_words"]) if row else 0
     if kind == "seconds_today":
         row = activity_repo.get(conn, today)
         return row["active_seconds"] if row else 0
@@ -156,7 +156,7 @@ def _current_value(conn: sqlite3.Connection, kind: str) -> int:
         row = activity_repo.get(conn, today)
         return row["sessions_count"] if row else 0
     if kind == "words_this_week":
-        return _sum_week(conn, "net_words")
+        return max(0, _sum_week(conn, "net_words"))
     if kind == "active_days_this_week":
         return _count_week_active_days(conn)
     if kind == "sessions_this_week":
