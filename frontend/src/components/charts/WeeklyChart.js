@@ -17,7 +17,8 @@ export function renderWeeklyChart(days) {
     <svg class="progress-svg" viewBox="0 0 ${totalWidth} ${height + 30}" preserveAspectRatio="xMidYMid meet">
       ${days
         .map((d, i) => {
-          const h = (d.net_words / max) * height
+          const value = Math.max(0, d.net_words)   // los negativos se tratan como 0
+          const h = (value / max) * height
           const x = i * (barWidth + gap)
           const y = height - h
           const label = new Date(d.date + 'T00:00:00').toLocaleDateString(undefined, {
