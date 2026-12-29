@@ -1,0 +1,1193 @@
+:root {
+  --companion-color: #4A8FE0;
+  --companion-color-dark: #2E5A9E;
+  --companion-color-light: #A8C8F0;
+  --bg: #171B21;
+  --surface: #252C35;
+  --surface-hover: #303944;
+  --text: #F0F2EF;
+  --text-muted: #A8B0B5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.demo {
+  width: min(100%, 700px);
+  margin: 0 auto;
+}
+
+.demo-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.demo-header h1 {
+  margin-bottom: 8px;
+}
+
+.demo-header p {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.companion-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  padding: 30px;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.companion {
+  width: 240px;
+  height: 240px;
+  position: relative;
+}
+
+.companion-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Elementos generales */
+
+.character {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+
+.eye-group {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pupil,
+.pupil-highlight {
+  animation: none;
+}
+
+.mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Todas las bocas específicas están ocultas por defecto. */
+.mouth--sad,
+.mouth--sleepy,
+.mouth--celebrating {
+  display: none;
+}
+
+.sleepy-eye-line {
+  display: none;
+  fill: none;
+  stroke: #171B21;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.foot,
+.arm {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Máquina oculta por defecto: solo aparece en Writing */
+
+.typewriter {
+  display: none;
+}
+
+.companion--writing .typewriter {
+  display: block;
+}
+
+/* Brazos normales: aparecen en Happy y Celebrating */
+
+.arms {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companion--happy .arms,
+.companion--celebrating .arms {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.writing-arm {
+  display: none;
+  transform-box: view-box;
+  transform-origin: 150px 120px;
+}
+
+.companion--writing .writing-arm {
+  display: block;
+}
+
+.ground-shadow {
+  opacity: 1;
+}
+
+.walking-shadow {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Parpadeo */
+
+.companion--idle .eye-group,
+.companion--writing .eye-group {
+  animation: companion-blink 4.5s ease-in-out infinite;
+}
+
+@keyframes companion-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  95%, 97% { transform: scaleY(0.08); }
+}
+
+/* IDLE */
+
+.companion--idle .character {
+  animation: idle-breathing 2.5s ease-in-out infinite;
+}
+
+.companion--idle .foot {
+  animation: idle-feet 3s ease-in-out infinite;
+}
+
+.companion--idle .foot--right {
+  animation-delay: 0.4s;
+}
+
+@keyframes idle-breathing {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.02); }
+}
+
+@keyframes idle-feet {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* WRITING */
+
+.companion--writing .character {
+  animation: writing-bounce 1.2s ease-in-out infinite;
+}
+
+.companion--writing .mouth--happy {
+  animation: writing-mouth 0.5s ease-in-out infinite alternate;
+}
+
+.companion--writing .carriage {
+  transition: transform 0.15s ease-out;
+}
+
+.companion--writing .key-row,
+.companion--writing .paper-lines {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.companion--writing.is-typing .writing-arm {
+  animation: typing-arm 0.4s ease-in-out infinite alternate;
+}
+
+.companion--writing:not(.is-typing) .writing-arm {
+  animation: none;
+}
+
+.companion--writing.is-typing .key-row--one {
+  animation: typing-keys 0.4s ease-in-out infinite alternate;
+}
+
+.companion--writing.is-typing .key-row--two {
+  animation: typing-keys 0.4s ease-in-out infinite alternate-reverse;
+}
+
+.companion--writing.is-typing .paper-lines {
+  animation: typing-paper 0.4s steps(1) infinite;
+}
+
+@keyframes writing-bounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+
+@keyframes writing-mouth {
+  from { transform: scaleY(0.6); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes typing-keys {
+  from { transform: translateY(0); }
+  to { transform: translateY(2px); }
+}
+
+@keyframes typing-paper {
+  0%, 49% { opacity: 0.65; }
+  50%, 100% { opacity: 1; }
+}
+
+@keyframes typing-arm {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(3px) rotate(-5deg); }
+}
+
+/* WALKING */
+
+.companion--walking .character {
+  animation: walking-body 0.8s ease-in-out infinite;
+}
+
+.companion--walking .foot {
+  animation-duration: 0.8s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.companion--walking .foot--right {
+  animation-name: walking-right;
+}
+
+.companion--walking .foot--left {
+  animation-name: walking-left;
+}
+
+.companion--walking .eye-group {
+  animation: none;
+}
+
+.companion--walking .pupil {
+  transform: translateX(1px);
+}
+
+.companion--walking .ground-shadow {
+  opacity: 0;
+}
+
+.companion--walking .walking-shadow {
+  opacity: 1;
+  animation: walking-shadow 0.8s ease-in-out infinite;
+}
+
+@keyframes walking-body {
+  0% { transform: translateY(0) rotate(-3deg); }
+  25% { transform: translateY(-6px) rotate(3deg); }
+  50% { transform: translateY(0) rotate(-3deg); }
+  75% { transform: translateY(-6px) rotate(3deg); }
+  100% { transform: translateY(0) rotate(-3deg); }
+}
+
+@keyframes walking-right {
+  0%, 100% { transform: translate(4px, -2px); }
+  50% { transform: translate(-4px, 2px); }
+}
+
+@keyframes walking-left {
+  0%, 100% { transform: translate(-4px, 2px); }
+  50% { transform: translate(4px, -2px); }
+}
+
+@keyframes walking-shadow {
+  0%, 50%, 100% { transform: scale(1); }
+  25%, 75% { transform: scale(0.65); }
+}
+
+/* HAPPY */
+
+.companion--happy .character {
+  animation: happy-bounce 1.5s ease-in-out infinite;
+}
+
+.companion--happy .eye-group {
+  animation: happy-eyes 1.5s ease-in-out infinite;
+}
+
+.companion--happy .pupil {
+  transform: none;
+}
+
+.companion--happy .pupil-highlight {
+  r: 3;
+  opacity: 1;
+}
+
+.companion--happy .mouth--happy {
+  d: path("M 82 117 Q 100 142 118 117");
+}
+
+.companion--happy .arm--left {
+  animation: happy-arm-left 1.5s ease-in-out infinite;
+}
+
+.companion--happy .arm--right {
+  animation: happy-arm-right 1.5s ease-in-out infinite;
+}
+
+.companion--happy .foot--left {
+  animation: happy-foot-left 1.5s ease-in-out infinite;
+}
+
+.companion--happy .foot--right {
+  animation: happy-foot-right 1.5s ease-in-out infinite;
+}
+
+@keyframes happy-bounce {
+  0%, 100% { transform: translateY(0) scaleX(1) scaleY(1); }
+  15% { transform: translateY(-10px) scaleX(1.05) scaleY(0.95); }
+  35% { transform: translateY(-5px) scaleX(0.95) scaleY(1.05); }
+  50% { transform: translateY(0) scaleX(1) scaleY(1); }
+  65% { transform: translateY(-3px) scaleX(1.02) scaleY(0.98); }
+  80% { transform: translateY(0) scaleX(1) scaleY(1); }
+}
+
+@keyframes happy-eyes {
+  0%, 100% { transform: scaleY(0.85); }
+  15%, 50% { transform: scaleY(0.95); }
+  35%, 65%, 80% { transform: scaleY(0.85); }
+}
+
+@keyframes happy-arm-left {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20%, 45% { transform: rotate(-12deg) translateY(-5px); }
+  30% { transform: rotate(-18deg) translateY(-7px); }
+  60% { transform: rotate(-8deg) translateY(-3px); }
+}
+
+@keyframes happy-arm-right {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20%, 45% { transform: rotate(18deg) translateY(-9px); }
+  30% { transform: rotate(25deg) translateY(-12px); }
+  60% { transform: rotate(12deg) translateY(-5px); }
+}
+
+@keyframes happy-foot-left {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-5px) rotate(-8deg); }
+  40% { transform: translateY(-3px) rotate(5deg); }
+  60% { transform: translateY(-4px) rotate(-5deg); }
+}
+
+@keyframes happy-foot-right {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-9px) rotate(10deg); }
+  40% { transform: translateY(-5px) rotate(-5deg); }
+  60% { transform: translateY(-7px) rotate(7deg); }
+}
+
+/* Destellos de Happy */
+
+.happy-sparkles {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companion--happy .happy-sparkles {
+  animation: happy-sparkles 0.8s ease-out 1 both;
+}
+
+.sparkle {
+  fill: var(--companion-color-light);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.companion--happy .sparkle--left {
+  animation: sparkle-left 0.8s ease-out 1 both;
+}
+
+.companion--happy .sparkle--right {
+  animation: sparkle-right 0.8s ease-out 1 both;
+}
+
+@keyframes happy-sparkles {
+  0%, 100% { opacity: 0; }
+  30%, 60% { opacity: 1; }
+}
+
+@keyframes sparkle-left {
+  0% { transform: scale(0) rotate(0deg); }
+  35% { transform: scale(1) rotate(45deg); }
+  100% { transform: scale(0.3) rotate(90deg); }
+}
+
+@keyframes sparkle-right {
+  0% { transform: scale(0) rotate(0deg); }
+  35% { transform: scale(1) rotate(-45deg); }
+  100% { transform: scale(0.3) rotate(-90deg); }
+}
+
+/* SAD */
+
+.companion--sad .character {
+  animation: sad-sigh 3s ease-in-out infinite;
+}
+
+.companion--sad .mouth--happy {
+  display: none;
+}
+
+.companion--sad .mouth--sad {
+  display: block;
+}
+
+.companion--sad .eye-group {
+  animation: sad-eyes 3s ease-in-out infinite;
+}
+
+.companion--sad .pupil {
+  transform: translateY(2px);
+}
+
+.companion--sad .pupil-highlight {
+  opacity: 0.65;
+}
+
+.sad-tear {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companion--sad .sad-tear {
+  animation: sad-tear-fall 3s ease-in-out infinite;
+}
+
+@keyframes sad-sigh {
+  0%, 100% { transform: scale(0.95) rotate(-3deg); }
+  50% { transform: scale(0.95, 0.97) rotate(-5deg); }
+}
+
+@keyframes sad-eyes {
+  0%, 100% { transform: scaleY(0.8); }
+  50% { transform: scaleY(0.72); }
+}
+
+@keyframes sad-tear-fall {
+  0%, 12% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  18% { opacity: 1; }
+  38% {
+    opacity: 0.9;
+    transform: translateY(10px);
+  }
+  48%, 100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.companion--sad .foot--left {
+  animation: sad-foot-left 3s ease-in-out infinite;
+}
+
+.companion--sad .foot--right {
+  animation: sad-foot-right 3s ease-in-out infinite;
+}
+
+@keyframes sad-foot-left {
+  0%, 100% { transform: translateY(1px) rotate(-2deg); }
+  50% { transform: translateY(3px) rotate(-4deg); }
+}
+
+@keyframes sad-foot-right {
+  0%, 100% { transform: translateY(1px) rotate(2deg); }
+  50% { transform: translateY(3px) rotate(4deg); }
+}
+
+.companion--sad .ground-shadow {
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.2);
+}
+
+.companion--sad .walking-shadow {
+  opacity: 0;
+}
+
+/* SLEEPY */
+
+.companion--sleepy .character {
+  animation: sleepy-breathing 4s ease-in-out infinite;
+}
+
+@keyframes sleepy-breathing {
+  0%, 100% {
+    transform: translateY(4px) rotate(5deg) scaleY(1);
+  }
+  50% {
+    transform: translateY(4px) rotate(5deg) scaleY(1.05);
+  }
+}
+
+.companion--sleepy .eye {
+  opacity: 0;
+}
+
+.companion--sleepy .pupil,
+.companion--sleepy .pupil-highlight {
+  opacity: 0;
+}
+
+.companion--sleepy .eye-group {
+  animation: none;
+}
+
+.companion--sleepy .sleepy-eye-line {
+  display: block;
+}
+
+.companion--sleepy .mouth--happy,
+.companion--sleepy .mouth--sad {
+  display: none;
+}
+
+.companion--sleepy .mouth--sleepy {
+  display: block;
+  animation: sleepy-snoring 1.2s ease-in-out infinite;
+}
+
+@keyframes sleepy-snoring {
+  0%, 100% { transform: scale(1, 0.35); }
+  50% { transform: scale(1.5, 2.2); }
+}
+
+.companion--sleepy .foot {
+  animation: sleepy-feet 4s ease-in-out infinite;
+}
+
+@keyframes sleepy-feet {
+  0%, 100% { transform: translateY(3px); }
+  50% { transform: translateY(4px); }
+}
+
+.companion--sleepy .ground-shadow {
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.2);
+}
+
+.companion--sleepy .walking-shadow {
+  opacity: 0;
+}
+
+.sleepy-zs {
+  pointer-events: none;
+}
+
+.sleepy-z {
+  fill: var(--companion-color-dark);
+  font-family: sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.companion--sleepy .sleepy-z {
+  animation: sleepy-z-float 2s ease-out infinite;
+}
+
+@keyframes sleepy-z-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  20% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -20px) scale(1);
+  }
+}
+
+/* CELEBRATING */
+
+/* Saltos más suaves y espaciados */
+.companion--celebrating .character {
+  animation: celebrating-jump 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 100, 0.3));
+}
+
+@keyframes celebrating-jump {
+  0%, 100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+  18% {
+    transform: translateY(-8px) scaleX(0.97) scaleY(1.04);
+  }
+  36% {
+    transform: translateY(0) scaleX(1.03) scaleY(0.97);
+  }
+  54% {
+    transform: translateY(-5px) scaleX(0.98) scaleY(1.03);
+  }
+  72% {
+    transform: translateY(0) scaleX(1.02) scaleY(0.98);
+  }
+}
+
+/* Ojos abiertos, sin movimiento exagerado */
+.companion--celebrating .eye-group {
+  animation: none;
+  transform: scaleY(1.1);
+}
+
+.companion--celebrating .pupil {
+  transform: none;
+}
+
+.companion--celebrating .pupil-highlight {
+  r: 3;
+  opacity: 1;
+}
+
+/* Solo aparece la boca de celebración en este estado */
+.companion--celebrating .mouth--happy,
+.companion--celebrating .mouth--sad,
+.companion--celebrating .mouth--sleepy {
+  display: none;
+}
+
+.companion--celebrating .mouth--celebrating {
+  display: block;
+  animation: celebrating-mouth 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes celebrating-mouth {
+  from { transform: scaleY(0.9); }
+  to { transform: scaleY(1.08); }
+}
+
+/* Brazos: movimiento moderado */
+.companion--celebrating .arm--left {
+  animation: celebrating-arm-left 0.8s ease-in-out infinite alternate;
+}
+
+.companion--celebrating .arm--right {
+  animation: celebrating-arm-right 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes celebrating-arm-left {
+  from { transform: translateY(2px) rotate(-5deg); }
+  to { transform: translateY(-2px) rotate(-13deg); }
+}
+
+@keyframes celebrating-arm-right {
+  from { transform: translateY(-2px) rotate(13deg); }
+  to { transform: translateY(2px) rotate(5deg); }
+}
+
+/* Pies: balanceo sutil */
+.companion--celebrating .foot--left {
+  animation: celebrating-foot-left 0.9s ease-in-out infinite alternate;
+}
+
+.companion--celebrating .foot--right {
+  animation: celebrating-foot-right 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes celebrating-foot-left {
+  from { transform: translateY(-1px) rotate(-2deg); }
+  to { transform: translateY(2px) rotate(2deg); }
+}
+
+@keyframes celebrating-foot-right {
+  from { transform: translateY(2px) rotate(-2deg); }
+  to { transform: translateY(-1px) rotate(2deg); }
+}
+
+/* Confeti: una sola aparición al entrar */
+
+.celebration-confetti {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.confetti {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.confetti--one { fill: #FF6B6B; }
+.confetti--two { fill: #FFD166; }
+.confetti--three { fill: #06D6A0; }
+.confetti--four { fill: #A78BFA; }
+.confetti--five { fill: #4CC9F0; }
+.confetti--six { fill: #F72585; }
+.confetti--seven { fill: #FFD166; }
+.confetti--eight { fill: #06D6A0; }
+
+.companion--celebrating .celebration-confetti {
+  opacity: 1;
+}
+
+.companion--celebrating .confetti {
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+.companion--celebrating .confetti--one {
+  animation-name: confetti-fall-one;
+}
+
+.companion--celebrating .confetti--two {
+  animation-name: confetti-fall-two;
+  animation-delay: 0.1s;
+}
+
+.companion--celebrating .confetti--three {
+  animation-name: confetti-fall-three;
+  animation-delay: 0.2s;
+}
+
+.companion--celebrating .confetti--four {
+  animation-name: confetti-fall-four;
+  animation-delay: 0.05s;
+}
+
+.companion--celebrating .confetti--five {
+  animation-name: confetti-fall-five;
+  animation-delay: 0.15s;
+}
+
+.companion--celebrating .confetti--six {
+  animation-name: confetti-fall-six;
+  animation-delay: 0.25s;
+}
+
+.companion--celebrating .confetti--seven {
+  animation-name: confetti-fall-seven;
+  animation-delay: 0.1s;
+}
+
+.companion--celebrating .confetti--eight {
+  animation-name: confetti-fall-eight;
+  animation-delay: 0.3s;
+}
+
+@keyframes confetti-fall-one {
+  0% { opacity: 0; transform: translate(-5px, -15px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-25px, 115px) rotate(240deg); }
+}
+
+@keyframes confetti-fall-two {
+  0% { opacity: 0; transform: translate(0, -20px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-15px, 120px) rotate(-180deg); }
+}
+
+@keyframes confetti-fall-three {
+  0% { opacity: 0; transform: translate(0, -15px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(15px, 120px) rotate(300deg); }
+}
+
+@keyframes confetti-fall-four {
+  0% { opacity: 0; transform: translate(0, -20px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(25px, 115px) rotate(-240deg); }
+}
+
+@keyframes confetti-fall-five {
+  0% { opacity: 0; transform: translate(0, -15px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(30px, 125px) rotate(180deg); }
+}
+
+@keyframes confetti-fall-six {
+  0% { opacity: 0; transform: translate(0, -15px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-20px, 110px) rotate(270deg); }
+}
+
+@keyframes confetti-fall-seven {
+  0% { opacity: 0; transform: translate(0, -15px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-5px, 125px) rotate(-300deg); }
+}
+
+@keyframes confetti-fall-eight {
+  0% { opacity: 0; transform: translate(0, -15px) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(20px, 115px) rotate(220deg); }
+}
+
+/* CONTROLES */
+
+.state-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+button {
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-hover);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+button:hover {
+  background: #3B4653;
+}
+
+button.active {
+  background: var(--companion-color);
+  color: white;
+}
+
+.color-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-controls label {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.color-picker-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+input[type="color"] {
+  width: 42px;
+  height: 35px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+#colorValue {
+  font-family: monospace;
+  color: var(--text-muted);
+}
+
+/* PANEL DE ESCRITURA */
+
+.writing-panel {
+  margin-top: 25px;
+  padding: 25px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.writing-panel h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+#writingInput {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  padding: 15px;
+  border: 1px solid #414B58;
+  border-radius: 10px;
+  outline: none;
+  background: #1D222A;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.6;
+}
+
+#writingInput:focus {
+  border-color: var(--companion-color);
+}
+
+.writing-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* MOVIMIENTO REDUCIDO */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   THINKING
+======================================== */
+
+/* Elementos ocultos por defecto */
+.mouth--thinking {
+    display: none;
+}
+
+.thinking-dots {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.thinking-dot {
+    fill: var(--companion-color-dark);
+    opacity: 0;
+}
+
+/* Cuerpo: inclinación y balanceo muy sutil */
+.companion--thinking .character {
+    animation: thinking-sway 4s ease-in-out infinite;
+    transform-origin: 100px 100px;
+}
+
+/* Ojos: mirada hacia arriba y a la izquierda */
+.companion--thinking .eye-group {
+    animation: none;
+}
+
+.companion--thinking .eye-group:first-child {
+    transform: scaleY(0.9);
+    transform-origin: center;
+}
+
+.companion--thinking .eye-group:last-child {
+    transform: scaleY(1);
+    transform-origin: center;
+}
+
+.companion--thinking .pupil,
+.companion--thinking .pupil-highlight {
+    transform: translate(-3px, -3px);
+    animation: none;
+}
+
+/* Expresión neutra */
+.companion--thinking .mouth--happy,
+.companion--thinking .mouth--sad,
+.companion--thinking .mouth--sleepy,
+.companion--thinking .mouth--celebrating {
+    display: none;
+}
+
+.companion--thinking .mouth--thinking {
+    display: block;
+}
+
+/* Extremidades relajadas */
+.companion--thinking .arms,
+.companion--thinking .feet {
+    animation: none;
+}
+
+.companion--thinking .arm,
+.companion--thinking .foot {
+    animation: none;
+}
+
+/* Ocultar elementos de otros estados */
+.companion--thinking .happy-sparkles,
+.companion--thinking .sleepy-zs,
+.companion--thinking .sad-tear,
+.companion--thinking .celebration-confetti {
+    display: none;
+}
+
+/* Puntos suspensivos */
+.companion--thinking .thinking-dots {
+    opacity: 1;
+}
+
+.companion--thinking .thinking-dot {
+    fill: var(--companion-color-dark);
+    opacity: 0;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+    animation: thinking-dot 2s ease-in-out infinite;
+}
+
+.companion--thinking .thinking-dot--one {
+    animation-delay: 0s;
+}
+
+.companion--thinking .thinking-dot--two {
+    animation-delay: 0.35s;
+}
+
+.companion--thinking .thinking-dot--three {
+    animation-delay: 0.7s;
+}
+
+/* ========================================
+   THINKING BULB
+======================================== */
+
+.thinking-bulb {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.companion--thinking .thinking-bulb {
+    opacity: 1;
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* Cristal apagado */
+.bulb-glass {
+    fill: #AAB5C4;
+    fill-opacity: 0.45;
+    stroke: #171B21;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+/* Filamento */
+.bulb-filament {
+    fill: none;
+    stroke: #596575;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+/* Base metálica */
+.bulb-base {
+    fill: none;
+    stroke: #596575;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.bulb-contact {
+    stroke: #596575;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+/* Resplandor apagado */
+.bulb-glow {
+    fill: #FFD966;
+    opacity: 0;
+}
+
+/* Rayos apagados */
+.bulb-rays {
+    fill: none;
+    stroke: #FFD966;
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0;
+}
+
+/* ========================================
+   IDEA FOUND
+======================================== */
+
+.companion--idea-found .bulb-glass {
+    fill: #FFE58A;
+    fill-opacity: 1;
+    stroke: #D99A28;
+    transition: fill 0.35s ease, fill-opacity 0.35s ease;
+}
+
+.companion--idea-found .bulb-filament {
+    stroke: #A65C12;
+    stroke-width: 2.5;
+}
+
+.companion--idea-found .bulb-base,
+.companion--idea-found .bulb-contact {
+    stroke: #B87925;
+}
+
+.companion--idea-found .bulb-glow {
+    opacity: 0.45;
+    animation: bulb-glow 1.2s ease-in-out infinite alternate;
+}
+
+.companion--idea-found .bulb-rays {
+    opacity: 1;
+    animation: bulb-rays 1.5s ease-in-out infinite alternate;
+}
+
+
+/* Animaciones */
+@keyframes thinking-sway {
+    0%, 100% {
+        transform: rotate(3deg);
+    }
+
+    50% {
+        transform: rotate(5deg);
+    }
+}
+
+@keyframes thinking-dot {
+    0%, 20%, 100% {
+        opacity: 0;
+    }
+
+    40%, 70% {
+        opacity: 1;
+    }
+}
+
+@keyframes bulb-glow {
+    from {
+        opacity: 0.25;
+        transform: scale(0.9);
+        transform-origin: 151px 35px;
+    }
+
+    to {
+        opacity: 0.65;
+        transform: scale(1.15);
+        transform-origin: 151px 35px;
+    }
+}
+
+@keyframes bulb-rays {
+    from {
+        opacity: 0.55;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

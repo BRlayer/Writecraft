@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writecraft Companion</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="demo">
+    <header class="demo-header">
+      <h1>Writecraft Companion</h1>
+      <p>Demo de estados y animaciones</p>
+    </header>
+
+    <section class="companion-section">
+      <div class="companion companion--idle" id="companion">
+        <svg class="companion-svg" viewBox="0 0 200 200"
+          role="img" aria-label="Writecraft companion"
+          xmlns="http://www.w3.org/2000/svg">
+
+          <defs>
+            <radialGradient id="bodyGradient" cx="35%" cy="25%" r="75%">
+              <stop offset="0%" stop-color="var(--companion-color-light)"/>
+              <stop offset="55%" stop-color="var(--companion-color)"/>
+              <stop offset="100%" stop-color="var(--companion-color-dark)"/>
+            </radialGradient>
+
+            <radialGradient id="shadowGradient" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000" stop-opacity=".22"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+
+            <radialGradient id="highlightGradient" cx="35%" cy="25%" r="65%">
+              <stop offset="0%" stop-color="#FFF" stop-opacity=".65"/>
+              <stop offset="100%" stop-color="#FFF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Sombras -->
+          <ellipse class="ground-shadow" cx="100" cy="180" rx="48" ry="9"
+            fill="url(#shadowGradient)"/>
+          <ellipse class="walking-shadow" cx="100" cy="180" rx="43" ry="7"
+            fill="rgba(0,0,0,0.15)"/>
+
+          <!-- Destellos de Happy -->
+          <g class="happy-sparkles">
+            <path class="sparkle sparkle--left"
+              d="M42 65 L46 73 L54 77 L46 81 L42 89 L38 81 L30 77 L38 73 Z"/>
+            <path class="sparkle sparkle--right"
+              d="M158 55 L161 62 L168 65 L161 68 L158 75 L155 68 L148 65 L155 62 Z"/>
+          </g>
+
+          <!-- Z de Sleepy -->
+          <g class="sleepy-zs" aria-hidden="true">
+            <text class="sleepy-z" x="145" y="65">Z</text>
+          </g>
+
+          <!-- Confeti de Celebrating -->
+          <g class="celebration-confetti" aria-hidden="true">
+            <rect class="confetti confetti--one" x="48" y="35" width="6" height="6" rx="1"/>
+            <rect class="confetti confetti--two" x="82" y="22" width="5" height="5" rx="1"/>
+            <circle class="confetti confetti--three" cx="118" cy="30" r="3"/>
+            <rect class="confetti confetti--four" x="145" y="42" width="6" height="6" rx="1"/>
+            <circle class="confetti confetti--five" cx="165" cy="25" r="3"/>
+            <rect class="confetti confetti--six" x="30" y="55" width="5" height="5" rx="1"/>
+            <circle class="confetti confetti--seven" cx="100" cy="15" r="3"/>
+            <rect class="confetti confetti--eight" x="130" y="18" width="5" height="5" rx="1"/>
+          </g>
+
+          <!--  dots thinking  -->
+          <g class="thinking-dots">
+            <circle class="thinking-dot thinking-dot--one" cx="137" cy="36" r="2.5"/>
+            <circle class="thinking-dot thinking-dot--two" cx="147" cy="36" r="2.5"/>
+            <circle class="thinking-dot thinking-dot--three" cx="157" cy="36" r="2.5"/>
+          </g>
+
+          <!--  Bombilla de Thinking  -->
+          <g class="thinking-bulb" transform="translate(25 -10)">
+            <!-- Resplandor -->
+            <circle class="bulb-glow" cx="151" cy="35" r="20"/>
+
+            <!-- Rayos de luz -->
+            <g class="bulb-rays">
+                <path d="M151 7 V2"/>
+                <path d="M169 15 L173 11"/>
+                <path d="M176 35 H182"/>
+                <path d="M133 15 L129 11"/>
+                <path d="M126 35 H120"/>
+            </g>
+
+            <!-- Cristal -->
+            <path
+                class="bulb-glass"
+                d="M140 31
+                  C140 24 145 19 151 19
+                  C157 19 162 24 162 31
+                  C162 36 159 39 156 43
+                  C154 45 154 48 154 49
+                  H148
+                  C148 48 148 45 146 43
+                  C143 39 140 36 140 31 Z"
+            />
+
+            <!-- Filamento -->
+            <path
+                class="bulb-filament"
+                d="M146 34 L151 40 L156 34"
+            />
+
+            <!-- Base -->
+            <path
+                class="bulb-base"
+                d="M148 49 H154
+                  M148 53 H154
+                  M149 57 H153"/>
+
+            <!-- Contacto -->
+            <path class="bulb-contact" d="M150 60 H152"/>
+          </g>
+          <!-- Pies -->
+          <g class="feet">
+            <ellipse class="foot foot--left" cx="68" cy="155" rx="13" ry="19"
+              fill="var(--companion-color-dark)"/>
+            <ellipse class="foot foot--right" cx="132" cy="155" rx="13" ry="19"
+              fill="var(--companion-color-dark)"/>
+          </g>
+
+          <!-- Brazos -->
+          <g class="arms">
+            <ellipse class="arm arm--left" cx="37" cy="119" rx="9" ry="17"
+              fill="url(#bodyGradient)" transform="rotate(25 37 119)"/>
+            <ellipse class="arm arm--right" cx="163" cy="119" rx="9" ry="17"
+              fill="url(#bodyGradient)" transform="rotate(-25 163 119)"/>
+          </g>
+
+          <!-- Personaje -->
+          <g class="character">
+            <circle class="body" cx="100" cy="100" r="67"
+              fill="url(#bodyGradient)"/>
+
+            <ellipse class="body-highlight" cx="76" cy="66" rx="31" ry="20"
+              fill="url(#highlightGradient)"/>
+
+            <g class="face">
+              <!-- Ojo izquierdo -->
+              <g class="eye-group eye-group--left">
+                <ellipse class="eye" cx="76" cy="91" rx="11" ry="15" fill="white"/>
+                <ellipse class="pupil" cx="78" cy="94" rx="5" ry="7" fill="#171B21"/>
+                <circle class="pupil-highlight" cx="80" cy="91" r="2" fill="white"/>
+                <path class="sleepy-eye-line" d="M65 92 H87"/>
+              </g>
+
+              <!-- Ojo derecho -->
+              <g class="eye-group eye-group--right">
+                <ellipse class="eye" cx="124" cy="91" rx="11" ry="15" fill="white"/>
+                <ellipse class="pupil" cx="126" cy="94" rx="5" ry="7" fill="#171B21"/>
+                <circle class="pupil-highlight" cx="128" cy="91" r="2" fill="white"/>
+                <path class="sleepy-eye-line" d="M113 92 H135"/>
+              </g>
+
+              <!-- Boca feliz -->
+              <path class="mouth mouth--happy"
+                d="M87 120 Q100 132 113 120"
+                fill="none" stroke="#171B21" stroke-width="3"
+                stroke-linecap="round"/>
+
+              <!-- Boca triste -->
+              <path class="mouth mouth--sad"
+                d="M84 128 Q100 110 116 128"
+                fill="none" stroke="#171B21" stroke-width="3"
+                stroke-linecap="round"/>
+
+              <!-- Boca de ronquido -->
+              <ellipse class="mouth mouth--sleepy"
+                cx="100" cy="122" rx="5" ry="3"
+                fill="#171B21"/>
+
+              <!-- Boca de Celebrating -->
+              <ellipse class="mouth mouth--celebrating"
+                cx="100" cy="123" rx="13" ry="10"
+                fill="#171B21"/>
+              
+              <!--  Boca de thinking  -->
+              <path
+                class="mouth mouth--thinking"
+                d="M92 121 H108"
+                fill="none"
+                stroke="#171B21"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+            </g>
+
+            <!-- Lágrima -->
+            <ellipse class="sad-tear" cx="139" cy="111" rx="3.5" ry="6"
+              fill="#A8DDF5"/>
+          </g>
+
+          <!-- Máquina de escribir -->
+          <g class="typewriter">
+            <g class="carriage" id="carriage">
+              <rect class="paper" x="80" y="105" width="40" height="34"
+                rx="2" fill="#F5F1E8" stroke="#C9C4B8" stroke-width="1"/>
+
+              <g class="paper-lines" stroke="#A8A8A8" stroke-width="1">
+                <path d="M86 113 H114"/>
+                <path d="M86 119 H114"/>
+                <path d="M86 125 H114"/>
+                <path d="M86 131 H114"/>
+              </g>
+            </g>
+
+            <rect x="72" y="137" width="56" height="7" rx="3" fill="#444B55"/>
+
+            <path class="machine-body"
+              d="M62 144 Q62 139 68 139 H132 Q138 139 138 144 L145 164 Q146 169 140 169 H60 Q54 169 55 164 Z"
+              fill="#414A55" stroke="#252C35" stroke-width="2"/>
+
+            <g class="keyboard">
+              <g class="key-row key-row--one" fill="#D9DDE1"
+                stroke="#252C35" stroke-width="1">
+                <rect x="69" y="146" width="9" height="7" rx="2"/>
+                <rect x="81" y="146" width="9" height="7" rx="2"/>
+                <rect x="93" y="146" width="9" height="7" rx="2"/>
+                <rect x="105" y="146" width="9" height="7" rx="2"/>
+                <rect x="117" y="146" width="9" height="7" rx="2"/>
+              </g>
+
+              <g class="key-row key-row--two" fill="#D9DDE1"
+                stroke="#252C35" stroke-width="1">
+                <rect x="75" y="156" width="9" height="7" rx="2"/>
+                <rect x="87" y="156" width="9" height="7" rx="2"/>
+                <rect x="99" y="156" width="9" height="7" rx="2"/>
+                <rect x="111" y="156" width="9" height="7" rx="2"/>
+              </g>
+
+              <rect class="spacebar" x="82" y="164" width="36" height="3"
+                rx="1.5" fill="#D9DDE1"/>
+            </g>
+          </g>
+
+          <!-- Brazo específico de escritura -->
+          <g class="writing-arm">
+            <path class="writing-arm-path"
+              d="M151 115 Q160 125 146 139"
+              fill="none" stroke="var(--companion-color-dark)"
+              stroke-width="11" stroke-linecap="round"/>
+            <ellipse class="writing-hand" cx="146" cy="139" rx="7" ry="6"
+              fill="var(--companion-color)"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="state-controls">
+        <button data-state="idle" class="active">Idle</button>
+        <button data-state="writing">Writing</button>
+        <button data-state="walking">Walking</button>
+        <button data-state="happy">Happy</button>
+        <button data-state="sad">Sad</button>
+        <button data-state="sleepy">Sleepy</button>
+        <button data-state="celebrating">Celebrating</button>
+        <button class="state-button" data-state="thinking">Thinking</button>
+        <button onclick="companionAPI.ideaFound()">Idea</button>
+      </div>
+
+      <div class="color-controls">
+        <label for="colorPicker">Color del Companion</label>
+        <div class="color-picker-container">
+          <input type="color" id="colorPicker" value="#4A8FE0">
+          <span id="colorValue">#4A8FE0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="writing-panel">
+      <h2>Writing panel</h2>
+      <textarea id="writingInput"
+        placeholder="Empieza a escribir..."
+        spellcheck="false"></textarea>
+
+      <div class="writing-info">
+        <span id="writingStatus">Esperando escritura...</span>
+        <span id="wordCount">0 palabras</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
