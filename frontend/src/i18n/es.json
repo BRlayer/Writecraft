@@ -718,5 +718,11 @@
   "dashboard.reopenTitle": "¿Reabrir proyecto?",
   "dashboard.reopenBody": "Reabre este proyecto y márcalo como activo de nuevo.",
   "dashboard.reopenAction": "Reabrir",
-  "dashboard.reopenError": "No se pudo reabrir: {detail}"
+  "dashboard.reopenError": "No se pudo reabrir: {detail}",
+
+
+  "nav.companion": "Compañero",
+  "companion.title": "Compañero",
+  "companion.subtitle": "Tu compañero de escritura",
+  "companion.color": "Color"
 }

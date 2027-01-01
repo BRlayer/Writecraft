@@ -12,6 +12,7 @@ import { initDailyReminder } from './services/dailyReminder.js'
 import { renderIdeas } from './views/IdeasView.js'
 import { renderToolkit } from './views/ToolkitView.js'
 import { initLocale } from './i18n/index.js'
+import { renderCompanion } from './views/CompanionView.js'
 
 
 initLocale()
@@ -34,6 +35,7 @@ const router = new Router({
   '/progress': () => renderProgress(document.getElementById('main')),
   '/ideas': () => renderIdeas(document.getElementById('main')),
   '/toolkit': () => renderToolkit(document.getElementById('main')),
+  '/companion': () => renderCompanion(document.getElementById('main')),
   '/achievements': () => renderAchievements(document.getElementById('main')),
   '/challenges': () => renderChallenges(document.getElementById('main')),
   '/trash': () => renderTrash(document.getElementById('main')),

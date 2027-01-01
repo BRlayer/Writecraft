@@ -717,5 +717,10 @@
   "dashboard.reopenTitle": "Reopen project?",
   "dashboard.reopenBody": "Reopen this project and mark it as active again.",
   "dashboard.reopenAction": "Reopen",
-  "dashboard.reopenError": "Could not reopen: {detail}"
+  "dashboard.reopenError": "Could not reopen: {detail}",
+
+  "nav.companion": "Companion",
+  "companion.title": "Companion",
+  "companion.subtitle": "Your writing buddy",
+  "companion.color": "Color"
 }
